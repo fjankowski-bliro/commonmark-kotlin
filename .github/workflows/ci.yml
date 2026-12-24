@@ -39,10 +39,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew wasmJsNodeTest --parallel --continue
 
-  # Only compiles; Kotlin cross-compiles Linux and Windows on Linux, but the Apple targets need macOS
+  # Only compiles; Kotlin can compile libraries for all of these targets on Linux
   compile:
     name: compile (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 45
 
     strategy:
@@ -50,21 +50,27 @@ jobs:
       matrix:
         include:
           - name: Android, Linux, Windows
-            os: ubuntu-latest
             tasks: >-
               compileAndroidMain
               :composeApp:compileDebugKotlinAndroid
               compileKotlinLinuxX64
               compileKotlinLinuxArm64
               compileKotlinMingwX64
-          - name: iOS, macOS
-            os: macos-15
+          - name: iOS, macOS, watchOS, tvOS
             tasks: >-
               compileKotlinIosArm64
               compileKotlinIosSimulatorArm64
               compileKotlinIosX64
               compileKotlinMacosArm64
               compileKotlinMacosX64
+              compileKotlinWatchosArm32
+              compileKotlinWatchosArm64
+              compileKotlinWatchosDeviceArm64
+              compileKotlinWatchosSimulatorArm64
+              compileKotlinWatchosX64
+              compileKotlinTvosArm64
+              compileKotlinTvosSimulatorArm64
+              compileKotlinTvosX64
 
     steps:
       - name: Checkout code
