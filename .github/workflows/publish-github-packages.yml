@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 60
 
     steps:
@@ -28,6 +28,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       # The tag sets the version: v0.26.1 publishes 0.26.1
+      - name: Build every package first, so a failure cannot leave a half-published version
+        run: ./gradlew publishToMavenLocal "-Pversion=${GITHUB_REF_NAME#v}"
+
       - name: Publish
         env:
           ORG_GRADLE_PROJECT_GitHubPackagesUsername: ${{ github.actor }}
