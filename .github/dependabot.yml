@@ -20,6 +20,8 @@ updates:
     # Kotlin 2.4.21 is the last version that supports Intel Macs. The other limits are the
     # newest versions it supports: https://kotlinlang.org/docs/gradle-configure-project.html
     ignore:
+      # Has to stay the version this library is ported from
+      - dependency-name: "org.commonmark:*"
       - dependency-name: "org.jetbrains.kotlin:*"
         versions: [">=2.5.0"]
       - dependency-name: "org.jetbrains.kotlin.*"

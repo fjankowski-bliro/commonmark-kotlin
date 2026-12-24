@@ -19,4 +19,22 @@ class BitSetWrapperTest {
         assertFalse(copy['_'.code])
         assertFalse(original['*'.code])
     }
+
+    @Test
+    fun holdsAnyChar() {
+        val set = BitSetWrapper()
+        assertFalse(set['\u0000'.code])
+        assertFalse(set['\uFFFF'.code])
+
+        set.set('§'.code)
+        set.set('\uFFFF'.code)
+
+        assertTrue(set['§'.code])
+        assertTrue(set.clone()['\uFFFF'.code])
+        assertFalse(set['\u0000'.code])
+        assertFalse(set['\u00E7'.code])
+
+        set['§'.code] = false
+        assertFalse(set['§'.code])
+    }
 }

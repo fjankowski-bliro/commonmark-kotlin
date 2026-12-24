@@ -21,8 +21,8 @@ rendering of CommonMark Markdown syntax.
 
 ## Supported Platforms
 
-- **Android** - Android applications
-- **JVM** - Java Virtual Machine (desktop applications, servers)
+- **Android** - Android applications (API 23 or later)
+- **JVM** - Java Virtual Machine 11 or later (desktop applications, servers)
 - **Apple** - iOS, macOS, watchOS, and tvOS
 - **Linux** - x64 and arm64
 - **Windows** - x64 (MinGW)
@@ -108,7 +108,7 @@ kotlin {
 val parser = Parser.builder().build()
 val document = parser.parse("This is _Sparta_")
 val renderer = HtmlRenderer.builder().build()
-val html = renderer.render(document) // "This is _Sparta_\n"
+val html = renderer.render(document) // "<p>This is <em>Sparta</em></p>\n"
 ```
 
 ### Using Extensions
@@ -131,6 +131,18 @@ val markdown = """
 
 val document = parser.parse(markdown)
 val html = renderer.render(document)
+```
+
+#### Custom LaTeX rendering
+
+`LatexExtension` writes formulas to HTML and Markdown with their delimiters. To render them differently, add your own
+node renderer **before** the extensions, because the first renderer for a node type wins:
+
+```kotlin
+val renderer = HtmlRenderer.builder()
+    .nodeRendererFactory(myLatexRendererFactory)
+    .extensions(listOf(LatexExtension.create()))
+    .build()
 ```
 
 ### Examples

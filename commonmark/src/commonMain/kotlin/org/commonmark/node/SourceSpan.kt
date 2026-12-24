@@ -99,11 +99,8 @@ class SourceSpan private constructor(
         if (this === other) {
             return true
         }
-        if (other == null || this::class !== other::class) {
-            return false
-        }
-        val that = other as SourceSpan
-        return lineIndex == that.lineIndex && columnIndex == that.columnIndex && inputIndex == that.inputIndex && length == that.length
+        return other is SourceSpan && lineIndex == other.lineIndex && columnIndex == other.columnIndex &&
+            inputIndex == other.inputIndex && length == other.length
     }
 
     override fun hashCode(): Int {

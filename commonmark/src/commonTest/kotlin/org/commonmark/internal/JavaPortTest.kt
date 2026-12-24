@@ -155,14 +155,14 @@ class JavaPortTest {
     fun codeAndHtmlBlocksAreRenderedToMarkdown() {
         val markdownRenderer = MarkdownRenderer.builder().build()
         for (markdown in listOf("    a\n    \n    b\n", "```\na\n\nb\n```\n", "<div>\na\n</div>\n")) {
-            assertEquals(markdown, markdownRenderer.render(parser.parse(markdown)!!))
+            assertEquals(markdown, markdownRenderer.render(parser.parse(markdown)))
         }
     }
 
     @Test
     fun strippedTextHasSingleSpaces() {
         val textRenderer = TextContentRenderer.builder().lineBreakRendering(LineBreakRendering.STRIP).build()
-        assertEquals("a b c\u00A0 d", textRenderer.render(parser.parse("a\tb   c\u00A0 d")!!))
+        assertEquals("a b c\u00A0 d", textRenderer.render(parser.parse("a\tb   c\u00A0 d")))
     }
 
     @Test
@@ -171,6 +171,6 @@ class JavaPortTest {
     }
 
     private fun assertRendered(markdown: String, expected: String) {
-        assertEquals(expected, renderer.render(parser.parse(markdown)!!))
+        assertEquals(expected, renderer.render(parser.parse(markdown)))
     }
 }

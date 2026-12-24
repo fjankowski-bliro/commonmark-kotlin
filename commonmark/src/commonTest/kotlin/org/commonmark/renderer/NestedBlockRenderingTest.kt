@@ -142,7 +142,7 @@ class NestedBlockRenderingTest {
     }
 
     private fun assertRendered(source: String, markdown: String, stripped: String, compact: String, separate: String) {
-        val document = Parser.builder().build().parse(source)!!
+        val document = Parser.builder().build().parse(source)
         assertEquals(markdown, MarkdownRenderer.builder().build().render(document))
         val expected = listOf(
             LineBreakRendering.STRIP to stripped,

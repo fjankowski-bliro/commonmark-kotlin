@@ -8,36 +8,39 @@ import org.commonmark.parser.block.ParserState
 class LatexBlockParserFactory : AbstractBlockParserFactory() {
 
     override fun tryStart(state: ParserState, matchedBlockParser: MatchedBlockParser): BlockStart? {
-        val line = state.line.content
-        // Skip indentation and the markers of enclosing blocks (such as > or -)
-        val lineStr = line.toString().substring(state.nextNonSpaceIndex)
-
-        // Check for the start marker of a LaTeX block formula
-        when {
-            // Block formula in \[ format
-            lineStr.startsWith("\\[") -> {
-                val content = StringBuilder()
-                val afterMarker = lineStr.substring(2).trimStart()
-                if (afterMarker.isNotEmpty()) {
-                    content.append(afterMarker)
-                }
-                return BlockStart.of(arrayOf(LatexBlockParser(LatexBlockType.BACKSLASH_BRACKET)))
-                    .atIndex(state.index)
-            }
-
-            // Block formula in $$ format
-            lineStr.startsWith("$$") -> {
-                val content = StringBuilder()
-                val afterMarker = lineStr.substring(2)
-                if (afterMarker.isNotEmpty()) {
-                    content.append(afterMarker)
-                }
-                return BlockStart.of(arrayOf(LatexBlockParser(LatexBlockType.DOUBLE_DOLLAR)))
-                    .atIndex(state.index)
-            }
+        val textAfterEndIndex = (state.activeBlockParser as? LatexBlockParser)?.textAfterEndIndex ?: -1
+        if (textAfterEndIndex >= 0) {
+            return BlockStart.of(arrayOf()).atIndex(textAfterEndIndex)
         }
 
-        return BlockStart.none()
+        // Indented code
+        if (state.indent >= 4) {
+            return BlockStart.none()
+        }
+
+        // Skip indentation and the markers of enclosing blocks (such as > or -)
+        val lineStr = state.line.content.toString().substring(state.nextNonSpaceIndex)
+
+        val blockType = LatexBlockType.entries.firstOrNull { lineStr.startsWith(it.openingDelimiter) }
+            ?: return BlockStart.none()
+
+        // A formula that is closed on its opening line and followed by other text is part of a paragraph
+        val end = indexOfUnescaped(lineStr, blockType.closingDelimiter, blockType.openingDelimiter.length)
+        if (end >= 0 && lineStr.substring(end + blockType.closingDelimiter.length).isNotBlank()) {
+            return BlockStart.none()
+        }
+
+        return BlockStart.of(arrayOf(LatexBlockParser(blockType))).atIndex(state.index)
+    }
+
+    private fun indexOfUnescaped(line: String, marker: String, startIndex: Int): Int {
+        var i = startIndex
+        while (i < line.length) {
+            if (line.startsWith(marker, i)) {
+                return i
+            }
+            i += if (line[i] == '\\') 2 else 1
+        }
+        return -1
     }
 }
-

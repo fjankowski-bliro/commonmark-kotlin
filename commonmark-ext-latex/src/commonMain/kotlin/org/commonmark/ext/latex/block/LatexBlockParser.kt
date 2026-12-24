@@ -13,72 +13,57 @@ class LatexBlockParser(
     private val content = StringBuilder() // Stores the block content
     private var lineIndex = 0 // Tracks the number of lines processed so far
 
-    override val block = LatexBlock("")
+    /** Where the text after the end marker starts on the line that closed the block, or -1 if there is none. */
+    internal var textAfterEndIndex = -1
+        private set
+
+    override val block = LatexBlock("", blockType.openingDelimiter, blockType.closingDelimiter)
 
     override fun tryContinue(parserState: ParserState): BlockContinue? {
         if (finished) {
             return BlockContinue.none()
         }
 
-        val line = parserState.line
-        // Skip indentation and the markers of enclosing blocks (such as > or -)
-        val lineContent = line.content.toString().substring(parserState.nextNonSpaceIndex)
-
-        // Only check for the end marker when lineIndex > 0
-        if (lineIndex > 0) {
-            // Check for the end marker based on the block type
-            val isEndMarker = when (blockType) {
-                LatexBlockType.BACKSLASH_BRACKET -> lineContent.startsWith("\\]")
-                LatexBlockType.DOUBLE_DOLLAR -> lineContent.startsWith("$$")
-            }
-
-            if (isEndMarker) {
-                finished = true
-                return BlockContinue.atIndex(parserState.index)
+        val line = parserState.line.content.toString()
+        val endMarker = blockType.closingDelimiter
+        val markerIndex = parserState.nextNonSpaceIndex
+        if (line.startsWith(endMarker, markerIndex)) {
+            val text = line.substring(markerIndex + endMarker.length).trimStart()
+            // Only a second marker, as in `$$$$`, is content instead: as text, it would open another block
+            if (text.isNotEmpty() && text.trimEnd() != endMarker) {
+                // LatexBlockParserFactory skips the marker, so that the text is parsed as if it was on its own line
+                textAfterEndIndex = line.length - text.length
+                parserState.line.getSourceSpan()?.let {
+                    addSourceSpan(it.subSpan(markerIndex, markerIndex + endMarker.length))
+                }
+                return BlockContinue.none()
             }
         }
         return BlockContinue.atIndex(parserState.index)
     }
 
     override fun addLine(line: SourceLine) {
-        if (finished) {
-            return // Already finished, don't add any more content
-        }
-
         val lineStr = line.content.toString().trim()
-        val endMarker = when (blockType) {
-            LatexBlockType.BACKSLASH_BRACKET -> "\\]"
-            LatexBlockType.DOUBLE_DOLLAR -> "$$"
-        }
+        val startMarker = blockType.openingDelimiter
+        val endMarker = blockType.closingDelimiter
 
         if (lineIndex == 0) {
             // First line: handle the content after the start marker
-            val startMarker = when (blockType) {
-                LatexBlockType.BACKSLASH_BRACKET -> "\\["
-                LatexBlockType.DOUBLE_DOLLAR -> "$$"
-            }
-            val startIndex = lineStr.indexOf(startMarker)
-            if (startIndex >= 0) {
-                // Found the start marker, add the content after it
-                // If the first line ends with an end marker, strip it
-                val hasEndMarker = lineStr.endsWith(endMarker) && lineStr.length > endMarker.length
-                val afterStartMarker = lineStr.substring(
-                    startIndex = startIndex + startMarker.length,
-                    endIndex = if (hasEndMarker) lineStr.length - endMarker.length else lineStr.length
-                )
-                if (afterStartMarker.trim().isNotEmpty()) {
-                    content.append(afterStartMarker)
-                }
-                finished = hasEndMarker // If the first line ends with the end marker, mark as finished
-            }
+            val afterStartMarker = lineStr.substring(startMarker.length)
+            // The markers must not overlap, as in `$$$`
+            val hasEndMarker = endsWithUnescaped(afterStartMarker, endMarker)
+            content.append((if (hasEndMarker) afterStartMarker.dropLast(endMarker.length) else afterStartMarker).trim())
+            finished = hasEndMarker
         } else {
-            // Not the first line: tryContinue handles lines starting with the end marker, so only check the end of the line
             val hasEndMarker = endsWithUnescaped(lineStr, endMarker)
             val lineContent = if (hasEndMarker) lineStr.dropLast(endMarker.length).trimEnd() else lineStr
-            if (content.isNotEmpty()) {
-                content.append('\n')
+            // A line with only the end marker adds nothing
+            if (!hasEndMarker || lineContent.isNotEmpty()) {
+                if (content.isNotEmpty()) {
+                    content.append('\n')
+                }
+                content.append(lineContent)
             }
-            content.append(lineContent)
             finished = hasEndMarker
         }
         lineIndex++

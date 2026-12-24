@@ -15,16 +15,9 @@ kotlin {
                 implementation(libs.kotlin.stdlib)
             }
         }
-
-
-        androidMain {
+        commonTest {
             dependencies {
-
-            }
-        }
-        iosMain {
-            dependencies {
-
+                implementation(libs.kotlin.test)
             }
         }
     }

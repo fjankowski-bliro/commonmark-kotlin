@@ -45,3 +45,5 @@ include(":commonmark-ext-task-list-items")
 include(":commonmark-ext-yaml-front-matter")
 include(":commonmark-ext-latex")
 
+include(":java-comparison-test")
+
