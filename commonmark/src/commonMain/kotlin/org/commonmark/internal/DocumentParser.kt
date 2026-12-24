@@ -415,14 +415,13 @@ internal class DocumentParser(
 
     private fun findBlockStart(blockParser: BlockParser): BlockStartImpl? {
         // The document's own parser is also open but doesn't count
-        if (openBlockParsers.size > maxOpenBlockParsers) {
-            return null
-        }
+        val limitReached = openBlockParsers.size > maxOpenBlockParsers
         val matchedBlockParser = MatchedBlockParserImpl(blockParser)
         for (blockParserFactory in blockParserFactories) {
             val result = blockParserFactory.tryStart(this, matchedBlockParser)
             if (result is BlockStartImpl) {
-                return result
+                // A start without block parsers only moves the index (e.g. past the end marker of a LaTeX block)
+                return if (limitReached && result.getBlockParsers().isNotEmpty()) null else result
             }
         }
         return null

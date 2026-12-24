@@ -48,10 +48,7 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
     }
 
     private fun renderContent(content: YamlFrontMatterRawContent) {
-        writer.raw(content.content)
-        if (!content.content.endsWith("\n")) {
-            writer.raw('\n')
-        }
+        content.content.removeSuffix("\n").split('\n').forEach { renderLine(it) }
     }
 
     private fun renderLine(s: String) {
@@ -73,8 +70,14 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
         }
 
         return value.isEmpty() ||
+                // Would be trimmed
+                value.first() in " \t" ||
+                value.last() in " \t" ||
+                // Characters with a special meaning at the start, such as a comment, literal, alias or tag
+                value.first() in "#|>*&!%@`,?]}" ||
                 // Key/value separator
                 value.contains(": ") ||
+                value.endsWith(":") ||
                 // Comment indicator
                 value.contains(" #") ||
                 // List indicator

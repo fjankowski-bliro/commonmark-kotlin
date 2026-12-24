@@ -29,6 +29,8 @@ class YamlFrontMatterExtensionTest {
         val frontMatters = listOf(
             "", "a: b\nc: d\n", "a:\n", "a: ''\n", "a:\n  - b\n  - c\n", "a: |\n  b\n  c\n", "a: 'it''s: b'\n",
             "a: '- b'\n", "a: 'b # c'\n", "a: '[b'\n", "a: [b, c]\n", "a: {b: c}\n", "a: 12:30\n",
+            "a: '# b'\n", "a: '|'\n", "a: '> b'\n", "a: '*b'\n", "a: '@b'\n", "a: 'b:'\n", "a: ' b'\n", "a: 'b '\n",
+            "a:\n  - '# b'\n  - b#\n",
         )
         for (frontMatter in frontMatters) {
             val markdown = "---\n$frontMatter---\n\ntext\n"
@@ -44,6 +46,9 @@ class YamlFrontMatterExtensionTest {
         assertEquals("a: |\n    ---\nb: c\n", YamlFrontMatterVisitor.readRawContent(document))
         assertTrue(YamlFrontMatterVisitor.readData(document).isEmpty())
         assertEquals("---\na: |\n    ---\nb: c\n---\n\ntext\n", renderer.render(document))
+
+        val windows = MarkdownRenderer.builder().extensions(extensions).lineSeparator("\r\n").build()
+        assertEquals("---\r\na: |\r\n    ---\r\nb: c\r\n---\r\n\r\ntext\r\n", windows.render(document))
     }
 
     @Test

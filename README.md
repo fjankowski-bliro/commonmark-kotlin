@@ -192,7 +192,8 @@ This version corresponds to commonmark-java 0.33.0. The changes that can affect 
 - `AutolinkExtension` also links addresses without a scheme, such as `www.example.com`. To turn that off, use
   `AutolinkExtension.builder().linkTypes(AutolinkType.URL, AutolinkType.EMAIL).build()`.
 - To guard against malicious input, blocks and inline nodes that are nested more than 100 levels deep are parsed as text.
-  Change it with `maxOpenBlockParsers` and `maxInlineNesting` on `Parser.builder()`.
+  Each level of a list counts twice, so nested lists are limited to 50 levels. Change it with `maxOpenBlockParsers` and
+  `maxInlineNesting` on `Parser.builder()`.
 - Parsing a table with more than 1,000,000 cells throws an `IllegalArgumentException`. Change it with
   `TablesExtension.builder().maxCells(...)`.
 - Getters and setters such as `Node.parent()`, `setSourceSpans()` and `Scanner.position()` are properties now, and classes

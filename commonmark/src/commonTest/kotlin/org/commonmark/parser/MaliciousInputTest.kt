@@ -27,6 +27,12 @@ class MaliciousInputTest {
     }
 
     @Test
+    fun linksAfterDelimitersWithoutACounterpart() {
+        fun text(link: String) = "*a $link ".repeat(100_000).trim()
+        assertRendered(text("[a](b)"), "<p>${text("<a href=\"b\">a</a>")}</p>\n")
+    }
+
+    @Test
     fun htmlWithoutAnEnd() {
         for (text in listOf("x <? >", "x <!-- >", "x <![CDATA[ >", "x <!A ")) {
             assertText(text.repeat(COUNT).trim())

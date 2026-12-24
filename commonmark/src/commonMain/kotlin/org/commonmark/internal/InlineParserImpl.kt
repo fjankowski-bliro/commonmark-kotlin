@@ -627,8 +627,14 @@ internal class InlineParserImpl(
     }
 
     private fun processDelimiters(stackBottom: Delimiter?) {
-        // Keep track of the bottom of each kind of opener to have a lower bound on search
-        val openerBottoms = hashMapOf<DelimiterSearchKey, Delimiter?>()
+        if (lastDelimiter === stackBottom) {
+            // Nothing to process. Without this, each link would walk through all the delimiters before it.
+            return
+        }
+
+        // Keep track of the bottom of each kind of opener to have a lower bound on search. This is the order of the
+        // delimiter and not the delimiter itself, because that can be removed and then the search wouldn't stop at it.
+        val openerBottoms = hashMapOf<DelimiterSearchKey, Int>()
 
         // Some delimiter processors only consume part of a run per call (e.g. 2 characters for StrongEmphasis), so a run
         // can be matched over and over, each time nesting the node just created one level deeper inside a new one. Input
@@ -655,12 +661,10 @@ internal class InlineParserImpl(
                 continue
             }
 
-            // Also distinguish by length of run and whether closer can open
-            val searchKey = DelimiterSearchKey(
-                closer.delimiterChar,
-                closer.originalLength() % 3 + (if (closer.canOpen()) 3 else 0)
-            )
-            val openerBottom = openerBottoms[searchKey]
+            // Also distinguish by length of run and whether closer can open. commonmark-java uses the length modulo 3, which
+            // is only enough for emphasis: for strikethrough, `~~~~` has no opener in `~a b~~~~ c~`, but the last `~` does.
+            val searchKey = DelimiterSearchKey(closer.delimiterChar, closer.originalLength(), closer.canOpen())
+            val openerBottom = openerBottoms[searchKey] ?: -1
             val openingDelimiterChar = delimiterProcessor.openingCharacter
 
             // Found delimiter closer. Now look back for the first matching opener.
@@ -672,7 +676,7 @@ internal class InlineParserImpl(
             // whole content again for every candidate, which would be quadratic
             var contentEnd: Node = closer.closer
             var contentDepth = 0
-            while (opener != null && opener !== stackBottom && opener !== openerBottom) {
+            while (opener != null && opener !== stackBottom && opener.order > openerBottom) {
                 contentDepth = max(contentDepth, nestingDepthOfSiblings(opener.opener.next, contentEnd))
                 contentEnd = opener.opener
                 if (contentDepth >= maxInlineNesting) {
@@ -696,7 +700,7 @@ internal class InlineParserImpl(
 
             if (!openerFound) {
                 // Set lower bound for future searches for openers
-                openerBottoms[searchKey] = closer.previous
+                openerBottoms[searchKey] = closer.previous?.order ?: -1
                 if (!closer.canOpen()) {
                     // We can remove a closer that can't be an opener,
                     // once we've seen there's no matching opener:
@@ -876,7 +880,7 @@ internal class InlineParserImpl(
         }
     }
 
-    private data class DelimiterSearchKey(val delimiterChar: Char, val caseNumber: Int)
+    private data class DelimiterSearchKey(val delimiterChar: Char, val length: Int, val canOpen: Boolean)
 
     private class DelimiterData(
         val characters: MutableList<Text>,
