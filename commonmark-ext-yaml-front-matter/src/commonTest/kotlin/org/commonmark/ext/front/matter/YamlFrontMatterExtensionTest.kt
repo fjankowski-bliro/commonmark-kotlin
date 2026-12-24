@@ -11,7 +11,7 @@ class YamlFrontMatterExtensionTest {
     @Test
     fun nonBreakingSpacesInLiteralsAreKept() {
         val visitor = YamlFrontMatterVisitor()
-        parser.parse("---\na: |\n  b\u00A0\n---\n")!!.accept(visitor)
+        parser.parse("---\na: |\n  b\u00A0\n---\n").accept(visitor)
 
         assertEquals(listOf("b\u00A0"), visitor.data["a"])
     }

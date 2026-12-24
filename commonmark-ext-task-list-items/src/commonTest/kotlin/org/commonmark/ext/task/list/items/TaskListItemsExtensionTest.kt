@@ -25,6 +25,6 @@ class TaskListItemsExtensionTest {
     }
 
     private fun assertRendered(markdown: String, expected: String) {
-        assertEquals(expected, renderer.render(parser.parse(markdown)!!))
+        assertEquals(expected, renderer.render(parser.parse(markdown)))
     }
 }

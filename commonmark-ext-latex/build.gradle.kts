@@ -21,16 +21,6 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
-        androidMain {
-            dependencies {
-
-            }
-        }
-        iosMain {
-            dependencies {
-
-            }
-        }
     }
 }
 

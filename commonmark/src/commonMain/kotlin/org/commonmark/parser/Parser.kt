@@ -62,7 +62,7 @@ class Parser private constructor(builder: Builder) {
      * @param input the text to parse - must not be null
      * @return the root node
      */
-    fun parse(input: String): Node? {
+    fun parse(input: String): Node {
         val documentParser = createDocumentParser()
         val document = documentParser.parse(input)
         return postProcess(document)

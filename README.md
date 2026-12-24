@@ -21,8 +21,8 @@ rendering of CommonMark Markdown syntax.
 
 ## Supported Platforms
 
-- **Android** - Android applications
-- **JVM** - Java Virtual Machine (desktop applications, servers)
+- **Android** - Android applications (API 23 or later)
+- **JVM** - Java Virtual Machine 11 or later (desktop applications, servers)
 - **Apple** - iOS, macOS, watchOS, and tvOS
 - **Linux** - x64 and arm64
 - **Windows** - x64 (MinGW)
@@ -108,7 +108,7 @@ kotlin {
 val parser = Parser.builder().build()
 val document = parser.parse("This is _Sparta_")
 val renderer = HtmlRenderer.builder().build()
-val html = renderer.render(document) // "This is _Sparta_\n"
+val html = renderer.render(document) // "<p>This is <em>Sparta</em></p>\n"
 ```
 
 ### Using Extensions

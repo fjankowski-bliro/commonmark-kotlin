@@ -4,4 +4,6 @@ import org.commonmark.node.CustomBlock
 
 class LatexBlock(
     var latex: String,
+    var openingDelimiter: String = "\\[",
+    var closingDelimiter: String = "\\]",
 ) : CustomBlock()

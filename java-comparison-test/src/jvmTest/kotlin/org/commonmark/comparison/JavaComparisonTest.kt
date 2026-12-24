@@ -1,0 +1,76 @@
+package org.commonmark.comparison
+
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.fail
+
+/**
+ * Compares this library with the version of commonmark-java that it was ported from, on random texts. The version is
+ * `commonmark-java` in `gradle/libs.versions.toml`.
+ */
+class JavaComparisonTest {
+    @Test
+    fun withoutExtensions() = compare(emptyList())
+
+    @Test
+    fun withExtensions() = compare(
+        listOf(
+            "autolink.AutolinkExtension",
+            "footnotes.FootnotesExtension",
+            "front.matter.YamlFrontMatterExtension",
+            "gfm.strikethrough.StrikethroughExtension",
+            "gfm.tables.TablesExtension",
+            "heading.anchor.HeadingAnchorExtension",
+            "image.attributes.ImageAttributesExtension",
+            "ins.InsExtension",
+            "task.list.items.TaskListItemsExtension",
+        )
+    )
+
+    private fun compare(extensions: List<String>) {
+        val kotlin = Library.kotlin(extensions)
+        val java = Library.java(extensions)
+        val random = Random(SEED)
+
+        val texts = List(TEXTS) { randomText(random) }.distinct()
+        val different = texts.filter { kotlin.process(it) != java.process(it) }
+        if (different.isNotEmpty()) {
+            // The shortest ones are the easiest to understand
+            val examples = different.sortedBy { it.length }.take(10).joinToString("\n\n") { text ->
+                val expected = java.process(text)
+                val actual = kotlin.process(text)
+                val outputs = (expected.keys + actual.keys).filter { expected[it] != actual[it] }
+                "Text: ${show(text)}\n" + outputs.joinToString("\n") {
+                    "  $it\n    Java:   ${show(expected[it])}\n    Kotlin: ${show(actual[it])}"
+                }
+            }
+            fail("${different.size} of ${texts.size} texts differ from commonmark-java, for example:\n\n$examples")
+        }
+    }
+
+    private fun randomText(random: Random) = buildString {
+        if (random.nextInt(10) == 0) {
+            append("---\n")
+            repeat(random.nextInt(4)) { append(FRONT_MATTER.random(random)) }
+        }
+        repeat(random.nextInt(1, 10)) { append(FRAGMENTS.random(random)) }
+    }
+
+    private fun show(text: String?) = text?.replace("\n", "⏎")?.replace("\t", "→")
+
+    private companion object {
+        const val SEED = 1
+        const val TEXTS = 30_000
+
+        val FRAGMENTS = listOf(
+            "*", "**", "_", "__", "`", "``", "[", "]", "(", ")", "![", "](", "[a](b)", "<", ">", "<b>", "</b>",
+            "<!--", "-->", "<div>", "</div>", "\\", "&amp;", "&", "!", "#", "# ", "- ", "+ ", "1. ", "2) ", "> ",
+            "\n", "\n", "\n\n", "\r\n", "    ", "  \n", "\t", "a", "b", "foo", "bar ", " ", "---", "===", "```", "~~~",
+            "~", "~~", "|", "|---|", "a|b\n---|---\n", "[a]: /u 't'\n", "[a]", "[^1]", "[^1]: x\n", "é", "中", "😀",
+            "\u00A0", "\"", "'", "http://x.io", "www.x.io", "{", "}", "width=1", "++", "$", "1", "3", ":", "/u",
+            "<a@b.co>", "<http://a.b>", "script", "[ ] ", "[x] ", "\\*", "\\[",
+        )
+
+        val FRONT_MATTER = listOf("a: b\n", "c:\n", "  - d\n", "e: |\n", "  f\n", "g: 'h'\n", "i: \"\n", "\n", "---\n")
+    }
+}

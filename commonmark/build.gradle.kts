@@ -14,8 +14,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
-                // Add KMP dependencies here
-
                 implementation(libs.okio)
             }
         }
@@ -23,18 +21,6 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(libs.kotlin.test)
-            }
-        }
-
-        androidMain {
-            dependencies {
-
-            }
-        }
-
-        iosMain {
-            dependencies {
-
             }
         }
     }
@@ -46,4 +32,7 @@ mavenPublishing {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar)
+    "jvmTestImplementation"(libs.commonmark.testUtil) {
+        isTransitive = false
+    }
 }
