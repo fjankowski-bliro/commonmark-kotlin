@@ -9,6 +9,10 @@ kotlin {
     androidLibrary {
         compileSdk = 36
         minSdk = 23
+
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
     }
 
     jvm {
