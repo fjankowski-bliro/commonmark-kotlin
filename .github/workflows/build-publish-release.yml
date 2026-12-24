@@ -8,7 +8,7 @@ on:
 
 jobs:
   publish:
-    runs-on: macos-15  # 使用 macOS 以支持 iOS 构建
+    runs-on: macos-15  # Use macOS to support iOS builds
     
     steps:
       - name: Checkout code

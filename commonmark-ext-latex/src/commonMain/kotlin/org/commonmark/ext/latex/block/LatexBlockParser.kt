@@ -10,8 +10,8 @@ class LatexBlockParser(
     private val blockType: LatexBlockType
 ) : AbstractBlockParser() {
     private var finished = false
-    private val content = StringBuilder() // 用于存储块内容
-    private var lineIndex = 0 // 记录当前处理的行数
+    private val content = StringBuilder() // Stores the block content
+    private var lineIndex = 0 // Tracks the number of lines processed so far
 
     override val block = LatexBlock("")
 
@@ -23,9 +23,9 @@ class LatexBlockParser(
         val line = parserState.line
         val lineContent = line.content.toString()
 
-        // 只有在 lineIndex > 0 时才检查结束标记
+        // Only check for the end marker when lineIndex > 0
         if (lineIndex > 0) {
-            // 根据块类型检查结束标记
+            // Check for the end marker based on the block type
             val isEndMarker = when (blockType) {
                 LatexBlockType.BACKSLASH_BRACKET -> lineContent.trimStart().startsWith("\\]")
                 LatexBlockType.DOUBLE_DOLLAR -> lineContent.trimStart().startsWith("$$")
@@ -41,7 +41,7 @@ class LatexBlockParser(
 
     override fun addLine(line: SourceLine) {
         if (finished) {
-            return // 已经结束，不再添加内容
+            return // Already finished, don't add any more content
         }
 
         val lineStr = line.content.toString().trim()
@@ -51,15 +51,15 @@ class LatexBlockParser(
         }
 
         if (lineIndex == 0) {
-            // 第一行：处理开始标记后的内容
+            // First line: handle the content after the start marker
             val startMarker = when (blockType) {
                 LatexBlockType.BACKSLASH_BRACKET -> "\\["
                 LatexBlockType.DOUBLE_DOLLAR -> "$$"
             }
             val startIndex = lineStr.indexOf(startMarker)
             if (startIndex >= 0) {
-                // 找到开始标记，添加开始标记后的内容
-                // 如果第一行结尾有结束标记，则去除
+                // Found the start marker, add the content after it
+                // If the first line ends with an end marker, strip it
                 val hasEndMarker = lineStr.endsWith(endMarker) && lineStr.length > endMarker.length
                 val afterStartMarker = lineStr.substring(
                     startIndex = startIndex + startMarker.length,
@@ -68,16 +68,16 @@ class LatexBlockParser(
                 if (afterStartMarker.trim().isNotEmpty()) {
                     content.append(afterStartMarker)
                 }
-                finished = hasEndMarker // 如果第一行包含结束标记，则标记为结束
+                finished = hasEndMarker // If the first line ends with the end marker, mark as finished
             }
         } else {
-            // 非第一行：检查是否包含结束标记
+            // Not the first line: check whether it starts with the end marker
             val trimmedLine = lineStr.trimStart()
             if (trimmedLine.startsWith(endMarker)) {
-                // 这行包含结束标记
+                // This line starts with the end marker
                 val endIndex = lineStr.indexOf(endMarker)
                 if (endIndex > 0) {
-                    // 结束标记前有内容，添加这部分内容
+                    // Add any content before the end marker (never reached: the trimmed line starts with it)
                     val contentBeforeEnd = lineStr.substring(0, endIndex)
                     if (contentBeforeEnd.trim().isNotEmpty()) {
                         if (content.isNotEmpty()) {
@@ -86,10 +86,10 @@ class LatexBlockParser(
                         content.append(contentBeforeEnd)
                     }
                 }
-                // 标记为结束
+                // Mark as finished
                 finished = true
             } else {
-                // 没有结束标记，添加整行内容
+                // No end marker at the start, add the whole line
                 if (content.isNotEmpty()) {
                     content.append('\n')
                 }
@@ -106,6 +106,6 @@ class LatexBlockParser(
 
 
     override fun parseInlines(inlineParser: InlineParser) {
-        // 块级 LaTeX 不需要进一步的内联解析
+        // Block LaTeX needs no further inline parsing
     }
 }

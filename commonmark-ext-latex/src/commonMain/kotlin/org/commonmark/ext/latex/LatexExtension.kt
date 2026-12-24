@@ -11,9 +11,9 @@ import org.commonmark.renderer.text.TextContentRenderer
 class LatexExtension : Parser.ParserExtension, TextContentRenderer.TextContentRendererExtension {
 
     override fun extend(parserBuilder: Parser.Builder) {
-        // 先添加块级解析器（优先级更高）
+        // Add the block parser first (higher priority)
         parserBuilder.customBlockParserFactory(LatexBlockParserFactory())
-        // 再添加内联解析器
+        // Then add the inline parser
         parserBuilder.customInlineContentParserFactory(LatexInlineContentParser.Factory())
     }
 

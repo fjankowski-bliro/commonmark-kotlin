@@ -41,7 +41,7 @@ object Html5Entities {
         lines.forEach { line ->
             if (line.isEmpty()) return@forEach
             val equal = line.indexOf("=")
-            if (equal == -1) return@forEach // 跳过格式不对的行
+            if (equal == -1) return@forEach // Skip malformed lines
             val key = line.substring(0, equal)
             val value = line.substring(equal + 1)
             entities[key] = value

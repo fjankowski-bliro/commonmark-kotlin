@@ -6,6 +6,8 @@ class LatexInlineContentParser : InlineContentParser {
     companion object {
         private const val DOLLAR_CHAR = '$'
         private const val BACKSLASH_CHAR = '\\'
+        private const val OPENING_PAREN_DELIMITER = "\\("
+        private const val CLOSING_PAREN_DELIMITER = "\\)"
     }
 
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
@@ -23,9 +25,9 @@ class LatexInlineContentParser : InlineContentParser {
 
     private fun parseDollarDelimitedLatex(scanner: Scanner): ParsedInline? {
         val firstDollar = scanner.position()
-        scanner.next() // 消费第一个 $
+        scanner.next() // Consume the first $
 
-        // 检查是否是双美元符号 $$，如果是则回退（让 LatexBlock 处理）
+        // Check for a double dollar sign $$; if so, back off (let LatexBlock handle it)
         if (scanner.peek() == DOLLAR_CHAR) {
             scanner.setPosition(firstDollar)
             return ParsedInline.none()
@@ -35,8 +37,8 @@ class LatexInlineContentParser : InlineContentParser {
         while (scanner.hasNext()) {
             val c = scanner.peek()
             if (c == DOLLAR_CHAR) {
-                // 对于内联，一个 $ 就够了
-                scanner.next() // 消费结束的 $
+                // For inline, a single $ is enough
+                scanner.next() // Consume the closing $
                 return ParsedInline.of(
                     LatexNode(
                         latexContent.toString().trim(),
@@ -46,8 +48,8 @@ class LatexInlineContentParser : InlineContentParser {
                     scanner.position()
                 )
             } else if (c == BACKSLASH_CHAR) {
-                // 处理转义字符
-                scanner.next() // 消费反斜杠
+                // Handle escaped characters
+                scanner.next() // Consume the backslash
                 latexContent.append(BACKSLASH_CHAR)
                 if (scanner.hasNext()) {
                     val nextChar = scanner.peek()
@@ -56,31 +58,31 @@ class LatexInlineContentParser : InlineContentParser {
                 }
             } else {
                 latexContent.append(c)
-                scanner.next() // 消费当前字符
+                scanner.next() // Consume the current character
             }
         }
-        // 没有找到结束分隔符，返回原始文本
+        // No closing delimiter found, reset the position and report no match
         scanner.setPosition(firstDollar)
         return ParsedInline.none()
     }
 
     private fun parseBackslashDelimitedLatex(scanner: Scanner, start: Position): ParsedInline? {
         val originalPosition = scanner.position()
-        scanner.next() // 消费反斜杠
+        scanner.next() // Consume the backslash
         when (scanner.peek()) {
             '(' -> {
-                scanner.next() // 消费 (
+                scanner.next() // Consume (
                 return parseUntilClosing(scanner, originalPosition)
             }
 
             '[' -> {
-                // \[...\] 格式回退，让 LatexBlock 处理
+                // Back off for the \[...\] format, let LatexBlock handle it
                 scanner.setPosition(originalPosition)
                 return ParsedInline.none()
             }
 
             else -> {
-                // 不是 LaTeX 分隔符，回退
+                // Not a LaTeX delimiter, back off
                 scanner.setPosition(start)
                 return ParsedInline.none()
             }
@@ -97,24 +99,24 @@ class LatexInlineContentParser : InlineContentParser {
         while (scanner.hasNext()) {
             val c = scanner.peek()
             if (c == BACKSLASH_CHAR) {
-                // 检查是否是结束分隔符 \)
+                // Check whether this is the closing delimiter \)
                 val currentPos = scanner.position()
 
-                scanner.next() // 消费反斜杠
+                scanner.next() // Consume the backslash
                 if (scanner.hasNext() && scanner.peek() == closingChar) {
-                    // 找到结束分隔符 \)
-                    scanner.next() // 消费结束分隔符
+                    // Found the closing delimiter \)
+                    scanner.next() // Consume the closing delimiter
                     return ParsedInline.of(
                         LatexNode(
                             latexContent.toString().trim(),
-                            BACKSLASH_CHAR.toString(),
-                            BACKSLASH_CHAR.toString()
+                            OPENING_PAREN_DELIMITER,
+                            CLOSING_PAREN_DELIMITER
                         ),
                         scanner.position()
                     )
                 } else {
-                    // 不是结束分隔符，这是LaTeX命令的开始
-                    // 回退到反斜杠位置，然后正常处理
+                    // Not the closing delimiter, this is the start of a LaTeX command
+                    // Go back to the backslash position, then process normally
                     scanner.setPosition(currentPos)
                     latexContent.append(c)
                     scanner.next()
@@ -125,7 +127,7 @@ class LatexInlineContentParser : InlineContentParser {
             }
         }
 
-        // 没有找到匹配的结束符，返回原始文本
+        // No matching closing delimiter found, reset the position and report no match
         scanner.setPosition(originalPosition)
         return ParsedInline.none()
     }

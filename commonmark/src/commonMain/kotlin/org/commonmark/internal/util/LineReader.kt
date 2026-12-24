@@ -20,8 +20,8 @@ class LineReader(private var source: BufferedSource?) : Closeable {
         private set
 
     /**
-     * 读取一行文本。
-     * @return 行内容，或 null（流结束且无内容）
+     * Reads a line of text.
+     * @return the line content, or null (if the stream has ended and there is no content)
      */
     @Throws(IOException::class)
     fun readLine(): String? {
@@ -44,7 +44,7 @@ class LineReader(private var source: BufferedSource?) : Closeable {
                         src.peek().use { peeked ->
                             val next = peeked.readUtf8CodePoint().toChar()
                             if (next == '\n') {
-                                src.readUtf8CodePoint() // 消费掉 \n
+                                src.readUtf8CodePoint() // Consume the \n
                                 foundTerminator = "\r\n"
                             } else {
                                 foundTerminator = "\r"
@@ -60,7 +60,7 @@ class LineReader(private var source: BufferedSource?) : Closeable {
             }
         }
 
-        // 处理流结尾
+        // Handle the end of the stream
         if (sb.isEmpty() && foundTerminator == null && src.exhausted()) {
             return null
         }

@@ -14,7 +14,7 @@ class LatexTextNodeRenderer(
     override fun render(node: Node) {
         if (node is LatexNode) {
             val writer = context.writer
-            // 对于行内 LaTeX 渲染，使用 \( 和 \) 或$ 和 $包裹
+            // For inline LaTeX rendering, wrap with the node's delimiters: \( and \), or $ and $
             writer.write(node.openingDelimiter)
             writer.write(node.latex)
             writer.write(node.closingDelimiter)

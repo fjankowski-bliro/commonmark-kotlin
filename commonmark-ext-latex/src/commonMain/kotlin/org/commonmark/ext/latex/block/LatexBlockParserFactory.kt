@@ -11,9 +11,9 @@ class LatexBlockParserFactory : AbstractBlockParserFactory() {
         val line = state.line.content
         val lineStr = line.toString().trimStart()
 
-        // 检查是否是 LaTeX 块级公式的开始标记
+        // Check for the start marker of a LaTeX block formula
         when {
-            // \[ 格式的块级公式
+            // Block formula in \[ format
             lineStr.startsWith("\\[") -> {
                 val content = StringBuilder()
                 val afterMarker = lineStr.substring(2).trimStart()
@@ -24,7 +24,7 @@ class LatexBlockParserFactory : AbstractBlockParserFactory() {
                     .atIndex(state.index)
             }
 
-            // $$ 格式的块级公式
+            // Block formula in $$ format
             lineStr.startsWith("$$") -> {
                 val content = StringBuilder()
                 val afterMarker = lineStr.substring(2)

@@ -7,25 +7,25 @@ import org.commonmark.text.Characters
 import kotlin.require
 
 /**
- * Scanner 类用于逐行解析输入源并提供字符的迭代和匹配功能。
+ * The Scanner class parses an input source line by line and provides character iteration and matching.
  *
- * 本类支持对多行内容的逐字符读取，提供方法解析字符、匹配内容以及查询位置，
- * 用于处理需要逐步扫描源内容的场景。
+ * It supports reading multi-line content character by character, with methods for parsing characters, matching content and
+ * querying positions, for cases where source content needs to be scanned step by step.
  *
- * 构造函数为内部实现，建议通过伴生对象中的 `of` 方法创建实例。
+ * The constructor is internal; creating instances via the `of` method of the companion object is recommended.
  *
- * 功能包含：
- * - 获取当前位置字符或代码点。
- * - 查询当前位置之前的代码点。
- * - 验证是否有下一个字符或跳至下一个字符。
- * - 匹配特定字符、字符串或字符集合。
- * - 统计连续匹配的字符数量。
- * - 定位特定字符或字符集的出现位置。
- * - 处理空白字符。
- * - 管理和恢复扫描器的当前位置。
- * - 获取指定范围内的内容信息。
+ * Features:
+ * - Get the character or code point at the current position.
+ * - Query the code point before the current position.
+ * - Check whether there is a next character, or advance to the next character.
+ * - Match a specific character, string or set of characters.
+ * - Count consecutive matching characters.
+ * - Find the position of a specific character or set of characters.
+ * - Handle whitespace characters.
+ * - Manage and restore the current position of the scanner.
+ * - Get the content within a given range.
  *
- * 此类主要面向解析器或需要对文本逐行操作的场景，旨在提供更高效和直观的操作。
+ * This class is mainly intended for parsers or cases that process text line by line, and aims to make this more efficient and intuitive.
  */
 class Scanner internal constructor(
     // Lines without newlines at the end. The scanner will yield `\n` between lines because they're significant for
@@ -39,15 +39,15 @@ class Scanner internal constructor(
 ) {
     // Current line or "" if at the end of the lines (using "" instead of null saves a null check)
     /**
-     * 表示当前正在处理的行，如果到达行尾则为 `""`。
-     * 使用空字符串而非 `null` 是为了避免空值检查。
+     * The line currently being processed, or `""` if past the last line (or if there are no lines).
+     * An empty string is used instead of `null` to avoid null checks.
      */
     private var line: SourceLine = SourceLine.of("", null)
 
     /**
-     * 表示当前处理行的长度。
-     * 用于辅助扫描器解析输入字符串时跟踪当前行的字符数。
-     * 此变量可能会在解析过程中被动态更新以适应不同行的内容。
+     * The length of the line currently being processed.
+     * Helps the scanner keep track of the number of characters in the current line while parsing the input string.
+     * This variable may be updated dynamically during parsing to fit the content of different lines.
      */
     private var lineLength = 0
 
@@ -59,13 +59,13 @@ class Scanner internal constructor(
     }
 
     /**
-     * 返回当前扫描器的当前位置的字符。
+     * Returns the character at the current position of the scanner.
      *
-     * 如果当前位置在当前行范围内，则返回当前索引处的字符。
-     * 如果当前位置超出当前行，但还有后续行，则返回换行符 `\n`。
-     * 如果已经是文件中最后一行的末尾，则返回特定的结束符号 `END`。
+     * If the current position is within the current line, returns the character at the current index.
+     * If the current position is past the current line but there are more lines, returns the newline character `\n`.
+     * If already at the end of the last line in the file, returns the special end character `END`.
      *
-     * @return 当前索引处的字符，或根据位置返回换行符或结束符号。
+     * @return the character at the current index, or a newline or the end character depending on the position.
      */
     fun peek(): Char {
         return if (index < lineLength) {
@@ -81,13 +81,13 @@ class Scanner internal constructor(
     }
 
     /**
-     * 获取当前扫描器位置的代码点（Unicode Code Point），不移动扫描器位置。
-     * 如果当前位置是高代理项（high surrogate）并且下一个位置存在低代理项（low surrogate），
-     * 则计算并返回对应的补充字符代码点（surrogate pair）。
-     * 如果是普通字符则返回其代码点值。
-     * 在最后一行的末尾返回预定义的结束标记代码点。
+     * Gets the code point (Unicode code point) at the current scanner position, without moving the scanner.
+     * If there is a high surrogate at the current position and a low surrogate at the next position,
+     * computes and returns the corresponding supplementary code point (surrogate pair).
+     * For a regular character, returns its code point value.
+     * At the end of the last line, returns the predefined end marker code point.
      *
-     * @return 当前扫描器位置的代码点。如果到达最后一行的末尾且无更多代码点时，返回结束标记代码点。
+     * @return the code point at the current scanner position, or the end marker code point if at the end of the last line with no more code points.
      */
     fun peekCodePoint(): Int {
         if (index < lineLength) {
@@ -110,10 +110,10 @@ class Scanner internal constructor(
     }
 
     /**
-     * 获取当前位置之前的 Unicode 码点。如果当前位置存在有效的前一个字符或字符对，则返回其对应的 Unicode 码点；
-     * 如果当前处于第一行开头，则返回行分隔符的 Unicode 码点；否则返回特殊结束标志的 Unicode 码点。
+     * Gets the Unicode code point before the current position. If there is a valid previous character or surrogate pair, returns its Unicode code point;
+     * if at the beginning of the first line, returns the code point of the end marker [END]; if at the beginning of any later line, returns the code point of the newline character `\n`.
      *
-     * @return 上一个 Unicode 码点，如果没有有效的前一个字符则返回 '\n'.code 或 END.code
+     * @return the previous Unicode code point, or '\n'.code or END.code if there is no valid previous character
      */
     fun peekPreviousCodePoint(): Int {
         if (index > 0) {
@@ -136,9 +136,9 @@ class Scanner internal constructor(
     }
 
     /**
-     * 检查扫描器是否还有更多字符或行可供处理。
+     * Checks whether the scanner has more characters or lines to process.
      *
-     * @return 如果扫描器中还有未处理的字符或行，返回 true；否则返回 false。
+     * @return true if there are unprocessed characters or lines left in the scanner, false otherwise.
      */
     fun hasNext(): Boolean {
         return if (index < lineLength) {
@@ -150,8 +150,8 @@ class Scanner internal constructor(
     }
 
     /**
-     * 更新扫描器的当前位置，并根据需要切换到下一行。如果当前位置超出当前行的长度，则将扫描器位置移动到下一行。
-     * 如果已到达最后一行，则设置为空行，并将当前位置重置为行起始位置。
+     * Advances the current position of the scanner, moving to the next line if needed. If the current position exceeds the length of the current line, the scanner is moved to the next line.
+     * If the last line has already been reached, sets an empty line and resets the current position to the beginning of the line.
      */
     fun next() {
         index++
@@ -167,11 +167,11 @@ class Scanner internal constructor(
     }
 
     /**
-     * 尝试将当前扫描器的下一个字符与指定字符进行匹配。
-     * 如果匹配成功，将扫描器移动到下一个字符并返回true；否则不移动扫描器并返回false。
+     * Tries to match the next character of the scanner against the given character.
+     * If it matches, advances the scanner to the next character and returns true; otherwise returns false without moving the scanner.
      *
-     * @param c 要与当前扫描器下一个字符进行匹配的字符
-     * @return 如果匹配成功返回true，否则返回false
+     * @param c the character to match against the next character of the scanner
+     * @return true if the character matched, false otherwise
      */
     fun next(c: Char): Boolean {
         if (peek() == c) {
@@ -183,10 +183,10 @@ class Scanner internal constructor(
     }
 
     /**
-     * 检查并消费当前扫描器位置是否匹配指定的字符串内容。
+     * Checks whether the content at the current scanner position matches the given string, and consumes it if so.
      *
-     * @param content 要匹配的字符串内容。
-     * @return 如果当前扫描器位置的内容与指定字符串匹配并成功消费，则返回true；否则返回false。
+     * @param content the string to match.
+     * @return true if the content at the current scanner position matched the given string and was consumed, false otherwise.
      */
     fun next(content: String): Boolean {
         if (index < lineLength && index + content.length <= lineLength) {
@@ -204,11 +204,11 @@ class Scanner internal constructor(
     }
 
     /**
-     * 匹配给定字符并返回连续匹配的次数。
-     * 方法会使用内部提供的`peek`方法检测当前字符，如果与指定字符匹配，则计数，并移动到下一个字符。
+     * Matches the given character and returns the number of consecutive matches.
+     * Uses the internal `peek` method to check the current character; if it matches the given character, counts it and advances to the next character.
      *
-     * @param c 要匹配的字符。
-     * @return 匹配到的连续字符的数量。
+     * @param c the character to match.
+     * @return the number of consecutive matching characters.
      */
     fun matchMultiple(c: Char): Int {
         var count = 0
@@ -220,10 +220,10 @@ class Scanner internal constructor(
     }
 
     /**
-     * 匹配并统计输入中连续满足给定字符匹配条件的字符数量。
+     * Matches and counts the consecutive characters in the input that satisfy the given character matcher.
      *
-     * @param matcher 用于判断字符是否匹配的匹配器，其定义了匹配条件。
-     * @return 连续匹配的字符数量。
+     * @param matcher the matcher that defines the condition for whether a character matches.
+     * @return the number of consecutive matching characters.
      */
     fun match(matcher: org.commonmark.text.CharMatcher): Int {
         var count = 0
@@ -235,18 +235,18 @@ class Scanner internal constructor(
     }
 
     /**
-     * 计算并返回连续的空白字符数量。
+     * Counts and returns the number of consecutive whitespace characters.
      *
-     * 遍历输入流中的字符序列，直到碰到非空白字符为止。
-     * 空白字符包括以下几种：
-     * - 空格 (' ')
-     * - 制表符 ('\t')
-     * - 换行符 ('\n')
-     * - 垂直制表符 ('\u000B')
-     * - 表单换页符 ('\u000C')
-     * - 回车符 ('\r')
+     * Goes through the characters of the input until a non-whitespace character is found.
+     * The following are whitespace characters:
+     * - Space (' ')
+     * - Tab ('\t')
+     * - Newline ('\n')
+     * - Vertical tab ('\u000B')
+     * - Form feed ('\u000C')
+     * - Carriage return ('\r')
      *
-     * @return 连续空白字符的数量
+     * @return the number of consecutive whitespace characters
      */
     fun whitespace(): Int {
         var count = 0
@@ -263,10 +263,11 @@ class Scanner internal constructor(
     }
 
     /**
-     * 在输入流中查找指定字符并返回其第一次出现的位置。
+     * Finds the given character in the input and returns the position of its first occurrence.
+     * Advances the scanner to that character, or to the end of the input if it is not found.
      *
-     * @param c 要查找的字符。
-     * @return 如果找到指定字符，则返回其相对于当前扫描起点的索引位置；如果未找到指定字符且到达输入流末尾，则返回 -1。
+     * @param c the character to find.
+     * @return the index of the character relative to where the current scan started, or -1 if the end of the input was reached without finding it.
      */
     fun find(c: Char): Int {
         var count = 0
@@ -283,12 +284,12 @@ class Scanner internal constructor(
     }
 
     /**
-     * 在文本中查找第一个匹配给定条件的字符位置。
-     * 指定的匹配条件由 `matcher` 参数定义，方法会遍历当前行或缓冲区，
-     * 返回第一个满足条件字符的相对位置。如果遍历结束仍未找到，则返回 -1。
+     * Finds the position of the first character in the text that matches the given condition.
+     * The condition is defined by the `matcher` parameter. The method searches from the current position across all
+     * remaining lines, and advances the scanner to the matching character, or to the end of the input if there is none.
      *
-     * @param matcher 用于匹配字符的条件，必须实现 `CharMatcher` 接口。
-     * @return 首个匹配字符相对当前位置的索引，如果没有匹配项，则返回 -1。
+     * @param matcher the condition for matching characters, must implement the `CharMatcher` interface.
+     * @return the index of the first matching character relative to where the scan started, or -1 if there is no match.
      */
     fun find(matcher: org.commonmark.text.CharMatcher): Int {
         var count = 0
@@ -305,11 +306,11 @@ class Scanner internal constructor(
     }
 
     /**
-     * 返回当前解析器的位置。
+     * Returns the current position of the parser.
      *
-     * 此方法将解析器的当前位置以不可变的 `Position` 对象形式返回。位置通常包括行索引和字符索引。
+     * The current position of the parser is returned as an immutable `Position` object. A position usually consists of a line index and a character index.
      *
-     * @return 一个描述当前扫描位置的 `Position` 实例
+     * @return a `Position` instance describing the current scan position
      */
 // Don't expose the int index, because it would be good if we could switch input to a List<String> of lines later
     // instead of one contiguous String.
@@ -318,9 +319,9 @@ class Scanner internal constructor(
     }
 
     /**
-     * 设置扫描器中的当前位置。
+     * Sets the current position in the scanner.
      *
-     * @param position 表示新的行索引和字符索引的位置信息。
+     * @param position the position containing the new line index and character index.
      */
     fun setPosition(position: Position) {
         checkPosition(position.lineIndex, position.index)
@@ -330,11 +331,11 @@ class Scanner internal constructor(
     }
 
     /**
-     * 根据指定的起始位置和结束位置，返回对应的源代码行集合。
+     * Returns the source lines between the given begin and end positions.
      *
-     * @param begin 起始位置的位置信息，包含行索引和行内偏移索引
-     * @param end 结束位置的位置信息，包含行索引和行内偏移索引
-     * @return 源代码的多行集合，表示从起始位置到结束位置的内容
+     * @param begin the begin position, consisting of a line index and an index within the line
+     * @param end the end position, consisting of a line index and an index within the line
+     * @return the source lines representing the content from the begin position to the end position
      */
 // For cases where the caller appends the result to a StringBuilder, we could offer another method to avoid some
     // unnecessary copying.
@@ -367,9 +368,9 @@ class Scanner internal constructor(
     }
 
     /**
-     * 设置当前处理的行内容。
+     * Sets the content of the line currently being processed.
      *
-     * @param line 包含要设置的文本内容及其相关信息的 SourceLine 实例
+     * @param line the SourceLine instance containing the text content to set and its related information
      */
     private fun setLine(line: SourceLine) {
         this.line = line
@@ -377,11 +378,11 @@ class Scanner internal constructor(
     }
 
     /**
-     * 检查给定的行索引和字符索引是否在有效范围内。
+     * Checks whether the given line index and character index are within the valid range.
      *
-     * @param lineIndex 行索引，用于定位要检查的文本行。
-     * @param index 字符索引，用于确定文本行中的具体位置。
-     * @throws IllegalArgumentException 如果行索引超出有效范围或字符索引超出指定行的长度。
+     * @param lineIndex the line index, used to locate the text line to check.
+     * @param index the character index, used to determine the position within the text line.
+     * @throws IllegalArgumentException if the line index is out of range or the character index exceeds the length of the given line.
      */
     private fun checkPosition(lineIndex: Int, index: Int) {
         require(!(lineIndex < 0 || lineIndex >= lines.size)) { "Line index " + lineIndex + " out of range, number of lines: " + lines.size }
@@ -392,21 +393,21 @@ class Scanner internal constructor(
     }
 
     /**
-     * 扫描器（Scanner）的伴生对象，用于提供辅助方法和常量。
+     * Companion object of the scanner, providing helper methods and constants.
      */
     companion object {
         /**
-         * 表示扫描器中的结束字符常量。其值为 Unicode 空字符 '\u0000'。
+         * Constant for the end character in the scanner. Its value is the Unicode null character '\u0000'.
          *
-         * 用于在扫描过程中标识结束位置或者为空的占位符。可以通过该值判断是否已经到达数据流的末尾。
+         * Used during scanning to mark the end position or as an empty placeholder. Can be used to check whether the end of the data stream has been reached.
          */
         const val END: Char = '\u0000'
 
         /**
-         * 创建一个新的 Scanner 实例，并初始化其状态。
+         * Creates a new Scanner instance and initializes its state.
          *
-         * @param lines 输入的 SourceLines 对象，包含需要解析的内容行。
-         * @return 新的 Scanner 实例，用于字符扫描和解析。
+         * @param lines the input SourceLines object, containing the lines of content to parse.
+         * @return a new Scanner instance for scanning and parsing characters.
          */
         fun of(lines: SourceLines): Scanner {
             return Scanner(lines.getLines(), 0, 0)

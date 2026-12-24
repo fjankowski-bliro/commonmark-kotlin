@@ -30,7 +30,7 @@ class TaskListItemPostProcessor : PostProcessor {
                         // Add the task list item marker node as the first child of the list item.
                         listItem.prependChild(TaskListItemMarker(isChecked))
 
-                        // 取出任务内容（去掉前面的 [ ] 或 [x] 等）
+                        // Extract the task content (without the leading [ ], [x], etc.)
                         // Parse the node using the input after the task marker (in other words, group 2 from the matcher).
                         // (Note that the String has been trimmed, so we should add a space between the
                         // TaskListItemMarker and the text that follows it when we come to render it).
