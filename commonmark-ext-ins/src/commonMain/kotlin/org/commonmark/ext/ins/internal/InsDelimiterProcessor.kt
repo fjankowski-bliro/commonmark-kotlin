@@ -8,7 +8,7 @@ import org.commonmark.node.Text
 import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.parser.delimiter.DelimiterRun
 
-class InsDelimiterProcessor : DelimiterProcessor {
+internal class InsDelimiterProcessor : DelimiterProcessor {
     override val openingCharacter: Char
         get() = '+'
 
@@ -32,11 +32,11 @@ class InsDelimiterProcessor : DelimiterProcessor {
 
             for (node in Nodes.between(opener, closingRun.closer)) {
                 ins.appendChild(node)
-                sourceSpans.addAll(node.getSourceSpans())
+                sourceSpans.addAll(node.sourceSpans)
             }
 
             sourceSpans.addAllFrom(closingRun.getClosers(2))
-            ins.setSourceSpans(sourceSpans.getSourceSpans())
+            ins.sourceSpans = sourceSpans.sourceSpans
 
             opener.insertAfter(ins)
 

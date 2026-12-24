@@ -66,6 +66,9 @@ jobs:
               compileKotlinWatchosArm32
               compileKotlinWatchosArm64
               compileKotlinTvosArm64
+          # Fails if the public API differs from the api folders; ./gradlew updateKotlinAbi updates them
+          - name: public API
+            tasks: checkKotlinAbi
 
     steps:
       - name: Checkout code

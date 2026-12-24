@@ -10,14 +10,10 @@ import kotlin.reflect.KClass
  *
  * @param <D> the type of value
 </D> */
-class DefinitionMap<D : Any>(private val type: KClass<D>) {
+class DefinitionMap<D : Any>(val type: KClass<D>) {
 
     // LinkedHashMap for determinism and to preserve document order
     private val definitions = linkedMapOf<String, D>()
-
-    fun getType(): KClass<D> {
-        return type
-    }
 
     fun addAll(that: DefinitionMap<D>) {
         for (entry in that.definitions.entries) {

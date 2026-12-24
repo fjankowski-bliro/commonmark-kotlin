@@ -8,7 +8,7 @@ import org.commonmark.parser.block.AbstractBlockParser
 import org.commonmark.parser.block.BlockContinue
 import org.commonmark.parser.block.ParserState
 
-class ListItemParser(
+internal class ListItemParser(
     markerIndent: Int,
     /**
      * Minimum number of columns that the content has to be indented (relative to the containing block) to be part of
@@ -21,8 +21,8 @@ class ListItemParser(
     private var hadBlankLine = false
 
     init {
-        block.setMarkerIndent(markerIndent)
-        block.setContentIndent(contentIndent)
+        block.markerIndent = markerIndent
+        block.contentIndent = contentIndent
     }
 
     override val isContainer: Boolean
@@ -34,7 +34,7 @@ class ListItemParser(
             //
             // spec: if any of its constituent list items directly contain two block-level elements with a blank line
             // between them
-            val parent = block.getParent1()
+            val parent = block.parent
             if (parent is ListBlock) {
                 parent.isTight = false
             }

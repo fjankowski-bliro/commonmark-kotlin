@@ -10,7 +10,7 @@ import org.commonmark.parser.block.BlockStart
 import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 
-class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
+internal class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
     AbstractBlockParser() {
     override val block: HtmlBlock = HtmlBlock()
 

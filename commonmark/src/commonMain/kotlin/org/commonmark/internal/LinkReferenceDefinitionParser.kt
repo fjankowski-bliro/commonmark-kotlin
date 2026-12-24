@@ -14,7 +14,7 @@ import kotlin.math.max
  *
  * @see [Link reference definitions](https://spec.commonmark.org/0.31.2/.link-reference-definitions)
  */
-class LinkReferenceDefinitionParser {
+internal class LinkReferenceDefinitionParser {
     private var state: State = State.START_DEFINITION
 
     private val paragraphLines: MutableList<SourceLine> = mutableListOf()
@@ -122,13 +122,13 @@ class LinkReferenceDefinitionParser {
     }
 
     private fun label(scanner: Scanner): Boolean {
-        val start = scanner.position()
+        val start = scanner.position
         if (!LinkScanner.scanLinkLabelContent(scanner)) {
             return false
         }
         val label = label ?: return false
 
-        label.append(scanner.getSource(start, scanner.position()).content)
+        label.append(scanner.getSource(start, scanner.position).content)
 
         if (!scanner.hasNext()) {
             // the label might continue on the next line
@@ -161,12 +161,12 @@ class LinkReferenceDefinitionParser {
 
     private fun destination(scanner: Scanner): Boolean {
         scanner.whitespace()
-        val start = scanner.position()
+        val start = scanner.position
         if (!LinkScanner.scanLinkDestination(scanner)) {
             return false
         }
 
-        val rawDestination = scanner.getSource(start, scanner.position()).content
+        val rawDestination = scanner.getSource(start, scanner.position).content
         destination = if (rawDestination.startsWith("<")) rawDestination.substring(
             1,
             rawDestination.length - 1
@@ -216,7 +216,7 @@ class LinkReferenceDefinitionParser {
     }
 
     private fun title(scanner: Scanner): Boolean {
-        val start = scanner.position()
+        val start = scanner.position
         if (!LinkScanner.scanLinkTitleContent(scanner, titleDelimiter)) {
             // Invalid title, stop. Title collected so far must not be used.
             title = null
@@ -224,7 +224,7 @@ class LinkReferenceDefinitionParser {
         }
         val title = title ?: return false
 
-        title.append(scanner.getSource(start, scanner.position()).content)
+        title.append(scanner.getSource(start, scanner.position).content)
 
         if (!scanner.hasNext()) {
             // Title ran until the end of the line, so continue on the next line (until we find the delimiter)
@@ -257,7 +257,7 @@ class LinkReferenceDefinitionParser {
         val d = Escaping.unescapeString(destination.orEmpty())
         val t = if (title != null) Escaping.unescapeString(title.toString()) else null
         val definition = LinkReferenceDefinition(label.toString(), d, t)
-        definition.setSourceSpans(sourceSpans)
+        definition.sourceSpans = sourceSpans
         sourceSpans.clear()
         definitions.add(definition)
 

@@ -1,0 +1,27 @@
+public final class org/commonmark/ext/front/matter/YamlFrontMatterBlock : org/commonmark/node/CustomBlock {
+	public fun <init> ()V
+}
+
+public final class org/commonmark/ext/front/matter/YamlFrontMatterExtension : org/commonmark/parser/Parser$ParserExtension {
+	public static final field Companion Lorg/commonmark/ext/front/matter/YamlFrontMatterExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+}
+
+public final class org/commonmark/ext/front/matter/YamlFrontMatterExtension$Companion {
+	public final fun create ()Lorg/commonmark/Extension;
+}
+
+public final class org/commonmark/ext/front/matter/YamlFrontMatterNode : org/commonmark/node/CustomNode {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getValues ()Ljava/util/List;
+	public final fun setKey (Ljava/lang/String;)V
+	public final fun setValues (Ljava/util/List;)V
+}
+
+public final class org/commonmark/ext/front/matter/YamlFrontMatterVisitor : org/commonmark/node/AbstractVisitor {
+	public fun <init> ()V
+	public final fun getData ()Ljava/util/LinkedHashMap;
+	public fun visit (Lorg/commonmark/node/CustomNode;)V
+}
+

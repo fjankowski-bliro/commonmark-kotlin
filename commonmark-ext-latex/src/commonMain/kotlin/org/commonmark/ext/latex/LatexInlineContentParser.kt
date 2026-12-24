@@ -18,7 +18,7 @@ class LatexInlineContentParser : InlineContentParser {
 
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
         val scanner = inlineParserState.scanner()
-        val start = scanner.position()
+        val start = scanner.position
         val currentChar = scanner.peek()
 
 
@@ -56,7 +56,7 @@ class LatexInlineContentParser : InlineContentParser {
                         DOLLAR_CHAR.toString(),
                         DOLLAR_CHAR.toString()
                     ),
-                    scanner.position()
+                    scanner.position
                 )
             }
             appendNext(scanner, latexContent)
@@ -67,7 +67,7 @@ class LatexInlineContentParser : InlineContentParser {
 
     // A $$ formula within a paragraph, e.g. `$$x$$ is short.`
     private fun parseDoubleDollarDelimitedLatex(scanner: Scanner): ParsedInline? {
-        val afterOpening = scanner.position()
+        val afterOpening = scanner.position
         val latexContent = StringBuilder()
         while (scanner.hasNext()) {
             if (scanner.next(DOUBLE_DOLLAR_DELIMITER)) {
@@ -76,7 +76,7 @@ class LatexInlineContentParser : InlineContentParser {
                 }
                 return ParsedInline.of(
                     LatexNode(latexContent.toString(), DOUBLE_DOLLAR_DELIMITER, DOUBLE_DOLLAR_DELIMITER),
-                    scanner.position()
+                    scanner.position
                 )
             }
             appendNext(scanner, latexContent)
@@ -97,7 +97,7 @@ class LatexInlineContentParser : InlineContentParser {
     }
 
     private fun parseBackslashDelimitedLatex(scanner: Scanner, start: Position): ParsedInline? {
-        val originalPosition = scanner.position()
+        val originalPosition = scanner.position
         scanner.next() // Consume the backslash
         when (scanner.peek()) {
             '(' -> {
@@ -110,13 +110,13 @@ class LatexInlineContentParser : InlineContentParser {
 
             '[' -> {
                 // Back off for the \[...\] format, let LatexBlock handle it
-                scanner.setPosition(originalPosition)
+                scanner.position = originalPosition
                 return ParsedInline.none()
             }
 
             else -> {
                 // Not a LaTeX delimiter, back off
-                scanner.setPosition(start)
+                scanner.position = start
                 return ParsedInline.none()
             }
         }
@@ -133,7 +133,7 @@ class LatexInlineContentParser : InlineContentParser {
             val c = scanner.peek()
             if (c == BACKSLASH_CHAR) {
                 // Check whether this is the closing delimiter \)
-                val currentPos = scanner.position()
+                val currentPos = scanner.position
 
                 scanner.next() // Consume the backslash
                 if (scanner.hasNext() && scanner.peek() == closingChar) {
@@ -145,12 +145,12 @@ class LatexInlineContentParser : InlineContentParser {
                             OPENING_PAREN_DELIMITER,
                             CLOSING_PAREN_DELIMITER
                         ),
-                        scanner.position()
+                        scanner.position
                     )
                 } else {
                     // Not the closing delimiter, this is the start of a LaTeX command
                     // Go back to the backslash position, then process normally
-                    scanner.setPosition(currentPos)
+                    scanner.position = currentPos
                     latexContent.append(c)
                     scanner.next()
                 }
@@ -162,7 +162,7 @@ class LatexInlineContentParser : InlineContentParser {
 
         // No matching closing delimiter found, reset the position and report no match
         noClosingParen = true
-        scanner.setPosition(originalPosition)
+        scanner.position = originalPosition
         return ParsedInline.none()
     }
 

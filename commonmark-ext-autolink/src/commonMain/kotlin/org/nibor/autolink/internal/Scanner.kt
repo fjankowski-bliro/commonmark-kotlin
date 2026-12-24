@@ -2,7 +2,7 @@ package org.nibor.autolink.internal
 
 import org.nibor.autolink.LinkSpan
 
-interface Scanner {
+internal interface Scanner {
     /**
      * @param input input text
      * @param triggerIndex the index at which the trigger character for this scanner was

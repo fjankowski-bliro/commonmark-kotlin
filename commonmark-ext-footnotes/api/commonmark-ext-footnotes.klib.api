@@ -1,0 +1,43 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-footnotes>
+final class org.commonmark.ext.footnotes/FootnoteDefinition : org.commonmark.node/CustomBlock { // org.commonmark.ext.footnotes/FootnoteDefinition|null[0]
+    constructor <init>(kotlin/String) // org.commonmark.ext.footnotes/FootnoteDefinition.<init>|<init>(kotlin.String){}[0]
+
+    final val label // org.commonmark.ext.footnotes/FootnoteDefinition.label|{}label[0]
+        final fun <get-label>(): kotlin/String // org.commonmark.ext.footnotes/FootnoteDefinition.label.<get-label>|<get-label>(){}[0]
+}
+
+final class org.commonmark.ext.footnotes/FootnoteReference : org.commonmark.node/CustomNode { // org.commonmark.ext.footnotes/FootnoteReference|null[0]
+    constructor <init>(kotlin/String) // org.commonmark.ext.footnotes/FootnoteReference.<init>|<init>(kotlin.String){}[0]
+
+    final val label // org.commonmark.ext.footnotes/FootnoteReference.label|{}label[0]
+        final fun <get-label>(): kotlin/String // org.commonmark.ext.footnotes/FootnoteReference.label.<get-label>|<get-label>(){}[0]
+}
+
+final class org.commonmark.ext.footnotes/FootnotesExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension { // org.commonmark.ext.footnotes/FootnotesExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.footnotes/FootnotesExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.footnotes/FootnotesExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.footnotes/FootnotesExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
+
+    final class Builder { // org.commonmark.ext.footnotes/FootnotesExtension.Builder|null[0]
+        constructor <init>() // org.commonmark.ext.footnotes/FootnotesExtension.Builder.<init>|<init>(){}[0]
+
+        final fun build(): org.commonmark.ext.footnotes/FootnotesExtension // org.commonmark.ext.footnotes/FootnotesExtension.Builder.build|build(){}[0]
+        final fun inlineFootnotes(kotlin/Boolean): org.commonmark.ext.footnotes/FootnotesExtension.Builder // org.commonmark.ext.footnotes/FootnotesExtension.Builder.inlineFootnotes|inlineFootnotes(kotlin.Boolean){}[0]
+    }
+
+    final object Companion { // org.commonmark.ext.footnotes/FootnotesExtension.Companion|null[0]
+        final fun builder(): org.commonmark.ext.footnotes/FootnotesExtension.Builder // org.commonmark.ext.footnotes/FootnotesExtension.Companion.builder|builder(){}[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.footnotes/FootnotesExtension.Companion.create|create(){}[0]
+    }
+}
+
+final class org.commonmark.ext.footnotes/InlineFootnote : org.commonmark.node/CustomNode { // org.commonmark.ext.footnotes/InlineFootnote|null[0]
+    constructor <init>() // org.commonmark.ext.footnotes/InlineFootnote.<init>|<init>(){}[0]
+}

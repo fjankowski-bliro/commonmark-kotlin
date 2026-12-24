@@ -11,7 +11,7 @@ import org.commonmark.parser.block.AbstractBlockParser
 import org.commonmark.parser.block.BlockContinue
 import org.commonmark.parser.block.ParserState
 
-class ParagraphParser : AbstractBlockParser() {
+internal class ParagraphParser : AbstractBlockParser() {
     override val block: Paragraph = Paragraph()
     private val linkReferenceDefinitionParser: LinkReferenceDefinitionParser =
         LinkReferenceDefinitionParser()
@@ -55,7 +55,7 @@ class ParagraphParser : AbstractBlockParser() {
         if (linkReferenceDefinitionParser.getParagraphLines().isEmpty) {
             block.unlink()
         } else {
-            block.setSourceSpans(linkReferenceDefinitionParser.paragraphSourceSpans)
+            block.sourceSpans = linkReferenceDefinitionParser.paragraphSourceSpans
         }
     }
 

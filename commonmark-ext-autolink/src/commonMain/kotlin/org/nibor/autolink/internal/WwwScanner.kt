@@ -10,7 +10,7 @@ import org.nibor.autolink.LinkType
  *
  * Based on RFC 3986.
  */
-class WwwScanner : Scanner {
+internal class WwwScanner : Scanner {
     override fun scan(input: CharSequence, triggerIndex: Int, rewindIndex: Int): LinkSpan? {
         val afterDot = triggerIndex + 4
         if (afterDot >= input.length || !isWww(input, triggerIndex)) {

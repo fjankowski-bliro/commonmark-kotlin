@@ -4,7 +4,7 @@ import org.commonmark.internal.util.Parsing
 import org.commonmark.node.*
 import org.commonmark.parser.block.*
 
-class ListBlockParser(override val block: ListBlock) : AbstractBlockParser() {
+internal class ListBlockParser(override val block: ListBlock) : AbstractBlockParser() {
 
     private var hadBlankLine = false
     private var linesAfterBlank = 0

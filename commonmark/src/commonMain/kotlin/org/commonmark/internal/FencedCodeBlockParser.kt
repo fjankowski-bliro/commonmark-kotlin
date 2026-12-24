@@ -12,7 +12,7 @@ import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 import org.commonmark.text.Characters
 
-class FencedCodeBlockParser(
+internal class FencedCodeBlockParser(
     private val fenceChar: Char,
     private val openingFenceLength: Int,
     fenceIndent: Int
@@ -25,7 +25,7 @@ class FencedCodeBlockParser(
 
     init {
         block.fenceCharacter = fenceChar.toString()
-        block.setOpeningFenceLength(openingFenceLength)
+        block.openingFenceLength = openingFenceLength
         block.fenceIndent = fenceIndent
     }
 
@@ -86,7 +86,7 @@ class FencedCodeBlockParser(
             )
             return if (blockParser != null) {
                 BlockStart.of(arrayOf(blockParser))
-                    .atIndex(nextNonSpace + blockParser.block.getOpeningFenceLength()!!)
+                    .atIndex(nextNonSpace + blockParser.block.openingFenceLength!!)
             } else {
                 BlockStart.none()
             }
@@ -104,7 +104,7 @@ class FencedCodeBlockParser(
         // spec: The closing code fence [...] may be followed only by spaces, which are ignored.
         val after = Characters.skipSpaceTab(line, index + fences, line.length)
         if (after == line.length) {
-            block.setClosingFenceLength(fences)
+            block.closingFenceLength = fences
             return true
         }
         return false

@@ -1,0 +1,23 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-task-list-items>
+final class org.commonmark.ext.task.list.items/TaskListItemMarker : org.commonmark.node/CustomNode { // org.commonmark.ext.task.list.items/TaskListItemMarker|null[0]
+    constructor <init>(kotlin/Boolean) // org.commonmark.ext.task.list.items/TaskListItemMarker.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val isChecked // org.commonmark.ext.task.list.items/TaskListItemMarker.isChecked|{}isChecked[0]
+        final fun <get-isChecked>(): kotlin/Boolean // org.commonmark.ext.task.list.items/TaskListItemMarker.isChecked.<get-isChecked>|<get-isChecked>(){}[0]
+}
+
+final class org.commonmark.ext.task.list.items/TaskListItemsExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension { // org.commonmark.ext.task.list.items/TaskListItemsExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.task.list.items/TaskListItemsExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.task.list.items/TaskListItemsExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+
+    final object Companion { // org.commonmark.ext.task.list.items/TaskListItemsExtension.Companion|null[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.task.list.items/TaskListItemsExtension.Companion.create|create(){}[0]
+    }
+}

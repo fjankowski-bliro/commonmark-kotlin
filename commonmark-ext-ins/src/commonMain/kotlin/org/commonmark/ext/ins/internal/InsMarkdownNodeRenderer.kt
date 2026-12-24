@@ -4,7 +4,7 @@ import org.commonmark.node.Node
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownWriter
 
-class InsMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) :
+internal class InsMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) :
     InsNodeRenderer() {
     private val writer: MarkdownWriter = context.writer
 

@@ -306,29 +306,18 @@ class Scanner internal constructor(
     }
 
     /**
-     * Returns the current position of the parser.
-     *
-     * The current position of the parser is returned as an immutable `Position` object. A position usually consists of a line index and a character index.
-     *
-     * @return a `Position` instance describing the current scan position
+     * The current position of the scanner. Save it and set it again to go back.
      */
-// Don't expose the int index, because it would be good if we could switch input to a List<String> of lines later
+    // Don't expose the int index, because it would be good if we could switch input to a List<String> of lines later
     // instead of one contiguous String.
-    fun position(): Position {
-        return Position(lineIndex, index)
-    }
-
-    /**
-     * Sets the current position in the scanner.
-     *
-     * @param position the position containing the new line index and character index.
-     */
-    fun setPosition(position: Position) {
-        checkPosition(position.lineIndex, position.index)
-        this.lineIndex = position.lineIndex
-        this.index = position.index
-        setLine(lines[this.lineIndex])
-    }
+    var position: Position
+        get() = Position(lineIndex, index)
+        set(value) {
+            checkPosition(value.lineIndex, value.index)
+            lineIndex = value.lineIndex
+            index = value.index
+            setLine(lines[lineIndex])
+        }
 
     /**
      * Returns the source lines between the given begin and end positions.
@@ -345,7 +334,7 @@ class Scanner internal constructor(
             val line = lines[begin.lineIndex]
             val newContent = line.content.subSequence(begin.index, end.index)
             var newSourceSpan: SourceSpan? = null
-            val sourceSpan = line.getSourceSpan()
+            val sourceSpan = line.sourceSpan
             if (sourceSpan != null) {
                 newSourceSpan = sourceSpan.subSpan(begin.index, end.index)
             }
@@ -410,7 +399,7 @@ class Scanner internal constructor(
          * @return a new Scanner instance for scanning and parsing characters.
          */
         fun of(lines: SourceLines): Scanner {
-            return Scanner(lines.getLines(), 0, 0)
+            return Scanner(lines.lines, 0, 0)
         }
     }
 }

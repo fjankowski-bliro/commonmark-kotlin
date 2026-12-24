@@ -1,6 +1,6 @@
 package org.commonmark.internal.util
 
-object Parsing {
+internal object Parsing {
     const val CODE_BLOCK_INDENT: Int = 4
 
     fun columnsToNextTabStop(column: Int): Int {

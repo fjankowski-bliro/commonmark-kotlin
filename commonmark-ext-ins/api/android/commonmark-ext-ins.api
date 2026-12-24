@@ -1,0 +1,22 @@
+public final class org/commonmark/ext/ins/Ins : org/commonmark/node/CustomNode, org/commonmark/node/Delimited {
+	public static final field Companion Lorg/commonmark/ext/ins/Ins$Companion;
+	public fun <init> ()V
+	public fun getClosingDelimiter ()Ljava/lang/String;
+	public fun getOpeningDelimiter ()Ljava/lang/String;
+}
+
+public final class org/commonmark/ext/ins/Ins$Companion {
+}
+
+public final class org/commonmark/ext/ins/InsExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension, org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension, org/commonmark/renderer/text/TextContentRenderer$TextContentRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/ins/InsExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/text/TextContentRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/ins/InsExtension$Companion {
+	public final fun create ()Lorg/commonmark/Extension;
+}
+

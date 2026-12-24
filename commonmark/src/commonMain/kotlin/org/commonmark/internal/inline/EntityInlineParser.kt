@@ -13,10 +13,10 @@ import org.commonmark.text.AsciiMatcher
 /**
  * Attempts to parse an HTML entity or numeric character reference.
  */
-class EntityInlineParser : InlineContentParser {
+internal class EntityInlineParser : InlineContentParser {
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
         val scanner = inlineParserState.scanner()
-        val start = scanner.position()
+        val start = scanner.position
         // Skip `&`
         scanner.next()
 
@@ -46,8 +46,8 @@ class EntityInlineParser : InlineContentParser {
     }
 
     private fun entity(scanner: Scanner, start: Position): ParsedInline {
-        val text = scanner.getSource(start, scanner.position()).content
-        return ParsedInline.of(Text(Html5Entities.entityToString(text)), scanner.position())
+        val text = scanner.getSource(start, scanner.position).content
+        return ParsedInline.of(Text(Html5Entities.entityToString(text)), scanner.position)
     }
 
     class Factory : InlineContentParserFactory {

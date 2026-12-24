@@ -12,7 +12,7 @@ import org.commonmark.renderer.text.TextContentWriter
 /**
  * The Table node renderer that is needed for rendering GFM tables (GitHub Flavored Markdown) to text content.
  */
-class TableTextContentNodeRenderer(private val context: TextContentNodeRendererContext) :
+internal class TableTextContentNodeRenderer(private val context: TextContentNodeRendererContext) :
     TableNodeRenderer() {
     private val textContentWriter: TextContentWriter = context.writer
 

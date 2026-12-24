@@ -6,7 +6,7 @@ import org.commonmark.node.Heading
 import org.commonmark.node.Node
 import org.commonmark.renderer.html.AttributeProvider
 
-class HeadingIdAttributeProvider private constructor(
+internal class HeadingIdAttributeProvider private constructor(
     defaultId: String,
     prefix: String,
     suffix: String

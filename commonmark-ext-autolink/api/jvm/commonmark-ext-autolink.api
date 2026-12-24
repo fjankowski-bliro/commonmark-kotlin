@@ -1,0 +1,61 @@
+public final class org/commonmark/ext/autolink/AutolinkExtension : org/commonmark/parser/Parser$ParserExtension {
+	public static final field Companion Lorg/commonmark/ext/autolink/AutolinkExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+}
+
+public final class org/commonmark/ext/autolink/AutolinkExtension$Companion {
+	public final fun create ()Lorg/commonmark/Extension;
+}
+
+public final class org/nibor/autolink/Autolink {
+	public static final field INSTANCE Lorg/nibor/autolink/Autolink;
+	public final fun renderLinks (Ljava/lang/CharSequence;Ljava/lang/Iterable;Lorg/nibor/autolink/LinkRenderer;)Ljava/lang/String;
+}
+
+public final class org/nibor/autolink/LinkExtractor {
+	public static final field Companion Lorg/nibor/autolink/LinkExtractor$Companion;
+	public final fun extractLinks (Ljava/lang/CharSequence;)Ljava/lang/Iterable;
+	public final fun extractSpans (Ljava/lang/CharSequence;)Ljava/lang/Iterable;
+}
+
+public final class org/nibor/autolink/LinkExtractor$Builder {
+	public final fun build ()Lorg/nibor/autolink/LinkExtractor;
+	public final fun emailDomainMustHaveDot (Z)Lorg/nibor/autolink/LinkExtractor$Builder;
+	public final fun linkTypes (Ljava/util/Set;)Lorg/nibor/autolink/LinkExtractor$Builder;
+}
+
+public final class org/nibor/autolink/LinkExtractor$Companion {
+	public final fun builder ()Lorg/nibor/autolink/LinkExtractor$Builder;
+}
+
+public final class org/nibor/autolink/LinkExtractor$LinkIterator : java/util/Iterator, kotlin/jvm/internal/markers/KMappedMarker {
+	public fun <init> (Lorg/nibor/autolink/LinkExtractor;Ljava/lang/CharSequence;)V
+	public fun hasNext ()Z
+	public synthetic fun next ()Ljava/lang/Object;
+	public fun next ()Lorg/nibor/autolink/LinkSpan;
+	public final fun remove ()V
+	public final fun setNext ()V
+}
+
+public abstract interface class org/nibor/autolink/LinkRenderer {
+	public abstract fun render (Lorg/nibor/autolink/LinkSpan;Ljava/lang/CharSequence;Ljava/lang/StringBuilder;)V
+}
+
+public abstract interface class org/nibor/autolink/LinkSpan : org/nibor/autolink/Span {
+	public abstract fun getType ()Lorg/nibor/autolink/LinkType;
+}
+
+public final class org/nibor/autolink/LinkType : java/lang/Enum {
+	public static final field EMAIL Lorg/nibor/autolink/LinkType;
+	public static final field URL Lorg/nibor/autolink/LinkType;
+	public static final field WWW Lorg/nibor/autolink/LinkType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/nibor/autolink/LinkType;
+	public static fun values ()[Lorg/nibor/autolink/LinkType;
+}
+
+public abstract interface class org/nibor/autolink/Span {
+	public abstract fun getBeginIndex ()I
+	public abstract fun getEndIndex ()I
+}
+

@@ -7,7 +7,7 @@ import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlWriter
 import kotlin.reflect.KClass
 
-class TaskListItemHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : NodeRenderer {
+internal class TaskListItemHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : NodeRenderer {
     private val html: HtmlWriter = context.writer
 
     override val nodeTypes: Set<KClass<out Node>>

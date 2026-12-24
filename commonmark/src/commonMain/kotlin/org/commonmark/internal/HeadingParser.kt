@@ -14,7 +14,7 @@ import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 import org.commonmark.text.Characters
 
-class HeadingParser(level: Int, private val content: SourceLines) : AbstractBlockParser() {
+internal class HeadingParser(level: Int, private val content: SourceLines) : AbstractBlockParser() {
     override val block: Heading = Heading(level)
 
     override fun tryContinue(parserState: ParserState): BlockContinue? {
@@ -56,7 +56,7 @@ class HeadingParser(level: Int, private val content: SourceLines) : AbstractBloc
                 if (!paragraph.isEmpty) {
                     return BlockStart.of(arrayOf(HeadingParser(setextHeadingLevel, paragraph)))
                         .atIndex(line.content.length)
-                        .replaceParagraphLines(paragraph.getLines().size)
+                        .replaceParagraphLines(paragraph.lines.size)
                 }
             }
 
@@ -88,7 +88,7 @@ class HeadingParser(level: Int, private val content: SourceLines) : AbstractBloc
             }
 
             scanner.whitespace()
-            val start = scanner.position()
+            val start = scanner.position
             var end = start
             var hashCanEnd = true
 
@@ -100,12 +100,12 @@ class HeadingParser(level: Int, private val content: SourceLines) : AbstractBloc
                         val whitespace: Int = scanner.whitespace()
                         // If there are other characters, the hashes and spaces were part of the heading
                         if (scanner.hasNext()) {
-                            end = scanner.position()
+                            end = scanner.position
                         }
                         hashCanEnd = whitespace > 0
                     } else {
                         scanner.next()
-                        end = scanner.position()
+                        end = scanner.position
                     }
 
                     ' ', '\t' -> {
@@ -116,7 +116,7 @@ class HeadingParser(level: Int, private val content: SourceLines) : AbstractBloc
                     else -> {
                         hashCanEnd = false
                         scanner.next()
-                        end = scanner.position()
+                        end = scanner.position
                     }
                 }
             }

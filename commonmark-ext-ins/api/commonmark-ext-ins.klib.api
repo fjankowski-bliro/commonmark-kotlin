@@ -1,0 +1,29 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-ins>
+final class org.commonmark.ext.ins/Ins : org.commonmark.node/CustomNode, org.commonmark.node/Delimited { // org.commonmark.ext.ins/Ins|null[0]
+    constructor <init>() // org.commonmark.ext.ins/Ins.<init>|<init>(){}[0]
+
+    final val closingDelimiter // org.commonmark.ext.ins/Ins.closingDelimiter|{}closingDelimiter[0]
+        final fun <get-closingDelimiter>(): kotlin/String // org.commonmark.ext.ins/Ins.closingDelimiter.<get-closingDelimiter>|<get-closingDelimiter>(){}[0]
+    final val openingDelimiter // org.commonmark.ext.ins/Ins.openingDelimiter|{}openingDelimiter[0]
+        final fun <get-openingDelimiter>(): kotlin/String // org.commonmark.ext.ins/Ins.openingDelimiter.<get-openingDelimiter>|<get-openingDelimiter>(){}[0]
+
+    final object Companion // org.commonmark.ext.ins/Ins.Companion|null[0]
+}
+
+final class org.commonmark.ext.ins/InsExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension, org.commonmark.renderer.text/TextContentRenderer.TextContentRendererExtension { // org.commonmark.ext.ins/InsExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.ins/InsExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.ins/InsExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.ins/InsExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.text/TextContentRenderer.Builder) // org.commonmark.ext.ins/InsExtension.extend|extend(org.commonmark.renderer.text.TextContentRenderer.Builder){}[0]
+
+    final object Companion { // org.commonmark.ext.ins/InsExtension.Companion|null[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.ins/InsExtension.Companion.create|create(){}[0]
+    }
+}

@@ -14,7 +14,7 @@ import org.commonmark.parser.beta.Scanner
  * For turning e.g. `[^foo]` into a [FootnoteReference],
  * and `^[foo]` into an [InlineFootnote].
  */
-class FootnoteLinkProcessor : LinkProcessor {
+internal class FootnoteLinkProcessor : LinkProcessor {
     override fun process(
         linkInfo: LinkInfo,
         scanner: Scanner,

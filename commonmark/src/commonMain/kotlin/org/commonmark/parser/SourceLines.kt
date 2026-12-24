@@ -8,14 +8,13 @@ import org.commonmark.node.SourceSpan
  * @since 0.16.0
  */
 class SourceLines {
-    private val lines: MutableList<SourceLine> = ArrayList()
+    private val mutableLines: MutableList<SourceLine> = ArrayList()
+
+    val lines: List<SourceLine>
+        get() = mutableLines
 
     fun addLine(sourceLine: SourceLine) {
-        lines.add(sourceLine)
-    }
-
-    fun getLines(): List<SourceLine> {
-        return lines
+        mutableLines.add(sourceLine)
     }
 
     val isEmpty: Boolean
@@ -37,7 +36,7 @@ class SourceLines {
         get() {
             val sourceSpans = mutableListOf<SourceSpan>()
             for (line in lines) {
-                val sourceSpan = line.getSourceSpan()
+                val sourceSpan = line.sourceSpan
                 if (sourceSpan != null) {
                     sourceSpans.add(sourceSpan)
                 }
@@ -58,7 +57,7 @@ class SourceLines {
 
         fun of(sourceLines: List<SourceLine>): SourceLines {
             val result = SourceLines()
-            result.lines.addAll(sourceLines)
+            result.mutableLines.addAll(sourceLines)
             return result
         }
     }

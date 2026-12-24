@@ -9,7 +9,7 @@ import org.commonmark.node.Node
 import org.commonmark.renderer.NodeRenderer
 import kotlin.reflect.KClass
 
-abstract class TableNodeRenderer : NodeRenderer {
+internal abstract class TableNodeRenderer : NodeRenderer {
     override val nodeTypes: Set<KClass<out Node>>
         get() = setOf(
             TableBlock::class,

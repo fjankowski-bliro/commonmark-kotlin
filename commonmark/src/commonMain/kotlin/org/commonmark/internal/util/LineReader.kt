@@ -15,7 +15,7 @@ import okio.IOException
  * corresponding line terminator. If a stream has a line at the end without a terminator, [.getLineTerminator]
  * returns `null`.
  */
-class LineReader(private var source: BufferedSource?) : Closeable {
+internal class LineReader(private var source: BufferedSource?) : Closeable {
     var lineTerminator: String? = null
         private set
 

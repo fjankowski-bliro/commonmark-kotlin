@@ -8,7 +8,7 @@ import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.parser.delimiter.DelimiterRun
 import kotlin.jvm.JvmOverloads
 
-class StrikethroughDelimiterProcessor @JvmOverloads constructor(private val requireTwoTildes: Boolean = false) :
+internal class StrikethroughDelimiterProcessor @JvmOverloads constructor(private val requireTwoTildes: Boolean = false) :
     DelimiterProcessor {
     override val openingCharacter: Char
         get() = '~'
@@ -35,11 +35,11 @@ class StrikethroughDelimiterProcessor @JvmOverloads constructor(private val requ
 
             for (node in Nodes.between(opener, closingRun.closer)) {
                 strikethrough.appendChild(node)
-                sourceSpans.addAll(node.getSourceSpans())
+                sourceSpans.addAll(node.sourceSpans)
             }
 
             sourceSpans.addAllFrom(closingRun.getClosers(closingRun.length()))
-            strikethrough.setSourceSpans(sourceSpans.getSourceSpans())
+            strikethrough.sourceSpans = sourceSpans.sourceSpans
 
             opener.insertAfter(strikethrough)
 

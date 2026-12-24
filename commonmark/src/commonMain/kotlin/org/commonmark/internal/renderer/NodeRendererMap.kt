@@ -5,7 +5,7 @@ import org.commonmark.node.Node
 import org.commonmark.renderer.NodeRenderer
 import kotlin.reflect.KClass
 
-class NodeRendererMap {
+internal class NodeRendererMap {
     private val nodeRenderers = mutableListOf<NodeRenderer>()
     private val renderers = HashMap<KClass<out Node>, NodeRenderer>(64)
 

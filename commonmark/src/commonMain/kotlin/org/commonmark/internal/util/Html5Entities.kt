@@ -3,7 +3,7 @@ package org.commonmark.internal.util
 import org.commonmark.ext.toChars
 import org.commonmark.resource.ENTITIES
 
-object Html5Entities {
+internal object Html5Entities {
     private val NAMED_CHARACTER_REFERENCES: Map<String, String> = readEntities()
 
     fun entityToString(input: String): String {

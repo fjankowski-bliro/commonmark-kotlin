@@ -1,0 +1,17 @@
+public final class org/commonmark/ext/image/attributes/ImageAttributes : org/commonmark/node/CustomNode, org/commonmark/node/Delimited {
+	public fun <init> (Ljava/util/Map;)V
+	public final fun getAttributes ()Ljava/util/Map;
+	public fun getClosingDelimiter ()Ljava/lang/String;
+	public fun getOpeningDelimiter ()Ljava/lang/String;
+}
+
+public final class org/commonmark/ext/image/attributes/ImageAttributesExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/image/attributes/ImageAttributesExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/image/attributes/ImageAttributesExtension$Companion {
+	public final fun create ()Lorg/commonmark/Extension;
+}
+

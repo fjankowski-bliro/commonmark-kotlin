@@ -1,0 +1,42 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-heading-anchor>
+final class org.commonmark.ext.heading.anchor/HeadingAnchorExtension : org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension { // org.commonmark.ext.heading.anchor/HeadingAnchorExtension|null[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+
+    final class Builder { // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder|null[0]
+        constructor <init>() // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder.<init>|<init>(){}[0]
+
+        final fun build(): org.commonmark/Extension // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder.build|build(){}[0]
+        final fun defaultId(kotlin/String): org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder.defaultId|defaultId(kotlin.String){}[0]
+        final fun idPrefix(kotlin/String): org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder.idPrefix|idPrefix(kotlin.String){}[0]
+        final fun idSuffix(kotlin/String): org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder.idSuffix|idSuffix(kotlin.String){}[0]
+    }
+
+    final object Companion { // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Companion|null[0]
+        final fun builder(): org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Builder // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Companion.builder|builder(){}[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.heading.anchor/HeadingAnchorExtension.Companion.create|create(){}[0]
+    }
+}
+
+final class org.commonmark.ext.heading.anchor/IdGenerator { // org.commonmark.ext.heading.anchor/IdGenerator|null[0]
+    final fun generateId(kotlin/String?): kotlin/String? // org.commonmark.ext.heading.anchor/IdGenerator.generateId|generateId(kotlin.String?){}[0]
+
+    final class Builder { // org.commonmark.ext.heading.anchor/IdGenerator.Builder|null[0]
+        constructor <init>() // org.commonmark.ext.heading.anchor/IdGenerator.Builder.<init>|<init>(){}[0]
+
+        final fun build(): org.commonmark.ext.heading.anchor/IdGenerator // org.commonmark.ext.heading.anchor/IdGenerator.Builder.build|build(){}[0]
+        final fun defaultId(kotlin/String): org.commonmark.ext.heading.anchor/IdGenerator.Builder // org.commonmark.ext.heading.anchor/IdGenerator.Builder.defaultId|defaultId(kotlin.String){}[0]
+        final fun prefix(kotlin/String): org.commonmark.ext.heading.anchor/IdGenerator.Builder // org.commonmark.ext.heading.anchor/IdGenerator.Builder.prefix|prefix(kotlin.String){}[0]
+        final fun suffix(kotlin/String): org.commonmark.ext.heading.anchor/IdGenerator.Builder // org.commonmark.ext.heading.anchor/IdGenerator.Builder.suffix|suffix(kotlin.String){}[0]
+    }
+
+    final object Companion { // org.commonmark.ext.heading.anchor/IdGenerator.Companion|null[0]
+        final fun builder(): org.commonmark.ext.heading.anchor/IdGenerator.Builder // org.commonmark.ext.heading.anchor/IdGenerator.Companion.builder|builder(){}[0]
+    }
+}

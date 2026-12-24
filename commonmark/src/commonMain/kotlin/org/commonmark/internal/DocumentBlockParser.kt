@@ -7,7 +7,7 @@ import org.commonmark.parser.block.AbstractBlockParser
 import org.commonmark.parser.block.BlockContinue
 import org.commonmark.parser.block.ParserState
 
-class DocumentBlockParser : AbstractBlockParser() {
+internal class DocumentBlockParser : AbstractBlockParser() {
     private val document = Document()
 
     override val isContainer: Boolean = true

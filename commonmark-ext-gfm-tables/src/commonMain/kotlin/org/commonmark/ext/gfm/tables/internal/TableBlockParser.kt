@@ -16,7 +16,7 @@ import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 import org.commonmark.text.Characters
 
-class TableBlockParser private constructor(
+internal class TableBlockParser private constructor(
     private val columns: List<TableCellInfo>,
     headerLine: SourceLine
 ) : AbstractBlockParser() {
@@ -56,7 +56,7 @@ class TableBlockParser private constructor(
     }
 
     override fun parseInlines(inlineParser: InlineParser) {
-        val sourceSpans = block.getSourceSpans()
+        val sourceSpans = block.sourceSpans
 
         val headerSourceSpan = if (!sourceSpans.isEmpty()) sourceSpans[0] else null
         val head = TableHead()
@@ -66,7 +66,7 @@ class TableBlockParser private constructor(
         block.appendChild(head)
 
         val headerRow = TableRow()
-        headerRow.setSourceSpans(head.getSourceSpans())
+        headerRow.sourceSpans = head.sourceSpans
         head.appendChild(headerRow)
 
         val headerCells = split(rowLines[0])
@@ -115,7 +115,7 @@ class TableBlockParser private constructor(
         inlineParser: InlineParser
     ): TableCell {
         val tableCell = TableCell()
-        val sourceSpan = cell.getSourceSpan()
+        val sourceSpan = cell.sourceSpan
         if (sourceSpan != null) {
             tableCell.addSourceSpan(sourceSpan)
         }
@@ -139,7 +139,7 @@ class TableBlockParser private constructor(
             state: ParserState,
             matchedBlockParser: MatchedBlockParser
         ): BlockStart? {
-            val paragraphLines = matchedBlockParser.paragraphLines.getLines()
+            val paragraphLines = matchedBlockParser.paragraphLines.lines
             if (paragraphLines.isNotEmpty() &&
                 Characters.find('|', paragraphLines[paragraphLines.size - 1].content, 0) != -1
             ) {
@@ -208,7 +208,7 @@ class TableBlockParser private constructor(
                         cells.add(
                             SourceLine.of(
                                 content,
-                                line.substring(cellStart, i).getSourceSpan()
+                                line.substring(cellStart, i).sourceSpan
                             )
                         )
                         sb.setLength(0)
@@ -225,7 +225,7 @@ class TableBlockParser private constructor(
                 cells.add(
                     SourceLine.of(
                         content,
-                        line.substring(cellStart, line.content.length).getSourceSpan()
+                        line.substring(cellStart, line.content.length).sourceSpan
                     )
                 )
             }

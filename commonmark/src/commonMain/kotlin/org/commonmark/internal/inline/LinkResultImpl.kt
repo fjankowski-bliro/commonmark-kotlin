@@ -4,7 +4,7 @@ import org.commonmark.node.Node
 import org.commonmark.parser.beta.LinkResult
 import org.commonmark.parser.beta.Position
 
-class LinkResultImpl(val type: Type, private val node: Node, private val position: Position) :
+internal class LinkResultImpl(val type: Type, val node: Node, val position: Position) :
     LinkResult {
     override fun includeMarker(): LinkResult {
         this.isIncludeMarker = true
@@ -18,12 +18,4 @@ class LinkResultImpl(val type: Type, private val node: Node, private val positio
 
     var isIncludeMarker: Boolean = false
         private set
-
-    fun getNode(): Node {
-        return node
-    }
-
-    fun getPosition(): Position {
-        return position
-    }
 }

@@ -9,7 +9,7 @@ import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownWriter
 import kotlin.reflect.KClass
 
-class FootnoteMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) : NodeRenderer {
+internal class FootnoteMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) : NodeRenderer {
     private val writer: MarkdownWriter = context.writer
 
     override val nodeTypes: Set<KClass<out Node>>

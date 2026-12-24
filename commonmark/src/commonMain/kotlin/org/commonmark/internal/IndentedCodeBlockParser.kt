@@ -12,7 +12,7 @@ import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 import org.commonmark.text.Characters
 
-class IndentedCodeBlockParser : AbstractBlockParser() {
+internal class IndentedCodeBlockParser : AbstractBlockParser() {
     override val block: IndentedCodeBlock = IndentedCodeBlock()
     private val lines: MutableList<CharSequence> = mutableListOf()
 

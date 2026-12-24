@@ -1,0 +1,35 @@
+public final class org/commonmark/ext/heading/anchor/HeadingAnchorExtension : org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/heading/anchor/HeadingAnchorExtension$Companion;
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/heading/anchor/HeadingAnchorExtension$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/Extension;
+	public final fun defaultId (Ljava/lang/String;)Lorg/commonmark/ext/heading/anchor/HeadingAnchorExtension$Builder;
+	public final fun idPrefix (Ljava/lang/String;)Lorg/commonmark/ext/heading/anchor/HeadingAnchorExtension$Builder;
+	public final fun idSuffix (Ljava/lang/String;)Lorg/commonmark/ext/heading/anchor/HeadingAnchorExtension$Builder;
+}
+
+public final class org/commonmark/ext/heading/anchor/HeadingAnchorExtension$Companion {
+	public final fun builder ()Lorg/commonmark/ext/heading/anchor/HeadingAnchorExtension$Builder;
+	public final fun create ()Lorg/commonmark/Extension;
+}
+
+public final class org/commonmark/ext/heading/anchor/IdGenerator {
+	public static final field Companion Lorg/commonmark/ext/heading/anchor/IdGenerator$Companion;
+	public final fun generateId (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class org/commonmark/ext/heading/anchor/IdGenerator$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/ext/heading/anchor/IdGenerator;
+	public final fun defaultId (Ljava/lang/String;)Lorg/commonmark/ext/heading/anchor/IdGenerator$Builder;
+	public final fun prefix (Ljava/lang/String;)Lorg/commonmark/ext/heading/anchor/IdGenerator$Builder;
+	public final fun suffix (Ljava/lang/String;)Lorg/commonmark/ext/heading/anchor/IdGenerator$Builder;
+}
+
+public final class org/commonmark/ext/heading/anchor/IdGenerator$Companion {
+	public final fun builder ()Lorg/commonmark/ext/heading/anchor/IdGenerator$Builder;
+}
+

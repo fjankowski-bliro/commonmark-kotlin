@@ -9,7 +9,7 @@ import org.nibor.autolink.LinkType
  *
  * Based on RFC 3986.
  */
-class UrlScanner : Scanner {
+internal class UrlScanner : Scanner {
     override fun scan(input: CharSequence, triggerIndex: Int, rewindIndex: Int): LinkSpan? {
         val length: Int = input.length
         val afterSlashSlash = triggerIndex + 3
