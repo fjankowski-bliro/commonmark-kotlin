@@ -71,32 +71,28 @@ class LatexBlockParser(
                 finished = hasEndMarker // If the first line ends with the end marker, mark as finished
             }
         } else {
-            // Not the first line: check whether it starts with the end marker
-            val trimmedLine = lineStr.trimStart()
-            if (trimmedLine.startsWith(endMarker)) {
-                // This line starts with the end marker
-                val endIndex = lineStr.indexOf(endMarker)
-                if (endIndex > 0) {
-                    // Add any content before the end marker (never reached: the trimmed line starts with it)
-                    val contentBeforeEnd = lineStr.substring(0, endIndex)
-                    if (contentBeforeEnd.trim().isNotEmpty()) {
-                        if (content.isNotEmpty()) {
-                            content.append('\n')
-                        }
-                        content.append(contentBeforeEnd)
-                    }
-                }
-                // Mark as finished
-                finished = true
-            } else {
-                // No end marker at the start, add the whole line
-                if (content.isNotEmpty()) {
-                    content.append('\n')
-                }
-                content.append(lineStr.trimEnd())
+            // Not the first line: tryContinue handles lines starting with the end marker, so only check the end of the line
+            val hasEndMarker = endsWithUnescaped(lineStr, endMarker)
+            val lineContent = if (hasEndMarker) lineStr.dropLast(endMarker.length).trimEnd() else lineStr
+            if (content.isNotEmpty()) {
+                content.append('\n')
             }
+            content.append(lineContent)
+            finished = hasEndMarker
         }
         lineIndex++
+    }
+
+    /**
+     * Checks whether the line ends with the marker and the marker is not escaped, i.e. not preceded by an odd number of
+     * backslashes (such as the line break `\\` followed by `]`, or the escaped dollar sign in `\$$`).
+     */
+    private fun endsWithUnescaped(line: String, marker: String): Boolean {
+        if (!line.endsWith(marker)) {
+            return false
+        }
+        val backslashes = line.dropLast(marker.length).takeLastWhile { it == '\\' }.length
+        return backslashes % 2 == 0
     }
 
     override fun closeBlock() {
