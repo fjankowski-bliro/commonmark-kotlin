@@ -26,12 +26,16 @@ class LatexBlockParser(
 
         val line = parserState.line.content.toString()
         val endMarker = blockType.closingDelimiter
-        if (line.startsWith(endMarker, parserState.nextNonSpaceIndex)) {
-            val text = line.substring(parserState.nextNonSpaceIndex + endMarker.length).trimStart()
-            // A second marker, as in `$$$$`, is content instead: as text, it would open another block
-            if (text.isNotEmpty() && !text.startsWith(endMarker)) {
+        val markerIndex = parserState.nextNonSpaceIndex
+        if (line.startsWith(endMarker, markerIndex)) {
+            val text = line.substring(markerIndex + endMarker.length).trimStart()
+            // Only a second marker, as in `$$$$`, is content instead: as text, it would open another block
+            if (text.isNotEmpty() && text.trimEnd() != endMarker) {
                 // LatexBlockParserFactory skips the marker, so that the text is parsed as if it was on its own line
                 textAfterEndIndex = line.length - text.length
+                parserState.line.getSourceSpan()?.let {
+                    addSourceSpan(it.subSpan(markerIndex, markerIndex + endMarker.length))
+                }
                 return BlockContinue.none()
             }
         }

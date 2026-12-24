@@ -14,15 +14,24 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
     // Lines starting with a letter never start a block
     private val blockStartLine = Regex("\n(?![A-Za-z])")
 
+    // Escapes are matched too, so that `\%` isn't taken for a comment
+    private val escapeOrComments = Regex("\\\\.|( *%.*\n)+")
+
     override val nodeTypes: Set<KClass<out Node>> = setOf(LatexNode::class, LatexBlock::class)
 
     override fun render(node: Node) {
         if (node is LatexNode) {
             val formula = node.openingDelimiter + node.latex + node.closingDelimiter
-            // A heading has to stay on one line
+            // A heading has to stay on one line. A comment would then hide the rest of the formula, so leave it out.
             val inHeading = generateSequence(node.getParent1()) { it.getParent1() }.any { it is Heading }
             // Indented lines can't start a list, heading or other block. The parser removes the indentation again.
-            writeLines(if (inHeading) formula.replace('\n', ' ') else formula.replace(blockStartLine, "\n    "))
+            writeLines(
+                if (inHeading) {
+                    formula.replace(escapeOrComments) { if (it.value.startsWith('\\')) it.value else " " }.replace('\n', ' ')
+                } else {
+                    formula.replace(blockStartLine, "\n    ")
+                }
+            )
         } else if (node is LatexBlock) {
             writer.raw(node.openingDelimiter)
             writer.line()

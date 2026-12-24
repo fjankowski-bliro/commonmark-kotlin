@@ -7,6 +7,7 @@ import org.commonmark.node.ListItem
 import org.commonmark.node.Node
 import org.commonmark.node.OrderedList
 import org.commonmark.node.Paragraph
+import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
 import org.commonmark.renderer.html.HtmlNodeRendererContext
@@ -135,9 +136,20 @@ class LatexExtensionTest {
         assertBlocks("\\[\nx\n\\].\n\nafter", "latex[x] p p")
         assertBlocks("$DD\nx\n$DD (1)\n\nb\n\n$DD\ny\n$DD\n\nc", "latex[x] p p latex[y] p")
         assertBlocks("> - $DD\n>   x\n>   $DD text\n>\n>   after", "quote(ul(li(latex[x] p p)))")
-        assertBlocks("$DD\nx\n$DD$DD\nafter", "latex[x\n$DD] p")
+        assertBlocks("$DD\nx\n$DD$DD  \nafter", "latex[x\n$DD] p")
+        assertBlocks("$DD\nx\n$DD ${DD}y$DD is\n\n# b", "latex[x] p Heading")
+        assertBlocks("$DD\nx\n$DD ${DD}y$DD\nafter", "latex[x] latex[y] p")
         assertBlocks("> $DD\n> x\n\n$DD y\n$DD\nafter", "quote(latex[x]) latex[y] p")
         assertHtml("$DD\nx\n$DD where \$x\$ is", "<p>${DD}x$DD</p>\n<p>where \$x\$ is</p>\n")
+    }
+
+    @Test
+    fun sourceSpansIncludeTheEndMarkerButNotTheTextAfterIt() {
+        val parser = Parser.builder().extensions(extensions).includeSourceSpans(IncludeSourceSpans.BLOCKS).build()
+        val quote = parser.parse("> $DD\n> x\n> $DD where").firstChild!!
+        fun spans(node: Node?) = node!!.getSourceSpans().map { listOf(it.lineIndex, it.columnIndex, it.length) }
+        assertEquals(listOf(listOf(0, 2, 2), listOf(1, 2, 1), listOf(2, 2, 2)), spans(quote.firstChild))
+        assertEquals(listOf(listOf(2, 5, 5)), spans(quote.lastChild))
     }
 
     @Test
@@ -214,6 +226,9 @@ class LatexExtensionTest {
         assertBlocks("$DD x $DD", "latex[x]")
         assertEquals("$DD\nx\n$DD\n", markdown("$DD x $DD"))
         assertEquals("# a \$x y\$\n", markdown("a \$x\ny\$\n==="))
+        assertEquals("# a \$x y\$\n", markdown("a \$x % c\n% d\ny\$\n==="))
+        assertEquals("# a \$\\alpha b\$\n", markdown("a \$\\alpha% c\nb\$\n==="))
+        assertEquals("# a \$5\\% y \\\\ z\$\n", markdown("a \$5\\%\ny \\\\% c\n z\$\n==="))
     }
 
     @Test
