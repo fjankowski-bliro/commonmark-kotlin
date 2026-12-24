@@ -31,8 +31,9 @@ jobs:
       - name: Build every package first, so a failure cannot leave a half-published version
         run: ./gradlew publishToMavenLocal "-Pversion=${GITHUB_REF_NAME#v}"
 
+      # Uploads mostly wait for the network, so run more of them than the runner has cores
       - name: Publish
         env:
           ORG_GRADLE_PROJECT_GitHubPackagesUsername: ${{ github.actor }}
           ORG_GRADLE_PROJECT_GitHubPackagesPassword: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository "-Pversion=${GITHUB_REF_NAME#v}"
+        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository --parallel --max-workers=16 "-Pversion=${GITHUB_REF_NAME#v}"
