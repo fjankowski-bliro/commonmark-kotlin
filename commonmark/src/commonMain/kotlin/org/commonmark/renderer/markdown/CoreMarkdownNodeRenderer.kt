@@ -527,10 +527,9 @@ open class CoreMarkdownNodeRenderer(
         }
 
         private fun getLines(literal: String): List<String> {
-            // Without -1, split would discard all trailing empty strings, which is not what we want, e.g. it would
-            // return the same result for "abc", "abc\n" and "abc\n\n".
-            // With -1, it returns ["abc"], ["abc", ""] and ["abc", "", ""].
-            val parts = literal.split("\n", limit = -1)
+            // Unlike in Java, split keeps trailing empty strings, which is what we want: it returns
+            // ["abc"], ["abc", ""] and ["abc", "", ""] for "abc", "abc\n" and "abc\n\n".
+            val parts = literal.split("\n")
             return if (parts[parts.size - 1].isEmpty()) {
                 // But we don't want the last empty string, as "\n" is used as a line terminator (not a separator),
                 // so return without the last element.

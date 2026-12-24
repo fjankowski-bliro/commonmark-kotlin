@@ -43,7 +43,7 @@ class YamlFrontMatterBlockParser : AbstractBlockParser() {
             if (inLiteral) {
                 val literalMatch = REGEX_METADATA_LITERAL.matchEntire(line)
                 if (literalMatch != null) {
-                    val literalValue = literalMatch.groupValues[1].trim()
+                    val literalValue = literalMatch.groupValues[1].trim { it <= ' ' }
                     if (currentValues.size == 1) {
                         currentValues[0] = currentValues[0] + "\n" + literalValue
                     } else {
@@ -85,11 +85,15 @@ class YamlFrontMatterBlockParser : AbstractBlockParser() {
     }
 
     companion object {
-        private val REGEX_METADATA = Regex("^ {0,3}([A-Za-z0-9._-]+):\\s*(.*)")
-        private val REGEX_METADATA_LIST = Regex("^ +-\\s*(.*)")
-        private val REGEX_METADATA_LITERAL = Regex("^\\s*(.*)")
-        private val REGEX_BEGIN = Regex("^-{3}(\\s.*)?")
-        private val REGEX_END = Regex("^(-{3}|\\.{3})(\\s.*)?")
+        // Java's `\s` and `.`. In Kotlin/JS they would match more, such as non-breaking spaces and U+0085.
+        private const val WS = "[ \\t\\n\\u000B\\f\\r]"
+        private const val ANY = "[^\\n\\r\\u0085\\u2028\\u2029]"
+
+        private val REGEX_METADATA = Regex("^ {0,3}([A-Za-z0-9._-]+):$WS*($ANY*)")
+        private val REGEX_METADATA_LIST = Regex("^ +-$WS*($ANY*)")
+        private val REGEX_METADATA_LITERAL = Regex("^$WS*($ANY*)")
+        private val REGEX_BEGIN = Regex("^-{3}($WS$ANY*)?")
+        private val REGEX_END = Regex("^(-{3}|\\.{3})($WS$ANY*)?")
 
         private fun parseString(s: String): String {
             // Limited parsing of https://yaml.org/spec/1.2.2/#73-flow-scalar-styles

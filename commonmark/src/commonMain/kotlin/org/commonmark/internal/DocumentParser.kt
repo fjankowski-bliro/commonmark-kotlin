@@ -528,7 +528,7 @@ class DocumentParser(
     )
 
     companion object {
-        private val CORE_FACTORY_TYPES = hashSetOf<KClass<out Block>>(
+        private val CORE_FACTORY_TYPES = linkedSetOf<KClass<out Block>>(
             BlockQuote::class,
             Heading::class,
             FencedCodeBlock::class,

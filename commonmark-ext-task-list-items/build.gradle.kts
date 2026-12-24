@@ -16,6 +16,11 @@ kotlin {
                 implementation(libs.kotlin.stdlib)
             }
         }
+        commonTest {
+            dependencies {
+                implementation(libs.kotlin.test)
+            }
+        }
         androidMain {
             dependencies {
 

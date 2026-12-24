@@ -39,7 +39,7 @@ class HeadingIdAttributeProvider private constructor(
             for (word in wordList) {
                 finalString += word
             }
-            finalString = finalString.trim().lowercase()
+            finalString = finalString.trim { it <= ' ' }.lowercase()
 
             attributes.put("id", idGenerator.generateId(finalString))
         }

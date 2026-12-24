@@ -47,8 +47,8 @@ class ImageAttributesDelimiterProcessor : DelimiterProcessor {
 
         val attributesMap = LinkedHashMap<String, String?>()
         val attributes = content.toString()
-        for (s in attributes.split("\\s+")) {
-            val attribute = s.split("=")
+        for (s in splitLikeJava(attributes, WHITESPACE)) {
+            val attribute = splitLikeJava(s, EQUALS)
             if (attribute.size > 1 && SUPPORTED_ATTRIBUTES.contains(attribute[0].lowercase())) {
                 attributesMap.put(attribute[0], attribute[1])
             } else {
@@ -75,5 +75,15 @@ class ImageAttributesDelimiterProcessor : DelimiterProcessor {
     companion object {
         // Only allow a defined set of attributes to be used.
         private val SUPPORTED_ATTRIBUTES: Set<String> = setOf("width", "height")
+
+        // Java's `\s`. In Kotlin/JS it would include more, such as non-breaking spaces.
+        private val WHITESPACE = Regex("[ \\t\\n\\u000B\\f\\r]+")
+        private val EQUALS = Regex("=")
+
+        /** Java's `String.split`: without trailing empty strings, unless there is nothing to split. */
+        private fun splitLikeJava(s: String, separator: Regex): List<String> {
+            val parts = separator.split(s)
+            return if (parts.size == 1) parts else parts.dropLastWhile { it.isEmpty() }
+        }
     }
 }

@@ -39,7 +39,7 @@ class TextContentWriter(
     }
 
     fun writeStripped(s: String) {
-        write(s.replace("[\\r\\n\\s]+", " "))
+        write(s.replace(WHITESPACE, " "))
     }
 
     fun write(s: String) {
@@ -107,5 +107,10 @@ class TextContentWriter(
         }
 
         lastChar = c
+    }
+
+    private companion object {
+        // Java's `\s`. In Kotlin/JS it would include more, such as non-breaking spaces.
+        private val WHITESPACE = Regex("[ \\t\\n\\u000B\\f\\r]+")
     }
 }

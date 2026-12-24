@@ -13,7 +13,7 @@ import org.nibor.autolink.Span
 
 class AutolinkPostProcessor : PostProcessor {
     private val linkExtractor: LinkExtractor = LinkExtractor.builder()
-        .linkTypes(LinkType.entries.toSet())
+        .linkTypes(setOf(LinkType.URL, LinkType.EMAIL))
         .build()
 
     override fun process(node: Node): Node {

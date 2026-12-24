@@ -64,7 +64,7 @@ class FencedCodeBlockParser(
 
     override fun closeBlock() {
         // first line becomes info string
-        block.info = unescapeString(firstLine.orEmpty().trim())
+        block.info = unescapeString(firstLine.orEmpty().trim { it <= ' ' })
         block.literal = otherLines.toString()
     }
 
