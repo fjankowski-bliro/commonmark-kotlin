@@ -7,6 +7,8 @@ A Kotlin Multiplatform library for parsing CommonMark Markdown syntax, adapted f
 original [commonmark-java](https://github.com/commonmark/commonmark-java) project,
 with all Java files converted to Kotlin.
 
+Forked from [darriousliu/commonmark-kotlin](https://github.com/darriousliu/commonmark-kotlin).
+
 This library aims to make `commonmark-java` usable in Kotlin Multiplatform, providing parsing and
 rendering of CommonMark Markdown syntax.
 
