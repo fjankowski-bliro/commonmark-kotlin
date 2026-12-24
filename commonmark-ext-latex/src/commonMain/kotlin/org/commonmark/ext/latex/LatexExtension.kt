@@ -14,6 +14,12 @@ import org.commonmark.renderer.text.TextContentNodeRendererContext
 import org.commonmark.renderer.text.TextContentNodeRendererFactory
 import org.commonmark.renderer.text.TextContentRenderer
 
+/**
+ * Parses LaTeX formulas, and renders them with their delimiters.
+ *
+ * To render [LatexNode] or [org.commonmark.ext.latex.block.LatexBlock] differently, add your own `nodeRendererFactory`
+ * to the renderer builder before calling `extensions`, because the first renderer for a node type wins.
+ */
 class LatexExtension : Parser.ParserExtension, TextContentRenderer.TextContentRendererExtension,
     HtmlRenderer.HtmlRendererExtension, MarkdownRenderer.MarkdownRendererExtension {
 

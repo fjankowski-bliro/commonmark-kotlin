@@ -8,6 +8,11 @@ import org.commonmark.parser.block.ParserState
 class LatexBlockParserFactory : AbstractBlockParserFactory() {
 
     override fun tryStart(state: ParserState, matchedBlockParser: MatchedBlockParser): BlockStart? {
+        val textAfterEndIndex = (state.activeBlockParser as? LatexBlockParser)?.textAfterEndIndex ?: -1
+        if (textAfterEndIndex >= 0) {
+            return BlockStart.of(arrayOf()).atIndex(textAfterEndIndex)
+        }
+
         // Indented code
         if (state.indent >= 4) {
             return BlockStart.none()

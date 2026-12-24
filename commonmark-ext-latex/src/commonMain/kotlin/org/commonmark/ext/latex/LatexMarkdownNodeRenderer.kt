@@ -11,6 +11,9 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
 
     private val writer = context.writer
 
+    // Lines starting with a letter never start a block
+    private val blockStartLine = Regex("\n(?![A-Za-z])")
+
     override val nodeTypes: Set<KClass<out Node>> = setOf(LatexNode::class, LatexBlock::class)
 
     override fun render(node: Node) {
@@ -18,7 +21,8 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
             val formula = node.openingDelimiter + node.latex + node.closingDelimiter
             // A heading has to stay on one line
             val inHeading = generateSequence(node.getParent1()) { it.getParent1() }.any { it is Heading }
-            writeLines(if (inHeading) formula.replace('\n', ' ') else formula)
+            // Indented lines can't start a list, heading or other block. The parser removes the indentation again.
+            writeLines(if (inHeading) formula.replace('\n', ' ') else formula.replace(blockStartLine, "\n    "))
         } else if (node is LatexBlock) {
             writer.raw(node.openingDelimiter)
             writer.line()

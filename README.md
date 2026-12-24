@@ -133,6 +133,18 @@ val document = parser.parse(markdown)
 val html = renderer.render(document)
 ```
 
+#### Custom LaTeX rendering
+
+`LatexExtension` writes formulas to HTML and Markdown with their delimiters. To render them differently, add your own
+node renderer **before** the extensions, because the first renderer for a node type wins:
+
+```kotlin
+val renderer = HtmlRenderer.builder()
+    .nodeRendererFactory(myLatexRendererFactory)
+    .extensions(listOf(LatexExtension.create()))
+    .build()
+```
+
 ### Examples
 
 See the [examples](https://github.com/commonmark/commonmark-java#usage) in the commonmark-java project

@@ -13,11 +13,27 @@ class LatexBlockParser(
     private val content = StringBuilder() // Stores the block content
     private var lineIndex = 0 // Tracks the number of lines processed so far
 
+    /** Where the text after the end marker starts on the line that closed the block, or -1 if there is none. */
+    internal var textAfterEndIndex = -1
+        private set
+
     override val block = LatexBlock("", blockType.openingDelimiter, blockType.closingDelimiter)
 
     override fun tryContinue(parserState: ParserState): BlockContinue? {
         if (finished) {
             return BlockContinue.none()
+        }
+
+        val line = parserState.line.content.toString()
+        val endMarker = blockType.closingDelimiter
+        if (line.startsWith(endMarker, parserState.nextNonSpaceIndex)) {
+            val text = line.substring(parserState.nextNonSpaceIndex + endMarker.length).trimStart()
+            // A second marker, as in `$$$$`, is content instead: as text, it would open another block
+            if (text.isNotEmpty() && !text.startsWith(endMarker)) {
+                // LatexBlockParserFactory skips the marker, so that the text is parsed as if it was on its own line
+                textAfterEndIndex = line.length - text.length
+                return BlockContinue.none()
+            }
         }
         return BlockContinue.atIndex(parserState.index)
     }

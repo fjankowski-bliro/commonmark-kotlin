@@ -8,9 +8,13 @@ import org.commonmark.node.Node
 import org.commonmark.node.OrderedList
 import org.commonmark.node.Paragraph
 import org.commonmark.parser.Parser
+import org.commonmark.renderer.NodeRenderer
+import org.commonmark.renderer.html.HtmlNodeRendererContext
+import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownRenderer
 import org.commonmark.renderer.text.TextContentRenderer
+import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -127,8 +131,13 @@ class LatexExtensionTest {
 
     @Test
     fun textAfterTheEndMarkerIsNotDropped() {
-        assertBlocks("$DD\nx\n$DD trailing\n$DD\nafter", "latex[x\n$DD trailing] p")
-        assertBlocks("\\[\nx\n\\] trailing", "latex[x\n\\] trailing]")
+        assertBlocks("$DD\nx\n$DD where x is\nshort.\n\n# b\n\nc", "latex[x] p Heading p")
+        assertBlocks("\\[\nx\n\\].\n\nafter", "latex[x] p p")
+        assertBlocks("$DD\nx\n$DD (1)\n\nb\n\n$DD\ny\n$DD\n\nc", "latex[x] p p latex[y] p")
+        assertBlocks("> - $DD\n>   x\n>   $DD text\n>\n>   after", "quote(ul(li(latex[x] p p)))")
+        assertBlocks("$DD\nx\n$DD$DD\nafter", "latex[x\n$DD] p")
+        assertBlocks("> $DD\n> x\n\n$DD y\n$DD\nafter", "quote(latex[x]) latex[y] p")
+        assertHtml("$DD\nx\n$DD where \$x\$ is", "<p>${DD}x$DD</p>\n<p>where \$x\$ is</p>\n")
     }
 
     @Test
@@ -205,6 +214,27 @@ class LatexExtensionTest {
         assertBlocks("$DD x $DD", "latex[x]")
         assertEquals("$DD\nx\n$DD\n", markdown("$DD x $DD"))
         assertEquals("# a \$x y\$\n", markdown("a \$x\ny\$\n==="))
+    }
+
+    @Test
+    fun markdownOfInlineFormulaDoesNotStartABlock() {
+        for (line in listOf("- y", "+ y", "# y", "> y", "1. y", "% c", "---", "===", "$DD y", "```")) {
+            val source = "> a \\(x\n>     $line\n> z\\) b\n"
+            assertBlocks(source, "quote(p)")
+            assertEquals(source, markdown(source))
+        }
+    }
+
+    @Test
+    fun customRendererAddedBeforeTheExtensionWins() {
+        val factory = object : HtmlNodeRendererFactory {
+            override fun create(context: HtmlNodeRendererContext) = object : NodeRenderer {
+                override val nodeTypes: Set<KClass<out Node>> = setOf(LatexNode::class)
+                override fun render(node: Node) = context.writer.raw("<math>${(node as LatexNode).latex}</math>")
+            }
+        }
+        val renderer = HtmlRenderer.builder().nodeRendererFactory(factory).extensions(extensions).build()
+        assertEquals("<p>a <math>x</math> b</p>\n", renderer.render(parse("a \$x\$ b")))
     }
 
     private fun markdown(source: String): String =
