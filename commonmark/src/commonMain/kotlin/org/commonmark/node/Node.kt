@@ -7,8 +7,8 @@ package org.commonmark.node
  * A node can have multiple children, and a parent (except for the root node).
  */
 abstract class Node {
-    // Use this instead of `parent` when changing the tree: Block's `parent` throws if the parent isn't a block
-    private var parentNode: Node? = null
+    var parent: Node? = null
+        private set
     var firstChild: Node? = null
         private set
     var lastChild: Node? = null
@@ -21,11 +21,8 @@ abstract class Node {
 
     abstract fun accept(visitor: Visitor)
 
-    open val parent: Node?
-        get() = parentNode
-
     protected open fun setParent(parent: Node?) {
-        parentNode = parent
+        this.parent = parent
     }
 
     fun appendChild(child: Node) {
@@ -57,20 +54,20 @@ abstract class Node {
 
     fun unlink() {
         val previous = this.previous
-        val parent = parentNode
+        val parent = this.parent
         if (previous != null) {
             previous.next = this.next
         } else if (parent != null) {
             parent.firstChild = this.next
         }
         val next = this.next
-        val parent1 = parentNode
+        val parent1 = this.parent
         if (next != null) {
             next.previous = this.previous
         } else if (parent1 != null) {
             parent1.lastChild = this.previous
         }
-        parentNode = null
+        this.parent = null
         this.next = null
         this.previous = null
     }
@@ -87,9 +84,9 @@ abstract class Node {
         }
         sibling.previous = this
         this.next = sibling
-        sibling.parentNode = parentNode
+        sibling.parent = this.parent
         if (sibling.next == null) {
-            sibling.parentNode!!.lastChild = sibling
+            sibling.parent!!.lastChild = sibling
         }
     }
 
@@ -105,9 +102,9 @@ abstract class Node {
         }
         sibling.next = this
         this.previous = sibling
-        sibling.parentNode = parentNode
+        sibling.parent = this.parent
         if (sibling.previous == null) {
-            sibling.parentNode!!.firstChild = sibling
+            sibling.parent!!.firstChild = sibling
         }
     }
 

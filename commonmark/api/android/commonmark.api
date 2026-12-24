@@ -31,8 +31,6 @@ public abstract class org/commonmark/node/AbstractVisitor : org/commonmark/node/
 
 public abstract class org/commonmark/node/Block : org/commonmark/node/Node {
 	public fun <init> ()V
-	public fun getParent ()Lorg/commonmark/node/Block;
-	public synthetic fun getParent ()Lorg/commonmark/node/Node;
 	protected fun setParent (Lorg/commonmark/node/Node;)V
 }
 
@@ -196,7 +194,7 @@ public abstract class org/commonmark/node/Node {
 	public final fun getFirstChild ()Lorg/commonmark/node/Node;
 	public final fun getLastChild ()Lorg/commonmark/node/Node;
 	public final fun getNext ()Lorg/commonmark/node/Node;
-	public fun getParent ()Lorg/commonmark/node/Node;
+	public final fun getParent ()Lorg/commonmark/node/Node;
 	public final fun getPrevious ()Lorg/commonmark/node/Node;
 	public final fun getSourceSpans ()Ljava/util/List;
 	public final fun insertAfter (Lorg/commonmark/node/Node;)V

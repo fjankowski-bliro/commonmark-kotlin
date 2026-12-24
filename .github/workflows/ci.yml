@@ -61,4 +61,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Compile every target and check the public API
-        run: ./gradlew checkKotlinAbi :composeApp:compileDebugKotlinAndroid --parallel --continue
+        run: >-
+          ./gradlew checkKotlinAbi :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64
+          --parallel --continue

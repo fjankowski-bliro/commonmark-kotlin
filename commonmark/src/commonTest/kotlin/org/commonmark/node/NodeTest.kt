@@ -17,6 +17,7 @@ class NodeTest {
     fun blockCanBeInsertedAfterTheLastInline() {
         last.insertAfter(block)
         assertSame(block, emphasis.lastChild)
+        assertSame(emphasis, block.parent)
     }
 
     @Test

@@ -320,9 +320,6 @@ abstract class org.commonmark.node/AbstractVisitor : org.commonmark.node/Visitor
 abstract class org.commonmark.node/Block : org.commonmark.node/Node { // org.commonmark.node/Block|null[0]
     constructor <init>() // org.commonmark.node/Block.<init>|<init>(){}[0]
 
-    open val parent // org.commonmark.node/Block.parent|{}parent[0]
-        open fun <get-parent>(): org.commonmark.node/Block? // org.commonmark.node/Block.parent.<get-parent>|<get-parent>(){}[0]
-
     open fun setParent(org.commonmark.node/Node?) // org.commonmark.node/Block.setParent|setParent(org.commonmark.node.Node?){}[0]
 }
 
@@ -349,15 +346,14 @@ abstract class org.commonmark.node/ListBlock : org.commonmark.node/Block { // or
 abstract class org.commonmark.node/Node { // org.commonmark.node/Node|null[0]
     constructor <init>() // org.commonmark.node/Node.<init>|<init>(){}[0]
 
-    open val parent // org.commonmark.node/Node.parent|{}parent[0]
-        open fun <get-parent>(): org.commonmark.node/Node? // org.commonmark.node/Node.parent.<get-parent>|<get-parent>(){}[0]
-
     final var firstChild // org.commonmark.node/Node.firstChild|{}firstChild[0]
         final fun <get-firstChild>(): org.commonmark.node/Node? // org.commonmark.node/Node.firstChild.<get-firstChild>|<get-firstChild>(){}[0]
     final var lastChild // org.commonmark.node/Node.lastChild|{}lastChild[0]
         final fun <get-lastChild>(): org.commonmark.node/Node? // org.commonmark.node/Node.lastChild.<get-lastChild>|<get-lastChild>(){}[0]
     final var next // org.commonmark.node/Node.next|{}next[0]
         final fun <get-next>(): org.commonmark.node/Node? // org.commonmark.node/Node.next.<get-next>|<get-next>(){}[0]
+    final var parent // org.commonmark.node/Node.parent|{}parent[0]
+        final fun <get-parent>(): org.commonmark.node/Node? // org.commonmark.node/Node.parent.<get-parent>|<get-parent>(){}[0]
     final var previous // org.commonmark.node/Node.previous|{}previous[0]
         final fun <get-previous>(): org.commonmark.node/Node? // org.commonmark.node/Node.previous.<get-previous>|<get-previous>(){}[0]
     final var sourceSpans // org.commonmark.node/Node.sourceSpans|{}sourceSpans[0]
