@@ -52,7 +52,7 @@ kotlin {
 }
 
 android {
-    namespace = "org.commonmark"
+    namespace = "org.commonmark.sample"
     compileSdk = 36
 
     defaultConfig {
