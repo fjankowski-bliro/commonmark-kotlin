@@ -36,6 +36,13 @@ updates:
         versions: [">9.3.1"]
       - dependency-name: "gradle-wrapper"
         versions: [">9.7.0"]
+      # Newer versions drop iosX64, which the sample app needs for the simulator on Intel Macs
+      - dependency-name: "org.jetbrains.compose"
+        versions: [">=1.11.0"]
+      - dependency-name: "org.jetbrains.compose.*"
+        versions: [">=1.11.0"]
+      - dependency-name: "org.jetbrains.androidx.lifecycle:*"
+        versions: [">=2.11.0"]
 
   - package-ecosystem: github-actions
     directory: /
