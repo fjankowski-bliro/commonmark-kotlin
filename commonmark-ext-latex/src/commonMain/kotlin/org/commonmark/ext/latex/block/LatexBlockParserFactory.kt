@@ -9,7 +9,8 @@ class LatexBlockParserFactory : AbstractBlockParserFactory() {
 
     override fun tryStart(state: ParserState, matchedBlockParser: MatchedBlockParser): BlockStart? {
         val line = state.line.content
-        val lineStr = line.toString().trimStart()
+        // Skip indentation and the markers of enclosing blocks (such as > or -)
+        val lineStr = line.toString().substring(state.nextNonSpaceIndex)
 
         // Check for the start marker of a LaTeX block formula
         when {

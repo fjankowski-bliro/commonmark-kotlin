@@ -21,14 +21,15 @@ class LatexBlockParser(
         }
 
         val line = parserState.line
-        val lineContent = line.content.toString()
+        // Skip indentation and the markers of enclosing blocks (such as > or -)
+        val lineContent = line.content.toString().substring(parserState.nextNonSpaceIndex)
 
         // Only check for the end marker when lineIndex > 0
         if (lineIndex > 0) {
             // Check for the end marker based on the block type
             val isEndMarker = when (blockType) {
-                LatexBlockType.BACKSLASH_BRACKET -> lineContent.trimStart().startsWith("\\]")
-                LatexBlockType.DOUBLE_DOLLAR -> lineContent.trimStart().startsWith("$$")
+                LatexBlockType.BACKSLASH_BRACKET -> lineContent.startsWith("\\]")
+                LatexBlockType.DOUBLE_DOLLAR -> lineContent.startsWith("$$")
             }
 
             if (isEndMarker) {
