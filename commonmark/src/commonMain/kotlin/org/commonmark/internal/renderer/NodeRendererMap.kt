@@ -1,6 +1,6 @@
 package org.commonmark.internal.renderer
 
-import org.commonmark.ext.putIfAbsent
+import org.commonmark.ext.putIfAbsent2
 import org.commonmark.node.Node
 import org.commonmark.renderer.NodeRenderer
 import kotlin.reflect.KClass
@@ -16,7 +16,7 @@ class NodeRendererMap {
         nodeRenderers.add(nodeRenderer)
         for (nodeType in nodeRenderer.nodeTypes) {
             // The first node renderer for a node type "wins".
-            renderers.putIfAbsent(nodeType, nodeRenderer)
+            renderers.putIfAbsent2(nodeType, nodeRenderer)
         }
     }
 

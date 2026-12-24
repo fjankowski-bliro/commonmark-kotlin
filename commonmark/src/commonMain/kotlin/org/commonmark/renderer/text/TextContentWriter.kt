@@ -6,7 +6,9 @@ class TextContentWriter(
     private val buffer: Appendable,
     private val lineBreakRendering: LineBreakRendering
 ) {
-    private val tight: MutableList<Boolean> = mutableListOf()
+    // ArrayDeque, not MutableList: removeLast() on a list becomes java.util.List.removeLast, which Android only has
+    // from API 35.
+    private val tight = ArrayDeque<Boolean>()
 
     private var blockSeparator: String? = null
     private var lastChar = 0.toChar()

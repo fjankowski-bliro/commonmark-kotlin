@@ -23,9 +23,11 @@ class MarkdownWriter(private val buffer: Appendable) {
 
     // Stacks of settings that affect various rendering behaviors. The common pattern here is that callers use "push" to
     // change a setting, render some nodes, and then "pop" the setting off the stack again to restore previous state.
-    private val prefixes: MutableList<String> = mutableListOf()
-    private val tight: MutableList<Boolean> = mutableListOf()
-    private val rawEscapes: MutableList<CharMatcher> = mutableListOf()
+    // ArrayDeque, not MutableList: removeLast() on a list becomes java.util.List.removeLast, which Android only has
+    // from API 35.
+    private val prefixes = ArrayDeque<String>()
+    private val tight = ArrayDeque<Boolean>()
+    private val rawEscapes = ArrayDeque<CharMatcher>()
 
     /**
      * Write the supplied string (raw/unescaped except if [.pushRawEscape] was used).

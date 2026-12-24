@@ -1,19 +1,25 @@
 package org.commonmark.internal
 
 import org.commonmark.node.BlockQuote
+import org.commonmark.node.Emphasis
 import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.Heading
 import org.commonmark.node.HtmlBlock
 import org.commonmark.node.IndentedCodeBlock
 import org.commonmark.node.ListBlock
+import org.commonmark.node.Paragraph
 import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownRenderer
 import org.commonmark.renderer.text.LineBreakRendering
 import org.commonmark.renderer.text.TextContentRenderer
+import org.commonmark.text.Characters
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Places where the Kotlin code behaved differently from commonmark-java, which gives the expected results here. */
 class JavaPortTest {
@@ -112,6 +118,32 @@ class JavaPortTest {
         assertRendered("<LINK\n*a*", "<LINK\n*a*\n")
     }
 
+    // Characters
+
+    @Test
+    fun newerPunctuationCountsAsPunctuation() {
+        // The som sign and an Arabic ligature, both from Unicode 14
+        for (char in listOf('\u20C0', '\uFD40')) {
+            assertRendered("a*$char*", "<p>a*$char*</p>\n")
+        }
+    }
+
+    @Test
+    fun lettersAboveTheBasicMultilingualPlaneAreLetters() {
+        assertTrue(Characters.isLetter("𝒜", 0))
+        assertTrue(Characters.isLetter("𠮷", 0))
+        assertFalse(Characters.isLetter("😀", 0))
+        assertFalse(Characters.isLetter("1", 0))
+    }
+
+    // Nodes
+
+    @Test
+    fun blocksCannotBeInsideInlines() {
+        assertFailsWith<IllegalArgumentException> { Emphasis("*").appendChild(Paragraph()) }
+        assertFailsWith<IllegalArgumentException> { Emphasis("*").prependChild(Paragraph()) }
+    }
+
     // Renderers
 
     @Test
@@ -131,6 +163,11 @@ class JavaPortTest {
     fun strippedTextHasSingleSpaces() {
         val textRenderer = TextContentRenderer.builder().lineBreakRendering(LineBreakRendering.STRIP).build()
         assertEquals("a b c\u00A0 d", textRenderer.render(parser.parse("a\tb   c\u00A0 d")!!))
+    }
+
+    @Test
+    fun theFirstOfTwoLinkDefinitionsWins() {
+        assertRendered("[a]: /1\n[A]: /2\n\n[a]", "<p><a href=\"/1\">a</a></p>\n")
     }
 
     private fun assertRendered(markdown: String, expected: String) {

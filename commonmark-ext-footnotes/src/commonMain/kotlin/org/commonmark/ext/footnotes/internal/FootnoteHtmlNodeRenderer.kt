@@ -1,6 +1,5 @@
 package org.commonmark.ext.footnotes.internal
 
-import org.commonmark.ext.computeIfAbsent2
 import org.commonmark.ext.footnotes.FootnoteDefinition
 import org.commonmark.ext.footnotes.FootnoteReference
 import org.commonmark.ext.footnotes.InlineFootnote
@@ -130,7 +129,8 @@ class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : N
 
         // Check whether there are any footnotes inside the definitions that we're about to render. For those, we might
         // need to render more definitions. So do a breadth-first search to find all relevant definitions.
-        val check = ArrayList(referencedDefinitions.keys)
+        // ArrayDeque, not ArrayList: ArrayList.removeFirst() is only in Android from API 35.
+        val check = ArrayDeque(referencedDefinitions.keys)
         while (!check.isEmpty()) {
             val def = check.removeFirst()
             def.accept(
@@ -175,7 +175,7 @@ class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : N
 
     private fun registerReference(node: Node, label: String?): ReferenceInfo {
         // The first referenced definition gets number 1, second one 2, etc.
-        val referencedDef = referencedDefinitions.computeIfAbsent2(node) { k ->
+        val referencedDef = referencedDefinitions.getOrPut(node) {
             val num = referencedDefinitions.size + 1
             val key = definitionKey(label, num)
             ReferencedDefinition(

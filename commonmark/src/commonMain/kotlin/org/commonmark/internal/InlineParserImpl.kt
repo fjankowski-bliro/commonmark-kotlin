@@ -1,6 +1,5 @@
 package org.commonmark.internal
 
-import org.commonmark.ext.computeIfAbsent2
 import org.commonmark.internal.inline.AsteriskDelimiterProcessor
 import org.commonmark.internal.inline.AutolinkInlineParser
 import org.commonmark.internal.inline.BackslashInlineParser
@@ -97,7 +96,7 @@ class InlineParserImpl(
         for (factory in inlineContentParserFactories) {
             val parser = factory.create()
             for (c in factory.triggerCharacters) {
-                map.computeIfAbsent2(c) { k -> ArrayList() }.add(parser)
+                map.getOrPut(c) { ArrayList() }.add(parser)
             }
         }
         return map
