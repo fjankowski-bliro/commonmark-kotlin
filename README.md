@@ -81,18 +81,18 @@ Then, add the dependencies in your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.github.fjankowski-bliro:commonmark:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark:0.26.3")
     // Optional extensions
-    implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.26.2")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.26.3")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.26.3")
 }
 ```
 
@@ -116,18 +116,18 @@ dependencies {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.fjankowski-bliro:commonmark:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark:0.26.3")
             // Optional extensions
-            implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.26.2")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.26.3")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.26.3")
         }
     }
 }
