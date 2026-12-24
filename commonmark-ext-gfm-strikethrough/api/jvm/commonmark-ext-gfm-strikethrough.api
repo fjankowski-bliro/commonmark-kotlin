@@ -1,0 +1,25 @@
+public final class org/commonmark/ext/gfm/strikethrough/Strikethrough : org/commonmark/node/CustomNode, org/commonmark/node/Delimited {
+	public fun <init> (Ljava/lang/String;)V
+	public fun getClosingDelimiter ()Ljava/lang/String;
+	public fun getOpeningDelimiter ()Ljava/lang/String;
+}
+
+public final class org/commonmark/ext/gfm/strikethrough/StrikethroughExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension, org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension, org/commonmark/renderer/text/TextContentRenderer$TextContentRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/gfm/strikethrough/StrikethroughExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/text/TextContentRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/gfm/strikethrough/StrikethroughExtension$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/Extension;
+	public final fun requireTwoTildes (Z)Lorg/commonmark/ext/gfm/strikethrough/StrikethroughExtension$Builder;
+}
+
+public final class org/commonmark/ext/gfm/strikethrough/StrikethroughExtension$Companion {
+	public final fun builder ()Lorg/commonmark/ext/gfm/strikethrough/StrikethroughExtension$Builder;
+	public final fun create ()Lorg/commonmark/Extension;
+}
+

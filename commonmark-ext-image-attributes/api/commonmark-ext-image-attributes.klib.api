@@ -1,0 +1,27 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-image-attributes>
+final class org.commonmark.ext.image.attributes/ImageAttributes : org.commonmark.node/CustomNode, org.commonmark.node/Delimited { // org.commonmark.ext.image.attributes/ImageAttributes|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String?>) // org.commonmark.ext.image.attributes/ImageAttributes.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String?>){}[0]
+
+    final val attributes // org.commonmark.ext.image.attributes/ImageAttributes.attributes|{}attributes[0]
+        final fun <get-attributes>(): kotlin.collections/Map<kotlin/String, kotlin/String?> // org.commonmark.ext.image.attributes/ImageAttributes.attributes.<get-attributes>|<get-attributes>(){}[0]
+    final val closingDelimiter // org.commonmark.ext.image.attributes/ImageAttributes.closingDelimiter|{}closingDelimiter[0]
+        final fun <get-closingDelimiter>(): kotlin/String? // org.commonmark.ext.image.attributes/ImageAttributes.closingDelimiter.<get-closingDelimiter>|<get-closingDelimiter>(){}[0]
+    final val openingDelimiter // org.commonmark.ext.image.attributes/ImageAttributes.openingDelimiter|{}openingDelimiter[0]
+        final fun <get-openingDelimiter>(): kotlin/String? // org.commonmark.ext.image.attributes/ImageAttributes.openingDelimiter.<get-openingDelimiter>|<get-openingDelimiter>(){}[0]
+}
+
+final class org.commonmark.ext.image.attributes/ImageAttributesExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension { // org.commonmark.ext.image.attributes/ImageAttributesExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.image.attributes/ImageAttributesExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.image.attributes/ImageAttributesExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+
+    final object Companion { // org.commonmark.ext.image.attributes/ImageAttributesExtension.Companion|null[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.image.attributes/ImageAttributesExtension.Companion.create|create(){}[0]
+    }
+}

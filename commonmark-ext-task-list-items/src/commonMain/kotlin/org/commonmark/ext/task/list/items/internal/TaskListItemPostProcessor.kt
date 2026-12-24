@@ -8,7 +8,7 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.Text
 import org.commonmark.parser.PostProcessor
 
-class TaskListItemPostProcessor : PostProcessor {
+internal class TaskListItemPostProcessor : PostProcessor {
     override fun process(node: Node): Node {
         val visitor = TaskListItemVisitor()
         node.accept(visitor)

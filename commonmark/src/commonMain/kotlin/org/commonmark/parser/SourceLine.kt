@@ -9,12 +9,8 @@ import org.commonmark.node.SourceSpan
  */
 class SourceLine private constructor(
     val content: CharSequence,
-    private val sourceSpan: SourceSpan?
+    val sourceSpan: SourceSpan?
 ) {
-    fun getSourceSpan(): SourceSpan? {
-        return sourceSpan
-    }
-
     fun substring(beginIndex: Int, endIndex: Int): SourceLine {
         val newContent = content.subSequence(beginIndex, endIndex)
         var newSourceSpan: SourceSpan? = null

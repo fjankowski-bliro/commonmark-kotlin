@@ -8,7 +8,7 @@ import org.commonmark.node.Text
 import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.parser.delimiter.DelimiterRun
 
-class ImageAttributesDelimiterProcessor : DelimiterProcessor {
+internal class ImageAttributesDelimiterProcessor : DelimiterProcessor {
     override val openingCharacter: Char
         get() = '{'
 

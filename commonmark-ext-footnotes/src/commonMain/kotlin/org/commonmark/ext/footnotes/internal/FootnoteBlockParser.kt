@@ -14,7 +14,7 @@ import org.commonmark.text.Characters
 /**
  * Parser for a single [FootnoteDefinition] block.
  */
-class FootnoteBlockParser(label: String) : AbstractBlockParser() {
+internal class FootnoteBlockParser(label: String) : AbstractBlockParser() {
     override val block: FootnoteDefinition = FootnoteDefinition(label)
 
     override val isContainer: Boolean

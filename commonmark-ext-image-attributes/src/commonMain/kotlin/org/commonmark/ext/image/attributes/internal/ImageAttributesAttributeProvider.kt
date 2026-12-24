@@ -7,7 +7,7 @@ import org.commonmark.node.Image
 import org.commonmark.node.Node
 import org.commonmark.renderer.html.AttributeProvider
 
-class ImageAttributesAttributeProvider private constructor() : AttributeProvider {
+internal class ImageAttributesAttributeProvider private constructor() : AttributeProvider {
     override fun setAttributes(
         node: Node,
         tagName: String,

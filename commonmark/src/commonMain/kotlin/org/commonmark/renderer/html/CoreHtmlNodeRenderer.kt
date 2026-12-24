@@ -76,7 +76,7 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
 
     override fun visit(paragraph: Paragraph) {
         val omitP = isInTightList(paragraph) ||  //
-                (context.shouldOmitSingleParagraphP() && paragraph.getParent1() is Document &&  //
+                (context.shouldOmitSingleParagraphP() && paragraph.parent is Document &&  //
                         paragraph.previous == null && paragraph.next == null)
         if (!omitP) {
             html.line()
@@ -275,9 +275,9 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
     }
 
     private fun isInTightList(paragraph: Paragraph): Boolean {
-        val parent = paragraph.getParent1()
+        val parent = paragraph.parent
         if (parent != null) {
-            val gramps = parent.getParent1()
+            val gramps = parent.parent
             if (gramps is ListBlock) {
                 val list = gramps
                 return list.isTight

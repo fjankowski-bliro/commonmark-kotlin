@@ -1,0 +1,919 @@
+public abstract interface class org/commonmark/Extension {
+}
+
+public abstract class org/commonmark/node/AbstractVisitor : org/commonmark/node/Visitor {
+	public fun <init> ()V
+	public fun visit (Lorg/commonmark/node/BlockQuote;)V
+	public fun visit (Lorg/commonmark/node/BulletList;)V
+	public fun visit (Lorg/commonmark/node/Code;)V
+	public fun visit (Lorg/commonmark/node/CustomBlock;)V
+	public fun visit (Lorg/commonmark/node/CustomNode;)V
+	public fun visit (Lorg/commonmark/node/Document;)V
+	public fun visit (Lorg/commonmark/node/Emphasis;)V
+	public fun visit (Lorg/commonmark/node/FencedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/HardLineBreak;)V
+	public fun visit (Lorg/commonmark/node/Heading;)V
+	public fun visit (Lorg/commonmark/node/HtmlBlock;)V
+	public fun visit (Lorg/commonmark/node/HtmlInline;)V
+	public fun visit (Lorg/commonmark/node/Image;)V
+	public fun visit (Lorg/commonmark/node/IndentedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/Link;)V
+	public fun visit (Lorg/commonmark/node/LinkReferenceDefinition;)V
+	public fun visit (Lorg/commonmark/node/ListItem;)V
+	public fun visit (Lorg/commonmark/node/OrderedList;)V
+	public fun visit (Lorg/commonmark/node/Paragraph;)V
+	public fun visit (Lorg/commonmark/node/SoftLineBreak;)V
+	public fun visit (Lorg/commonmark/node/StrongEmphasis;)V
+	public fun visit (Lorg/commonmark/node/Text;)V
+	public fun visit (Lorg/commonmark/node/ThematicBreak;)V
+	protected fun visitChildren (Lorg/commonmark/node/Node;)V
+}
+
+public abstract class org/commonmark/node/Block : org/commonmark/node/Node {
+	public fun <init> ()V
+	protected fun setParent (Lorg/commonmark/node/Node;)V
+}
+
+public final class org/commonmark/node/BlockQuote : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public final class org/commonmark/node/BulletList : org/commonmark/node/ListBlock {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getBulletMarker ()C
+	public final fun getMarker ()Ljava/lang/String;
+	public final fun setBulletMarker (C)V
+	public final fun setMarker (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/node/Code : org/commonmark/node/Node {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLiteral ()Ljava/lang/String;
+}
+
+public abstract class org/commonmark/node/CustomBlock : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public abstract class org/commonmark/node/CustomNode : org/commonmark/node/Node {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public final class org/commonmark/node/DefinitionMap {
+	public fun <init> (Lkotlin/reflect/KClass;)V
+	public final fun addAll (Lorg/commonmark/node/DefinitionMap;)V
+	public final fun get (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun getType ()Lkotlin/reflect/KClass;
+	public final fun keySet ()Ljava/util/Set;
+	public final fun putIfAbsent (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun values ()Ljava/util/Collection;
+}
+
+public abstract interface class org/commonmark/node/Delimited {
+	public abstract fun getClosingDelimiter ()Ljava/lang/String;
+	public abstract fun getOpeningDelimiter ()Ljava/lang/String;
+}
+
+public final class org/commonmark/node/Document : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public final class org/commonmark/node/Emphasis : org/commonmark/node/Node, org/commonmark/node/Delimited {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public fun getClosingDelimiter ()Ljava/lang/String;
+	public final fun getDelimiter ()Ljava/lang/String;
+	public fun getOpeningDelimiter ()Ljava/lang/String;
+	public final fun setDelimiter (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/node/FencedCodeBlock : org/commonmark/node/Block {
+	public static final field Companion Lorg/commonmark/node/FencedCodeBlock$Companion;
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getClosingFenceLength ()Ljava/lang/Integer;
+	public final fun getFenceChar ()C
+	public final fun getFenceCharacter ()Ljava/lang/String;
+	public final fun getFenceIndent ()I
+	public final fun getFenceLength ()I
+	public final fun getInfo ()Ljava/lang/String;
+	public final fun getLiteral ()Ljava/lang/String;
+	public final fun getOpeningFenceLength ()Ljava/lang/Integer;
+	public final fun setClosingFenceLength (Ljava/lang/Integer;)V
+	public final fun setFenceChar (C)V
+	public final fun setFenceCharacter (Ljava/lang/String;)V
+	public final fun setFenceIndent (I)V
+	public final fun setFenceLength (I)V
+	public final fun setInfo (Ljava/lang/String;)V
+	public final fun setLiteral (Ljava/lang/String;)V
+	public final fun setOpeningFenceLength (Ljava/lang/Integer;)V
+}
+
+public final class org/commonmark/node/FencedCodeBlock$Companion {
+}
+
+public final class org/commonmark/node/HardLineBreak : org/commonmark/node/Node {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public final class org/commonmark/node/Heading : org/commonmark/node/Block {
+	public fun <init> (I)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLevel ()I
+}
+
+public final class org/commonmark/node/HtmlBlock : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLiteral ()Ljava/lang/String;
+	public final fun setLiteral (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/node/HtmlInline : org/commonmark/node/Node {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLiteral ()Ljava/lang/String;
+}
+
+public final class org/commonmark/node/Image : org/commonmark/node/Node {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public final class org/commonmark/node/IndentedCodeBlock : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLiteral ()Ljava/lang/String;
+	public final fun setLiteral (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/node/Link : org/commonmark/node/Node {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public final class org/commonmark/node/LinkReferenceDefinition : org/commonmark/node/Block {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public abstract class org/commonmark/node/ListBlock : org/commonmark/node/Block {
+	public fun <init> ()V
+	public final fun isTight ()Z
+	public final fun setTight (Z)V
+}
+
+public final class org/commonmark/node/ListItem : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getContentIndent ()Ljava/lang/Integer;
+	public final fun getMarkerIndent ()Ljava/lang/Integer;
+	public final fun setContentIndent (Ljava/lang/Integer;)V
+	public final fun setMarkerIndent (Ljava/lang/Integer;)V
+}
+
+public abstract class org/commonmark/node/Node {
+	public fun <init> ()V
+	public abstract fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun addSourceSpan (Lorg/commonmark/node/SourceSpan;)V
+	public final fun appendChild (Lorg/commonmark/node/Node;)V
+	public final fun getFirstChild ()Lorg/commonmark/node/Node;
+	public final fun getLastChild ()Lorg/commonmark/node/Node;
+	public final fun getNext ()Lorg/commonmark/node/Node;
+	public final fun getParent ()Lorg/commonmark/node/Node;
+	public final fun getPrevious ()Lorg/commonmark/node/Node;
+	public final fun getSourceSpans ()Ljava/util/List;
+	public final fun insertAfter (Lorg/commonmark/node/Node;)V
+	public final fun insertBefore (Lorg/commonmark/node/Node;)V
+	public final fun prependChild (Lorg/commonmark/node/Node;)V
+	protected fun setParent (Lorg/commonmark/node/Node;)V
+	public final fun setSourceSpans (Ljava/util/List;)V
+	public fun toString ()Ljava/lang/String;
+	protected fun toStringAttributes ()Ljava/lang/String;
+	public final fun unlink ()V
+}
+
+public final class org/commonmark/node/Nodes {
+	public static final field INSTANCE Lorg/commonmark/node/Nodes;
+	public final fun between (Lorg/commonmark/node/Node;Lorg/commonmark/node/Node;)Ljava/lang/Iterable;
+}
+
+public final class org/commonmark/node/OrderedList : org/commonmark/node/ListBlock {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getDelimiter ()C
+	public final fun getMarkerDelimiter ()Ljava/lang/String;
+	public final fun getMarkerStartNumber ()Ljava/lang/Integer;
+	public final fun getStartNumber ()I
+	public final fun setDelimiter (C)V
+	public final fun setMarkerDelimiter (Ljava/lang/String;)V
+	public final fun setMarkerStartNumber (Ljava/lang/Integer;)V
+	public final fun setStartNumber (I)V
+}
+
+public final class org/commonmark/node/Paragraph : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public final class org/commonmark/node/SoftLineBreak : org/commonmark/node/Node {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+}
+
+public final class org/commonmark/node/SourceSpan {
+	public static final field Companion Lorg/commonmark/node/SourceSpan$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumnIndex ()I
+	public final fun getInputIndex ()I
+	public final fun getLength ()I
+	public final fun getLineIndex ()I
+	public fun hashCode ()I
+	public final fun subSpan (I)Lorg/commonmark/node/SourceSpan;
+	public final fun subSpan (II)Lorg/commonmark/node/SourceSpan;
+	public static synthetic fun subSpan$default (Lorg/commonmark/node/SourceSpan;IIILjava/lang/Object;)Lorg/commonmark/node/SourceSpan;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/commonmark/node/SourceSpan$Companion {
+	public final fun of (III)Lorg/commonmark/node/SourceSpan;
+	public final fun of (IIII)Lorg/commonmark/node/SourceSpan;
+}
+
+public final class org/commonmark/node/SourceSpans {
+	public static final field Companion Lorg/commonmark/node/SourceSpans$Companion;
+	public fun <init> ()V
+	public final fun addAll (Ljava/util/List;)V
+	public final fun addAllFrom (Ljava/lang/Iterable;)V
+	public final fun getSourceSpans ()Ljava/util/List;
+}
+
+public final class org/commonmark/node/SourceSpans$Companion {
+	public final fun empty ()Lorg/commonmark/node/SourceSpans;
+}
+
+public final class org/commonmark/node/StrongEmphasis : org/commonmark/node/Node, org/commonmark/node/Delimited {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public fun getClosingDelimiter ()Ljava/lang/String;
+	public final fun getDelimiter ()Ljava/lang/String;
+	public fun getOpeningDelimiter ()Ljava/lang/String;
+	public final fun setDelimiter (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/node/Text : org/commonmark/node/Node {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLiteral ()Ljava/lang/String;
+	public final fun setLiteral (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/node/ThematicBreak : org/commonmark/node/Block {
+	public fun <init> ()V
+	public fun accept (Lorg/commonmark/node/Visitor;)V
+	public final fun getLiteral ()Ljava/lang/String;
+	public final fun setLiteral (Ljava/lang/String;)V
+}
+
+public abstract interface class org/commonmark/node/Visitor {
+	public abstract fun visit (Lorg/commonmark/node/BlockQuote;)V
+	public abstract fun visit (Lorg/commonmark/node/BulletList;)V
+	public abstract fun visit (Lorg/commonmark/node/Code;)V
+	public abstract fun visit (Lorg/commonmark/node/CustomBlock;)V
+	public abstract fun visit (Lorg/commonmark/node/CustomNode;)V
+	public abstract fun visit (Lorg/commonmark/node/Document;)V
+	public abstract fun visit (Lorg/commonmark/node/Emphasis;)V
+	public abstract fun visit (Lorg/commonmark/node/FencedCodeBlock;)V
+	public abstract fun visit (Lorg/commonmark/node/HardLineBreak;)V
+	public abstract fun visit (Lorg/commonmark/node/Heading;)V
+	public abstract fun visit (Lorg/commonmark/node/HtmlBlock;)V
+	public abstract fun visit (Lorg/commonmark/node/HtmlInline;)V
+	public abstract fun visit (Lorg/commonmark/node/Image;)V
+	public abstract fun visit (Lorg/commonmark/node/IndentedCodeBlock;)V
+	public abstract fun visit (Lorg/commonmark/node/Link;)V
+	public abstract fun visit (Lorg/commonmark/node/LinkReferenceDefinition;)V
+	public abstract fun visit (Lorg/commonmark/node/ListItem;)V
+	public abstract fun visit (Lorg/commonmark/node/OrderedList;)V
+	public abstract fun visit (Lorg/commonmark/node/Paragraph;)V
+	public abstract fun visit (Lorg/commonmark/node/SoftLineBreak;)V
+	public abstract fun visit (Lorg/commonmark/node/StrongEmphasis;)V
+	public abstract fun visit (Lorg/commonmark/node/Text;)V
+	public abstract fun visit (Lorg/commonmark/node/ThematicBreak;)V
+}
+
+public final class org/commonmark/parser/IncludeSourceSpans : java/lang/Enum {
+	public static final field BLOCKS Lorg/commonmark/parser/IncludeSourceSpans;
+	public static final field BLOCKS_AND_INLINES Lorg/commonmark/parser/IncludeSourceSpans;
+	public static final field NONE Lorg/commonmark/parser/IncludeSourceSpans;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/commonmark/parser/IncludeSourceSpans;
+	public static fun values ()[Lorg/commonmark/parser/IncludeSourceSpans;
+}
+
+public abstract interface class org/commonmark/parser/InlineParser {
+	public abstract fun parse (Lorg/commonmark/parser/SourceLines;Lorg/commonmark/node/Node;)V
+}
+
+public abstract interface class org/commonmark/parser/InlineParserContext {
+	public abstract fun getCustomDelimiterProcessors ()Ljava/util/List;
+	public abstract fun getCustomInlineContentParserFactories ()Ljava/util/List;
+	public abstract fun getCustomLinkMarkers ()Ljava/util/Set;
+	public abstract fun getCustomLinkProcessors ()Ljava/util/List;
+	public abstract fun getDefinition (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/lang/Object;
+	public abstract fun getLinkReferenceDefinition (Ljava/lang/String;)Lorg/commonmark/node/LinkReferenceDefinition;
+}
+
+public abstract interface class org/commonmark/parser/InlineParserFactory {
+	public abstract fun create (Lorg/commonmark/parser/InlineParserContext;)Lorg/commonmark/parser/InlineParser;
+}
+
+public final class org/commonmark/parser/Parser {
+	public static final field Companion Lorg/commonmark/parser/Parser$Companion;
+	public final fun parse (Ljava/lang/String;)Lorg/commonmark/node/Node;
+	public final fun parseReader (Lokio/BufferedSource;)Lorg/commonmark/node/Node;
+}
+
+public final class org/commonmark/parser/Parser$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/parser/Parser;
+	public final fun customBlockParserFactory (Lorg/commonmark/parser/block/BlockParserFactory;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun customDelimiterProcessor (Lorg/commonmark/parser/delimiter/DelimiterProcessor;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun customInlineContentParserFactory (Lorg/commonmark/parser/beta/InlineContentParserFactory;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun enabledBlockTypes (Ljava/util/Set;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun extensions (Ljava/lang/Iterable;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun includeSourceSpans (Lorg/commonmark/parser/IncludeSourceSpans;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun inlineParserFactory (Lorg/commonmark/parser/InlineParserFactory;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun linkMarker (C)Lorg/commonmark/parser/Parser$Builder;
+	public final fun linkProcessor (Lorg/commonmark/parser/beta/LinkProcessor;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun postProcessor (Lorg/commonmark/parser/PostProcessor;)Lorg/commonmark/parser/Parser$Builder;
+}
+
+public final class org/commonmark/parser/Parser$Companion {
+	public final fun builder ()Lorg/commonmark/parser/Parser$Builder;
+}
+
+public abstract interface class org/commonmark/parser/Parser$ParserExtension : org/commonmark/Extension {
+	public abstract fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+}
+
+public abstract interface class org/commonmark/parser/PostProcessor {
+	public abstract fun process (Lorg/commonmark/node/Node;)Lorg/commonmark/node/Node;
+}
+
+public final class org/commonmark/parser/SourceLine {
+	public static final field Companion Lorg/commonmark/parser/SourceLine$Companion;
+	public final fun getContent ()Ljava/lang/CharSequence;
+	public final fun getSourceSpan ()Lorg/commonmark/node/SourceSpan;
+	public final fun substring (II)Lorg/commonmark/parser/SourceLine;
+}
+
+public final class org/commonmark/parser/SourceLine$Companion {
+	public final fun of (Ljava/lang/CharSequence;Lorg/commonmark/node/SourceSpan;)Lorg/commonmark/parser/SourceLine;
+}
+
+public final class org/commonmark/parser/SourceLines {
+	public static final field Companion Lorg/commonmark/parser/SourceLines$Companion;
+	public fun <init> ()V
+	public final fun addLine (Lorg/commonmark/parser/SourceLine;)V
+	public final fun getContent ()Ljava/lang/String;
+	public final fun getLines ()Ljava/util/List;
+	public final fun getSourceSpans ()Ljava/util/List;
+	public final fun isEmpty ()Z
+}
+
+public final class org/commonmark/parser/SourceLines$Companion {
+	public final fun empty ()Lorg/commonmark/parser/SourceLines;
+	public final fun of (Ljava/util/List;)Lorg/commonmark/parser/SourceLines;
+	public final fun of (Lorg/commonmark/parser/SourceLine;)Lorg/commonmark/parser/SourceLines;
+}
+
+public abstract interface class org/commonmark/parser/beta/InlineContentParser {
+	public abstract fun tryParse (Lorg/commonmark/parser/beta/InlineParserState;)Lorg/commonmark/parser/beta/ParsedInline;
+}
+
+public abstract interface class org/commonmark/parser/beta/InlineContentParserFactory {
+	public abstract fun create ()Lorg/commonmark/parser/beta/InlineContentParser;
+	public abstract fun getTriggerCharacters ()Ljava/util/Set;
+}
+
+public abstract interface class org/commonmark/parser/beta/InlineParserState {
+	public abstract fun scanner ()Lorg/commonmark/parser/beta/Scanner;
+}
+
+public abstract interface class org/commonmark/parser/beta/LinkInfo {
+	public abstract fun afterTextBracket ()Lorg/commonmark/parser/beta/Position;
+	public abstract fun destination ()Ljava/lang/String;
+	public abstract fun label ()Ljava/lang/String;
+	public abstract fun marker ()Lorg/commonmark/node/Text;
+	public abstract fun openingBracket ()Lorg/commonmark/node/Text;
+	public abstract fun text ()Ljava/lang/String;
+	public abstract fun title ()Ljava/lang/String;
+}
+
+public abstract interface class org/commonmark/parser/beta/LinkProcessor {
+	public abstract fun process (Lorg/commonmark/parser/beta/LinkInfo;Lorg/commonmark/parser/beta/Scanner;Lorg/commonmark/parser/InlineParserContext;)Lorg/commonmark/parser/beta/LinkResult;
+}
+
+public abstract interface class org/commonmark/parser/beta/LinkResult {
+	public static final field Companion Lorg/commonmark/parser/beta/LinkResult$Companion;
+	public abstract fun includeMarker ()Lorg/commonmark/parser/beta/LinkResult;
+}
+
+public final class org/commonmark/parser/beta/LinkResult$Companion {
+	public final fun none ()Lorg/commonmark/parser/beta/LinkResult;
+	public final fun replaceWith (Lorg/commonmark/node/Node;Lorg/commonmark/parser/beta/Position;)Lorg/commonmark/parser/beta/LinkResult;
+	public final fun wrapTextIn (Lorg/commonmark/node/Node;Lorg/commonmark/parser/beta/Position;)Lorg/commonmark/parser/beta/LinkResult;
+}
+
+public abstract interface class org/commonmark/parser/beta/ParsedInline {
+	public static final field Companion Lorg/commonmark/parser/beta/ParsedInline$Companion;
+}
+
+public final class org/commonmark/parser/beta/ParsedInline$Companion {
+	public final fun none ()Lorg/commonmark/parser/beta/ParsedInline;
+	public final fun of (Lorg/commonmark/node/Node;Lorg/commonmark/parser/beta/Position;)Lorg/commonmark/parser/beta/ParsedInline;
+}
+
+public final class org/commonmark/parser/beta/Position {
+	public final fun getIndex ()I
+	public final fun getLineIndex ()I
+}
+
+public final class org/commonmark/parser/beta/Scanner {
+	public static final field Companion Lorg/commonmark/parser/beta/Scanner$Companion;
+	public static final field END C
+	public final fun find (C)I
+	public final fun find (Lorg/commonmark/text/CharMatcher;)I
+	public final fun getPosition ()Lorg/commonmark/parser/beta/Position;
+	public final fun getSource (Lorg/commonmark/parser/beta/Position;Lorg/commonmark/parser/beta/Position;)Lorg/commonmark/parser/SourceLines;
+	public final fun hasNext ()Z
+	public final fun match (Lorg/commonmark/text/CharMatcher;)I
+	public final fun matchMultiple (C)I
+	public final fun next ()V
+	public final fun next (C)Z
+	public final fun next (Ljava/lang/String;)Z
+	public final fun peek ()C
+	public final fun peekCodePoint ()I
+	public final fun peekPreviousCodePoint ()I
+	public final fun setPosition (Lorg/commonmark/parser/beta/Position;)V
+	public final fun whitespace ()I
+}
+
+public final class org/commonmark/parser/beta/Scanner$Companion {
+	public final fun of (Lorg/commonmark/parser/SourceLines;)Lorg/commonmark/parser/beta/Scanner;
+}
+
+public abstract class org/commonmark/parser/block/AbstractBlockParser : org/commonmark/parser/block/BlockParser {
+	public fun <init> ()V
+	public fun addLine (Lorg/commonmark/parser/SourceLine;)V
+	public fun addSourceSpan (Lorg/commonmark/node/SourceSpan;)V
+	public fun canContain (Lorg/commonmark/node/Block;)Z
+	public fun canHaveLazyContinuationLines ()Z
+	public fun closeBlock ()V
+	public fun getDefinitions ()Ljava/util/List;
+	public fun isContainer ()Z
+	public fun parseInlines (Lorg/commonmark/parser/InlineParser;)V
+}
+
+public abstract class org/commonmark/parser/block/AbstractBlockParserFactory : org/commonmark/parser/block/BlockParserFactory {
+	public fun <init> ()V
+}
+
+public class org/commonmark/parser/block/BlockContinue {
+	public static final field Companion Lorg/commonmark/parser/block/BlockContinue$Companion;
+	public fun <init> ()V
+}
+
+public final class org/commonmark/parser/block/BlockContinue$Companion {
+	public final fun atColumn (I)Lorg/commonmark/parser/block/BlockContinue;
+	public final fun atIndex (I)Lorg/commonmark/parser/block/BlockContinue;
+	public final fun finished ()Lorg/commonmark/parser/block/BlockContinue;
+	public final fun none ()Lorg/commonmark/parser/block/BlockContinue;
+}
+
+public abstract interface class org/commonmark/parser/block/BlockParser {
+	public abstract fun addLine (Lorg/commonmark/parser/SourceLine;)V
+	public abstract fun addSourceSpan (Lorg/commonmark/node/SourceSpan;)V
+	public abstract fun canContain (Lorg/commonmark/node/Block;)Z
+	public abstract fun canHaveLazyContinuationLines ()Z
+	public abstract fun closeBlock ()V
+	public abstract fun getBlock ()Lorg/commonmark/node/Block;
+	public abstract fun getDefinitions ()Ljava/util/List;
+	public abstract fun isContainer ()Z
+	public abstract fun parseInlines (Lorg/commonmark/parser/InlineParser;)V
+	public abstract fun tryContinue (Lorg/commonmark/parser/block/ParserState;)Lorg/commonmark/parser/block/BlockContinue;
+}
+
+public abstract interface class org/commonmark/parser/block/BlockParserFactory {
+	public abstract fun tryStart (Lorg/commonmark/parser/block/ParserState;Lorg/commonmark/parser/block/MatchedBlockParser;)Lorg/commonmark/parser/block/BlockStart;
+}
+
+public abstract class org/commonmark/parser/block/BlockStart {
+	public static final field Companion Lorg/commonmark/parser/block/BlockStart$Companion;
+	protected fun <init> ()V
+	public abstract fun atColumn (I)Lorg/commonmark/parser/block/BlockStart;
+	public abstract fun atIndex (I)Lorg/commonmark/parser/block/BlockStart;
+	public abstract fun replaceActiveBlockParser ()Lorg/commonmark/parser/block/BlockStart;
+	public abstract fun replaceParagraphLines (I)Lorg/commonmark/parser/block/BlockStart;
+}
+
+public final class org/commonmark/parser/block/BlockStart$Companion {
+	public final fun none ()Lorg/commonmark/parser/block/BlockStart;
+	public final fun of ([Lorg/commonmark/parser/block/BlockParser;)Lorg/commonmark/parser/block/BlockStart;
+}
+
+public abstract interface class org/commonmark/parser/block/MatchedBlockParser {
+	public abstract fun getMatchedBlockParser ()Lorg/commonmark/parser/block/BlockParser;
+	public abstract fun getParagraphLines ()Lorg/commonmark/parser/SourceLines;
+}
+
+public abstract interface class org/commonmark/parser/block/ParserState {
+	public abstract fun getActiveBlockParser ()Lorg/commonmark/parser/block/BlockParser;
+	public abstract fun getColumn ()I
+	public abstract fun getIndent ()I
+	public abstract fun getIndex ()I
+	public abstract fun getLine ()Lorg/commonmark/parser/SourceLine;
+	public abstract fun getNextNonSpaceIndex ()I
+	public abstract fun isBlank ()Z
+}
+
+public abstract interface class org/commonmark/parser/delimiter/DelimiterProcessor {
+	public abstract fun getClosingCharacter ()C
+	public abstract fun getMinLength ()I
+	public abstract fun getOpeningCharacter ()C
+	public abstract fun process (Lorg/commonmark/parser/delimiter/DelimiterRun;Lorg/commonmark/parser/delimiter/DelimiterRun;)I
+}
+
+public abstract interface class org/commonmark/parser/delimiter/DelimiterRun {
+	public abstract fun canClose ()Z
+	public abstract fun canOpen ()Z
+	public abstract fun getCloser ()Lorg/commonmark/node/Text;
+	public abstract fun getClosers (I)Ljava/lang/Iterable;
+	public abstract fun getOpener ()Lorg/commonmark/node/Text;
+	public abstract fun getOpeners (I)Ljava/lang/Iterable;
+	public abstract fun length ()I
+	public abstract fun originalLength ()I
+}
+
+public abstract interface class org/commonmark/renderer/NodeRenderer {
+	public fun afterRoot (Lorg/commonmark/node/Node;)V
+	public fun beforeRoot (Lorg/commonmark/node/Node;)V
+	public abstract fun getNodeTypes ()Ljava/util/Set;
+	public abstract fun render (Lorg/commonmark/node/Node;)V
+}
+
+public final class org/commonmark/renderer/NodeRenderer$DefaultImpls {
+	public static fun afterRoot (Lorg/commonmark/renderer/NodeRenderer;Lorg/commonmark/node/Node;)V
+	public static fun beforeRoot (Lorg/commonmark/renderer/NodeRenderer;Lorg/commonmark/node/Node;)V
+}
+
+public abstract interface class org/commonmark/renderer/Renderer {
+	public abstract fun render (Lorg/commonmark/node/Node;)Ljava/lang/String;
+	public abstract fun render (Lorg/commonmark/node/Node;Ljava/lang/Appendable;)V
+}
+
+public abstract interface class org/commonmark/renderer/html/AttributeProvider {
+	public abstract fun setAttributes (Lorg/commonmark/node/Node;Ljava/lang/String;Ljava/util/Map;)V
+}
+
+public abstract interface class org/commonmark/renderer/html/AttributeProviderContext {
+}
+
+public abstract interface class org/commonmark/renderer/html/AttributeProviderFactory {
+	public abstract fun create (Lorg/commonmark/renderer/html/AttributeProviderContext;)Lorg/commonmark/renderer/html/AttributeProvider;
+}
+
+public class org/commonmark/renderer/html/CoreHtmlNodeRenderer : org/commonmark/node/AbstractVisitor, org/commonmark/renderer/NodeRenderer {
+	public fun <init> (Lorg/commonmark/renderer/html/HtmlNodeRendererContext;)V
+	public fun afterRoot (Lorg/commonmark/node/Node;)V
+	public fun beforeRoot (Lorg/commonmark/node/Node;)V
+	protected final fun getContext ()Lorg/commonmark/renderer/html/HtmlNodeRendererContext;
+	public fun getNodeTypes ()Ljava/util/Set;
+	public fun render (Lorg/commonmark/node/Node;)V
+	public fun visit (Lorg/commonmark/node/BlockQuote;)V
+	public fun visit (Lorg/commonmark/node/BulletList;)V
+	public fun visit (Lorg/commonmark/node/Code;)V
+	public fun visit (Lorg/commonmark/node/Document;)V
+	public fun visit (Lorg/commonmark/node/Emphasis;)V
+	public fun visit (Lorg/commonmark/node/FencedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/HardLineBreak;)V
+	public fun visit (Lorg/commonmark/node/Heading;)V
+	public fun visit (Lorg/commonmark/node/HtmlBlock;)V
+	public fun visit (Lorg/commonmark/node/HtmlInline;)V
+	public fun visit (Lorg/commonmark/node/Image;)V
+	public fun visit (Lorg/commonmark/node/IndentedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/Link;)V
+	public fun visit (Lorg/commonmark/node/ListItem;)V
+	public fun visit (Lorg/commonmark/node/OrderedList;)V
+	public fun visit (Lorg/commonmark/node/Paragraph;)V
+	public fun visit (Lorg/commonmark/node/SoftLineBreak;)V
+	public fun visit (Lorg/commonmark/node/StrongEmphasis;)V
+	public fun visit (Lorg/commonmark/node/Text;)V
+	public fun visit (Lorg/commonmark/node/ThematicBreak;)V
+	protected fun visitChildren (Lorg/commonmark/node/Node;)V
+}
+
+public final class org/commonmark/renderer/html/DefaultUrlSanitizer : org/commonmark/renderer/html/UrlSanitizer {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Collection;)V
+	public synthetic fun <init> (Ljava/util/Collection;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun sanitizeImageUrl (Ljava/lang/String;)Ljava/lang/String;
+	public fun sanitizeLinkUrl (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class org/commonmark/renderer/html/HtmlNodeRendererContext {
+	public abstract fun encodeUrl (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun extendAttributes (Lorg/commonmark/node/Node;Ljava/lang/String;Ljava/util/Map;)Ljava/util/Map;
+	public abstract fun getSoftbreak ()Ljava/lang/String;
+	public abstract fun getWriter ()Lorg/commonmark/renderer/html/HtmlWriter;
+	public abstract fun render (Lorg/commonmark/node/Node;)V
+	public abstract fun shouldEscapeHtml ()Z
+	public abstract fun shouldOmitSingleParagraphP ()Z
+	public abstract fun shouldSanitizeUrls ()Z
+	public abstract fun urlSanitizer ()Lorg/commonmark/renderer/html/UrlSanitizer;
+}
+
+public abstract interface class org/commonmark/renderer/html/HtmlNodeRendererFactory {
+	public abstract fun create (Lorg/commonmark/renderer/html/HtmlNodeRendererContext;)Lorg/commonmark/renderer/NodeRenderer;
+}
+
+public final class org/commonmark/renderer/html/HtmlRenderer : org/commonmark/renderer/Renderer {
+	public static final field Companion Lorg/commonmark/renderer/html/HtmlRenderer$Companion;
+	public fun render (Lorg/commonmark/node/Node;)Ljava/lang/String;
+	public fun render (Lorg/commonmark/node/Node;Ljava/lang/Appendable;)V
+}
+
+public final class org/commonmark/renderer/html/HtmlRenderer$Builder {
+	public fun <init> ()V
+	public final fun attributeProviderFactory (Lorg/commonmark/renderer/html/AttributeProviderFactory;)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun build ()Lorg/commonmark/renderer/html/HtmlRenderer;
+	public final fun escapeHtml (Z)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun extensions (Ljava/lang/Iterable;)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun nodeRendererFactory (Lorg/commonmark/renderer/html/HtmlNodeRendererFactory;)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun omitSingleParagraphP (Z)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun percentEncodeUrls (Z)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun sanitizeUrls (Z)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun softbreak (Ljava/lang/String;)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+	public final fun urlSanitizer (Lorg/commonmark/renderer/html/UrlSanitizer;)Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+}
+
+public final class org/commonmark/renderer/html/HtmlRenderer$Companion {
+	public final fun builder ()Lorg/commonmark/renderer/html/HtmlRenderer$Builder;
+}
+
+public abstract interface class org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension : org/commonmark/Extension {
+	public abstract fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+}
+
+public final class org/commonmark/renderer/html/HtmlWriter {
+	public static final field Companion Lorg/commonmark/renderer/html/HtmlWriter$Companion;
+	public fun <init> (Ljava/lang/Appendable;)V
+	public final fun line ()V
+	public final fun raw (Ljava/lang/String;)V
+	public final fun tag (Ljava/lang/String;)V
+	public final fun tag (Ljava/lang/String;Ljava/util/Map;)V
+	public final fun tag (Ljava/lang/String;Ljava/util/Map;Z)V
+	public final fun text (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/renderer/html/HtmlWriter$Companion {
+}
+
+public abstract interface class org/commonmark/renderer/html/UrlSanitizer {
+	public abstract fun sanitizeImageUrl (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun sanitizeLinkUrl (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public class org/commonmark/renderer/markdown/CoreMarkdownNodeRenderer : org/commonmark/node/AbstractVisitor, org/commonmark/renderer/NodeRenderer {
+	public static final field Companion Lorg/commonmark/renderer/markdown/CoreMarkdownNodeRenderer$Companion;
+	public fun <init> (Lorg/commonmark/renderer/markdown/MarkdownNodeRendererContext;)V
+	public fun afterRoot (Lorg/commonmark/node/Node;)V
+	public fun beforeRoot (Lorg/commonmark/node/Node;)V
+	protected final fun getContext ()Lorg/commonmark/renderer/markdown/MarkdownNodeRendererContext;
+	public fun getNodeTypes ()Ljava/util/Set;
+	public fun render (Lorg/commonmark/node/Node;)V
+	public fun visit (Lorg/commonmark/node/BlockQuote;)V
+	public fun visit (Lorg/commonmark/node/BulletList;)V
+	public fun visit (Lorg/commonmark/node/Code;)V
+	public fun visit (Lorg/commonmark/node/Document;)V
+	public fun visit (Lorg/commonmark/node/Emphasis;)V
+	public fun visit (Lorg/commonmark/node/FencedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/HardLineBreak;)V
+	public fun visit (Lorg/commonmark/node/Heading;)V
+	public fun visit (Lorg/commonmark/node/HtmlBlock;)V
+	public fun visit (Lorg/commonmark/node/HtmlInline;)V
+	public fun visit (Lorg/commonmark/node/Image;)V
+	public fun visit (Lorg/commonmark/node/IndentedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/Link;)V
+	public fun visit (Lorg/commonmark/node/ListItem;)V
+	public fun visit (Lorg/commonmark/node/OrderedList;)V
+	public fun visit (Lorg/commonmark/node/Paragraph;)V
+	public fun visit (Lorg/commonmark/node/SoftLineBreak;)V
+	public fun visit (Lorg/commonmark/node/StrongEmphasis;)V
+	public fun visit (Lorg/commonmark/node/Text;)V
+	public fun visit (Lorg/commonmark/node/ThematicBreak;)V
+	protected fun visitChildren (Lorg/commonmark/node/Node;)V
+}
+
+public final class org/commonmark/renderer/markdown/CoreMarkdownNodeRenderer$Companion {
+}
+
+public abstract interface class org/commonmark/renderer/markdown/MarkdownNodeRendererContext {
+	public abstract fun getSpecialCharacters ()Ljava/util/Set;
+	public abstract fun getWriter ()Lorg/commonmark/renderer/markdown/MarkdownWriter;
+	public abstract fun render (Lorg/commonmark/node/Node;)V
+}
+
+public abstract interface class org/commonmark/renderer/markdown/MarkdownNodeRendererFactory {
+	public abstract fun create (Lorg/commonmark/renderer/markdown/MarkdownNodeRendererContext;)Lorg/commonmark/renderer/NodeRenderer;
+	public abstract fun getSpecialCharacters ()Ljava/util/Set;
+}
+
+public final class org/commonmark/renderer/markdown/MarkdownRenderer : org/commonmark/renderer/Renderer {
+	public static final field Companion Lorg/commonmark/renderer/markdown/MarkdownRenderer$Companion;
+	public fun render (Lorg/commonmark/node/Node;)Ljava/lang/String;
+	public fun render (Lorg/commonmark/node/Node;Ljava/lang/Appendable;)V
+}
+
+public final class org/commonmark/renderer/markdown/MarkdownRenderer$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/renderer/markdown/MarkdownRenderer;
+	public final fun extensions (Ljava/lang/Iterable;)Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;
+	public final fun nodeRendererFactory (Lorg/commonmark/renderer/markdown/MarkdownNodeRendererFactory;)Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;
+}
+
+public final class org/commonmark/renderer/markdown/MarkdownRenderer$Companion {
+	public final fun builder ()Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;
+}
+
+public abstract interface class org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension : org/commonmark/Extension {
+	public abstract fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
+}
+
+public final class org/commonmark/renderer/markdown/MarkdownWriter {
+	public fun <init> (Ljava/lang/Appendable;)V
+	public final fun block ()V
+	public final fun getLastChar ()C
+	public final fun isAtLineStart ()Z
+	public final fun line ()V
+	public final fun popPrefix ()V
+	public final fun popRawEscape ()V
+	public final fun popTight ()V
+	public final fun pushPrefix (Ljava/lang/String;)V
+	public final fun pushRawEscape (Lorg/commonmark/text/CharMatcher;)V
+	public final fun pushTight (Z)V
+	public final fun raw (C)V
+	public final fun raw (Ljava/lang/String;)V
+	public final fun text (Ljava/lang/String;Lorg/commonmark/text/CharMatcher;)V
+	public final fun writePrefix (Ljava/lang/String;)V
+}
+
+public class org/commonmark/renderer/text/CoreTextContentNodeRenderer : org/commonmark/node/AbstractVisitor, org/commonmark/renderer/NodeRenderer {
+	public static final field Companion Lorg/commonmark/renderer/text/CoreTextContentNodeRenderer$Companion;
+	public fun <init> (Lorg/commonmark/renderer/text/TextContentNodeRendererContext;)V
+	public fun afterRoot (Lorg/commonmark/node/Node;)V
+	public fun beforeRoot (Lorg/commonmark/node/Node;)V
+	protected final fun getContext ()Lorg/commonmark/renderer/text/TextContentNodeRendererContext;
+	public fun getNodeTypes ()Ljava/util/Set;
+	public fun render (Lorg/commonmark/node/Node;)V
+	public fun visit (Lorg/commonmark/node/BlockQuote;)V
+	public fun visit (Lorg/commonmark/node/BulletList;)V
+	public fun visit (Lorg/commonmark/node/Code;)V
+	public fun visit (Lorg/commonmark/node/Document;)V
+	public fun visit (Lorg/commonmark/node/FencedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/HardLineBreak;)V
+	public fun visit (Lorg/commonmark/node/Heading;)V
+	public fun visit (Lorg/commonmark/node/HtmlBlock;)V
+	public fun visit (Lorg/commonmark/node/HtmlInline;)V
+	public fun visit (Lorg/commonmark/node/Image;)V
+	public fun visit (Lorg/commonmark/node/IndentedCodeBlock;)V
+	public fun visit (Lorg/commonmark/node/Link;)V
+	public fun visit (Lorg/commonmark/node/ListItem;)V
+	public fun visit (Lorg/commonmark/node/OrderedList;)V
+	public fun visit (Lorg/commonmark/node/Paragraph;)V
+	public fun visit (Lorg/commonmark/node/SoftLineBreak;)V
+	public fun visit (Lorg/commonmark/node/Text;)V
+	public fun visit (Lorg/commonmark/node/ThematicBreak;)V
+	protected fun visitChildren (Lorg/commonmark/node/Node;)V
+}
+
+public final class org/commonmark/renderer/text/CoreTextContentNodeRenderer$Companion {
+}
+
+public final class org/commonmark/renderer/text/LineBreakRendering : java/lang/Enum {
+	public static final field COMPACT Lorg/commonmark/renderer/text/LineBreakRendering;
+	public static final field SEPARATE_BLOCKS Lorg/commonmark/renderer/text/LineBreakRendering;
+	public static final field STRIP Lorg/commonmark/renderer/text/LineBreakRendering;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/commonmark/renderer/text/LineBreakRendering;
+	public static fun values ()[Lorg/commonmark/renderer/text/LineBreakRendering;
+}
+
+public abstract interface class org/commonmark/renderer/text/TextContentNodeRendererContext {
+	public abstract fun getWriter ()Lorg/commonmark/renderer/text/TextContentWriter;
+	public abstract fun lineBreakRendering ()Lorg/commonmark/renderer/text/LineBreakRendering;
+	public abstract fun render (Lorg/commonmark/node/Node;)V
+	public abstract fun stripNewlines ()Z
+}
+
+public abstract interface class org/commonmark/renderer/text/TextContentNodeRendererFactory {
+	public abstract fun create (Lorg/commonmark/renderer/text/TextContentNodeRendererContext;)Lorg/commonmark/renderer/NodeRenderer;
+}
+
+public final class org/commonmark/renderer/text/TextContentRenderer : org/commonmark/renderer/Renderer {
+	public static final field Companion Lorg/commonmark/renderer/text/TextContentRenderer$Companion;
+	public fun render (Lorg/commonmark/node/Node;)Ljava/lang/String;
+	public fun render (Lorg/commonmark/node/Node;Ljava/lang/Appendable;)V
+}
+
+public final class org/commonmark/renderer/text/TextContentRenderer$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/renderer/text/TextContentRenderer;
+	public final fun extensions (Ljava/lang/Iterable;)Lorg/commonmark/renderer/text/TextContentRenderer$Builder;
+	public final fun lineBreakRendering (Lorg/commonmark/renderer/text/LineBreakRendering;)Lorg/commonmark/renderer/text/TextContentRenderer$Builder;
+	public final fun nodeRendererFactory (Lorg/commonmark/renderer/text/TextContentNodeRendererFactory;)Lorg/commonmark/renderer/text/TextContentRenderer$Builder;
+	public final fun stripNewlines (Z)Lorg/commonmark/renderer/text/TextContentRenderer$Builder;
+}
+
+public final class org/commonmark/renderer/text/TextContentRenderer$Companion {
+	public final fun builder ()Lorg/commonmark/renderer/text/TextContentRenderer$Builder;
+}
+
+public abstract interface class org/commonmark/renderer/text/TextContentRenderer$TextContentRendererExtension : org/commonmark/Extension {
+	public abstract fun extend (Lorg/commonmark/renderer/text/TextContentRenderer$Builder;)V
+}
+
+public final class org/commonmark/renderer/text/TextContentWriter {
+	public fun <init> (Ljava/lang/Appendable;)V
+	public fun <init> (Ljava/lang/Appendable;Lorg/commonmark/renderer/text/LineBreakRendering;)V
+	public final fun block ()V
+	public final fun colon ()V
+	public final fun line ()V
+	public final fun popTight ()V
+	public final fun pushTight (Z)V
+	public final fun resetBlock ()V
+	public final fun whitespace ()V
+	public final fun write (C)V
+	public final fun write (Ljava/lang/String;)V
+	public final fun writeStripped (Ljava/lang/String;)V
+}
+
+public final class org/commonmark/text/AsciiMatcher : org/commonmark/text/CharMatcher {
+	public static final field Companion Lorg/commonmark/text/AsciiMatcher$Companion;
+	public fun matches (C)Z
+	public final fun newBuilder ()Lorg/commonmark/text/AsciiMatcher$Builder;
+}
+
+public final class org/commonmark/text/AsciiMatcher$Builder {
+	public final fun anyOf (Ljava/lang/String;)Lorg/commonmark/text/AsciiMatcher$Builder;
+	public final fun anyOf (Ljava/util/Set;)Lorg/commonmark/text/AsciiMatcher$Builder;
+	public final fun build ()Lorg/commonmark/text/AsciiMatcher;
+	public final fun c (C)Lorg/commonmark/text/AsciiMatcher$Builder;
+	public final fun range (CC)Lorg/commonmark/text/AsciiMatcher$Builder;
+}
+
+public final class org/commonmark/text/AsciiMatcher$Companion {
+	public final fun builder ()Lorg/commonmark/text/AsciiMatcher$Builder;
+	public final fun builder (Lorg/commonmark/text/AsciiMatcher;)Lorg/commonmark/text/AsciiMatcher$Builder;
+}
+
+public abstract interface class org/commonmark/text/CharMatcher {
+	public abstract fun matches (C)Z
+}
+
+public final class org/commonmark/text/Characters {
+	public static final field INSTANCE Lorg/commonmark/text/Characters;
+	public final fun codePointAt (Ljava/lang/CharSequence;I)I
+	public final fun find (CLjava/lang/CharSequence;I)I
+	public final fun findLineBreak (Ljava/lang/CharSequence;I)I
+	public final fun hasNonSpace (Ljava/lang/CharSequence;)Z
+	public final fun isBlank (Ljava/lang/CharSequence;)Z
+	public final fun isHighSurrogate (C)Z
+	public final fun isLetter (Ljava/lang/CharSequence;I)Z
+	public final fun isLowSurrogate (C)Z
+	public final fun isPunctuationCodePoint (I)Z
+	public final fun isSpaceOrTab (Ljava/lang/CharSequence;I)Z
+	public final fun isWhitespaceCodePoint (I)Z
+	public final fun skip (CLjava/lang/CharSequence;II)I
+	public final fun skipBackwards (CLjava/lang/CharSequence;II)I
+	public final fun skipSpaceTab (Ljava/lang/CharSequence;II)I
+	public final fun skipSpaceTabBackwards (Ljava/lang/CharSequence;II)I
+	public final fun toCodePoint (CC)I
+}
+

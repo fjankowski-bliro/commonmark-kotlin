@@ -11,15 +11,15 @@ import org.commonmark.text.Characters
 /**
  * Attempt to parse backticks, returning either a backtick code span or a literal sequence of backticks.
  */
-class BackticksInlineParser : InlineContentParser {
+internal class BackticksInlineParser : InlineContentParser {
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline {
         val scanner = inlineParserState.scanner()
-        val start = scanner.position()
+        val start = scanner.position
         val openingTicks = scanner.matchMultiple('`')
-        val afterOpening = scanner.position()
+        val afterOpening = scanner.position
 
         while (scanner.find('`') > 0) {
-            val beforeClosing = scanner.position()
+            val beforeClosing = scanner.position
             val count = scanner.matchMultiple('`')
             if (count == openingTicks) {
                 var content = scanner.getSource(afterOpening, beforeClosing).content
@@ -33,7 +33,7 @@ class BackticksInlineParser : InlineContentParser {
                     content = content.substring(1, content.length - 1)
                 }
                 val node = Code(content)
-                return ParsedInline.of(node, scanner.position())
+                return ParsedInline.of(node, scanner.position)
             }
         }
 

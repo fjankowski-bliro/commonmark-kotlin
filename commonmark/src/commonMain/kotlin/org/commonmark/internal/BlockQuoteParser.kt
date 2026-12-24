@@ -11,7 +11,7 @@ import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 import org.commonmark.text.Characters
 
-class BlockQuoteParser : AbstractBlockParser() {
+internal class BlockQuoteParser : AbstractBlockParser() {
     override val block: BlockQuote = BlockQuote()
 
     override val isContainer: Boolean = true

@@ -1,0 +1,32 @@
+public final class org/commonmark/ext/footnotes/FootnoteDefinition : org/commonmark/node/CustomBlock {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getLabel ()Ljava/lang/String;
+}
+
+public final class org/commonmark/ext/footnotes/FootnoteReference : org/commonmark/node/CustomNode {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getLabel ()Ljava/lang/String;
+}
+
+public final class org/commonmark/ext/footnotes/FootnotesExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension, org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/footnotes/FootnotesExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/footnotes/FootnotesExtension$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/ext/footnotes/FootnotesExtension;
+	public final fun inlineFootnotes (Z)Lorg/commonmark/ext/footnotes/FootnotesExtension$Builder;
+}
+
+public final class org/commonmark/ext/footnotes/FootnotesExtension$Companion {
+	public final fun builder ()Lorg/commonmark/ext/footnotes/FootnotesExtension$Builder;
+	public final fun create ()Lorg/commonmark/Extension;
+}
+
+public final class org/commonmark/ext/footnotes/InlineFootnote : org/commonmark/node/CustomNode {
+	public fun <init> ()V
+}
+

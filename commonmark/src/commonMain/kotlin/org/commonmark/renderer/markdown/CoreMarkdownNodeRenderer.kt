@@ -158,7 +158,7 @@ open class CoreMarkdownNodeRenderer(
         val literal = fencedCodeBlock.literal.orEmpty()
         val fenceChar = fencedCodeBlock.fenceCharacter ?: "`"
         // If we have a known fence length, use it
-        val openingFenceLength = fencedCodeBlock.getOpeningFenceLength() ?: run {
+        val openingFenceLength = fencedCodeBlock.openingFenceLength ?: run {
             // Otherwise, calculate the closing fence length pessimistically, e.g., if the code block itself contains a
             // line with ```, we need to use a fence of length 4. If ``` occurs with non-whitespace characters on a
             // line, we technically don't need a longer fence, but it's not incorrect to do so.
@@ -166,7 +166,7 @@ open class CoreMarkdownNodeRenderer(
             max(fenceCharsInLiteral + 1, 3)
         }
 
-        val closingFenceLength = fencedCodeBlock.getClosingFenceLength() ?: openingFenceLength
+        val closingFenceLength = fencedCodeBlock.closingFenceLength ?: openingFenceLength
 
         val openingFence = repeat(fenceChar, openingFenceLength)
         val closingFence = repeat(fenceChar, closingFenceLength)
@@ -242,7 +242,7 @@ open class CoreMarkdownNodeRenderer(
     }
 
     override fun visit(listItem: ListItem) {
-        val markerIndent = listItem.getMarkerIndent() ?: 0
+        val markerIndent = listItem.markerIndent ?: 0
         val marker: String
         when (listHolder) {
             is BulletListHolder -> {
@@ -266,7 +266,7 @@ open class CoreMarkdownNodeRenderer(
                 throw IllegalStateException("Unknown list holder type: $listHolder")
             }
         }
-        val contentIndent = listItem.getContentIndent()
+        val contentIndent = listItem.contentIndent
         val spaces =
             if (contentIndent != null) repeat(
                 " ",
@@ -410,7 +410,7 @@ open class CoreMarkdownNodeRenderer(
             }
         }
 
-        val escape = if (text.getParent1() is Heading) textEscapeInHeading else textEscape
+        val escape = if (text.parent is Heading) textEscapeInHeading else textEscape
 
         if (literal.endsWith("!") && text.next is Link) {
             // If we wrote the `!` unescaped, it would turn the link into an image instead.

@@ -4,7 +4,7 @@ import org.commonmark.node.Node
 import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlWriter
 
-class InsHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : InsNodeRenderer() {
+internal class InsHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : InsNodeRenderer() {
     private val html: HtmlWriter = context.writer
 
     override fun render(node: Node) {

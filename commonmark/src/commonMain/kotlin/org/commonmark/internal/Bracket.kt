@@ -6,7 +6,7 @@ import org.commonmark.parser.beta.Position
 /**
  * Opening bracket for links (`[`), images (`![`), or links with other markers.
  */
-class Bracket private constructor(
+internal class Bracket private constructor(
     /**
      * The node of a marker such as `!` if present, null otherwise.
      */

@@ -9,7 +9,7 @@ import org.commonmark.parser.beta.LinkProcessor
 import org.commonmark.parser.beta.LinkResult
 import org.commonmark.parser.beta.Scanner
 
-class CoreLinkProcessor : LinkProcessor {
+internal class CoreLinkProcessor : LinkProcessor {
     override fun process(
         linkInfo: LinkInfo,
         scanner: Scanner,
@@ -49,10 +49,10 @@ class CoreLinkProcessor : LinkProcessor {
         ): LinkResult {
             val marker = linkInfo.marker()
             if (marker != null && marker.literal == "!") {
-                return LinkResult.wrapTextIn(Image(destination, title), scanner.position())
+                return LinkResult.wrapTextIn(Image(destination, title), scanner.position)
                     .includeMarker()
             }
-            return LinkResult.wrapTextIn(Link(destination, title), scanner.position())
+            return LinkResult.wrapTextIn(Link(destination, title), scanner.position)
         }
     }
 }

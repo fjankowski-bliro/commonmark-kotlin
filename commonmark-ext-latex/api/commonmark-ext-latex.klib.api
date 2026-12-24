@@ -1,0 +1,131 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-latex>
+final enum class org.commonmark.ext.latex.block/LatexBlockType : kotlin/Enum<org.commonmark.ext.latex.block/LatexBlockType> { // org.commonmark.ext.latex.block/LatexBlockType|null[0]
+    enum entry BACKSLASH_BRACKET // org.commonmark.ext.latex.block/LatexBlockType.BACKSLASH_BRACKET|null[0]
+    enum entry DOUBLE_DOLLAR // org.commonmark.ext.latex.block/LatexBlockType.DOUBLE_DOLLAR|null[0]
+
+    final val closingDelimiter // org.commonmark.ext.latex.block/LatexBlockType.closingDelimiter|{}closingDelimiter[0]
+        final fun <get-closingDelimiter>(): kotlin/String // org.commonmark.ext.latex.block/LatexBlockType.closingDelimiter.<get-closingDelimiter>|<get-closingDelimiter>(){}[0]
+    final val entries // org.commonmark.ext.latex.block/LatexBlockType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.commonmark.ext.latex.block/LatexBlockType> // org.commonmark.ext.latex.block/LatexBlockType.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val openingDelimiter // org.commonmark.ext.latex.block/LatexBlockType.openingDelimiter|{}openingDelimiter[0]
+        final fun <get-openingDelimiter>(): kotlin/String // org.commonmark.ext.latex.block/LatexBlockType.openingDelimiter.<get-openingDelimiter>|<get-openingDelimiter>(){}[0]
+
+    final fun valueOf(kotlin/String): org.commonmark.ext.latex.block/LatexBlockType // org.commonmark.ext.latex.block/LatexBlockType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.commonmark.ext.latex.block/LatexBlockType> // org.commonmark.ext.latex.block/LatexBlockType.values|values#static(){}[0]
+}
+
+final class org.commonmark.ext.latex.block/LatexBlock : org.commonmark.node/CustomBlock { // org.commonmark.ext.latex.block/LatexBlock|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/String = ...) // org.commonmark.ext.latex.block/LatexBlock.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final var closingDelimiter // org.commonmark.ext.latex.block/LatexBlock.closingDelimiter|{}closingDelimiter[0]
+        final fun <get-closingDelimiter>(): kotlin/String // org.commonmark.ext.latex.block/LatexBlock.closingDelimiter.<get-closingDelimiter>|<get-closingDelimiter>(){}[0]
+        final fun <set-closingDelimiter>(kotlin/String) // org.commonmark.ext.latex.block/LatexBlock.closingDelimiter.<set-closingDelimiter>|<set-closingDelimiter>(kotlin.String){}[0]
+    final var latex // org.commonmark.ext.latex.block/LatexBlock.latex|{}latex[0]
+        final fun <get-latex>(): kotlin/String // org.commonmark.ext.latex.block/LatexBlock.latex.<get-latex>|<get-latex>(){}[0]
+        final fun <set-latex>(kotlin/String) // org.commonmark.ext.latex.block/LatexBlock.latex.<set-latex>|<set-latex>(kotlin.String){}[0]
+    final var openingDelimiter // org.commonmark.ext.latex.block/LatexBlock.openingDelimiter|{}openingDelimiter[0]
+        final fun <get-openingDelimiter>(): kotlin/String // org.commonmark.ext.latex.block/LatexBlock.openingDelimiter.<get-openingDelimiter>|<get-openingDelimiter>(){}[0]
+        final fun <set-openingDelimiter>(kotlin/String) // org.commonmark.ext.latex.block/LatexBlock.openingDelimiter.<set-openingDelimiter>|<set-openingDelimiter>(kotlin.String){}[0]
+}
+
+final class org.commonmark.ext.latex.block/LatexBlockParser : org.commonmark.parser.block/AbstractBlockParser { // org.commonmark.ext.latex.block/LatexBlockParser|null[0]
+    constructor <init>(org.commonmark.ext.latex.block/LatexBlockType) // org.commonmark.ext.latex.block/LatexBlockParser.<init>|<init>(org.commonmark.ext.latex.block.LatexBlockType){}[0]
+
+    final val block // org.commonmark.ext.latex.block/LatexBlockParser.block|{}block[0]
+        final fun <get-block>(): org.commonmark.ext.latex.block/LatexBlock // org.commonmark.ext.latex.block/LatexBlockParser.block.<get-block>|<get-block>(){}[0]
+
+    final fun addLine(org.commonmark.parser/SourceLine) // org.commonmark.ext.latex.block/LatexBlockParser.addLine|addLine(org.commonmark.parser.SourceLine){}[0]
+    final fun closeBlock() // org.commonmark.ext.latex.block/LatexBlockParser.closeBlock|closeBlock(){}[0]
+    final fun parseInlines(org.commonmark.parser/InlineParser) // org.commonmark.ext.latex.block/LatexBlockParser.parseInlines|parseInlines(org.commonmark.parser.InlineParser){}[0]
+    final fun tryContinue(org.commonmark.parser.block/ParserState): org.commonmark.parser.block/BlockContinue? // org.commonmark.ext.latex.block/LatexBlockParser.tryContinue|tryContinue(org.commonmark.parser.block.ParserState){}[0]
+}
+
+final class org.commonmark.ext.latex.block/LatexBlockParserFactory : org.commonmark.parser.block/AbstractBlockParserFactory { // org.commonmark.ext.latex.block/LatexBlockParserFactory|null[0]
+    constructor <init>() // org.commonmark.ext.latex.block/LatexBlockParserFactory.<init>|<init>(){}[0]
+
+    final fun tryStart(org.commonmark.parser.block/ParserState, org.commonmark.parser.block/MatchedBlockParser): org.commonmark.parser.block/BlockStart? // org.commonmark.ext.latex.block/LatexBlockParserFactory.tryStart|tryStart(org.commonmark.parser.block.ParserState;org.commonmark.parser.block.MatchedBlockParser){}[0]
+}
+
+final class org.commonmark.ext.latex.block/LatexBlockTextRenderer : org.commonmark.renderer/NodeRenderer { // org.commonmark.ext.latex.block/LatexBlockTextRenderer|null[0]
+    constructor <init>(org.commonmark.renderer.text/TextContentNodeRendererContext) // org.commonmark.ext.latex.block/LatexBlockTextRenderer.<init>|<init>(org.commonmark.renderer.text.TextContentNodeRendererContext){}[0]
+
+    final val nodeTypes // org.commonmark.ext.latex.block/LatexBlockTextRenderer.nodeTypes|{}nodeTypes[0]
+        final fun <get-nodeTypes>(): kotlin.collections/Set<kotlin.reflect/KClass<out org.commonmark.node/Node>> // org.commonmark.ext.latex.block/LatexBlockTextRenderer.nodeTypes.<get-nodeTypes>|<get-nodeTypes>(){}[0]
+
+    final fun render(org.commonmark.node/Node) // org.commonmark.ext.latex.block/LatexBlockTextRenderer.render|render(org.commonmark.node.Node){}[0]
+}
+
+final class org.commonmark.ext.latex/LatexExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension, org.commonmark.renderer.text/TextContentRenderer.TextContentRendererExtension { // org.commonmark.ext.latex/LatexExtension|null[0]
+    constructor <init>() // org.commonmark.ext.latex/LatexExtension.<init>|<init>(){}[0]
+
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.latex/LatexExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.latex/LatexExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.latex/LatexExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.text/TextContentRenderer.Builder) // org.commonmark.ext.latex/LatexExtension.extend|extend(org.commonmark.renderer.text.TextContentRenderer.Builder){}[0]
+
+    final object Companion { // org.commonmark.ext.latex/LatexExtension.Companion|null[0]
+        final fun create(): org.commonmark.ext.latex/LatexExtension // org.commonmark.ext.latex/LatexExtension.Companion.create|create(){}[0]
+    }
+}
+
+final class org.commonmark.ext.latex/LatexHtmlNodeRenderer : org.commonmark.renderer/NodeRenderer { // org.commonmark.ext.latex/LatexHtmlNodeRenderer|null[0]
+    constructor <init>(org.commonmark.renderer.html/HtmlNodeRendererContext) // org.commonmark.ext.latex/LatexHtmlNodeRenderer.<init>|<init>(org.commonmark.renderer.html.HtmlNodeRendererContext){}[0]
+
+    final val nodeTypes // org.commonmark.ext.latex/LatexHtmlNodeRenderer.nodeTypes|{}nodeTypes[0]
+        final fun <get-nodeTypes>(): kotlin.collections/Set<kotlin.reflect/KClass<out org.commonmark.node/Node>> // org.commonmark.ext.latex/LatexHtmlNodeRenderer.nodeTypes.<get-nodeTypes>|<get-nodeTypes>(){}[0]
+
+    final fun render(org.commonmark.node/Node) // org.commonmark.ext.latex/LatexHtmlNodeRenderer.render|render(org.commonmark.node.Node){}[0]
+}
+
+final class org.commonmark.ext.latex/LatexInlineContentParser : org.commonmark.parser.beta/InlineContentParser { // org.commonmark.ext.latex/LatexInlineContentParser|null[0]
+    constructor <init>() // org.commonmark.ext.latex/LatexInlineContentParser.<init>|<init>(){}[0]
+
+    final fun tryParse(org.commonmark.parser.beta/InlineParserState): org.commonmark.parser.beta/ParsedInline? // org.commonmark.ext.latex/LatexInlineContentParser.tryParse|tryParse(org.commonmark.parser.beta.InlineParserState){}[0]
+
+    final class Factory : org.commonmark.parser.beta/InlineContentParserFactory { // org.commonmark.ext.latex/LatexInlineContentParser.Factory|null[0]
+        constructor <init>() // org.commonmark.ext.latex/LatexInlineContentParser.Factory.<init>|<init>(){}[0]
+
+        final val triggerCharacters // org.commonmark.ext.latex/LatexInlineContentParser.Factory.triggerCharacters|{}triggerCharacters[0]
+            final fun <get-triggerCharacters>(): kotlin.collections/Set<kotlin/Char> // org.commonmark.ext.latex/LatexInlineContentParser.Factory.triggerCharacters.<get-triggerCharacters>|<get-triggerCharacters>(){}[0]
+
+        final fun create(): org.commonmark.parser.beta/InlineContentParser // org.commonmark.ext.latex/LatexInlineContentParser.Factory.create|create(){}[0]
+    }
+
+    final object Companion // org.commonmark.ext.latex/LatexInlineContentParser.Companion|null[0]
+}
+
+final class org.commonmark.ext.latex/LatexMarkdownNodeRenderer : org.commonmark.renderer/NodeRenderer { // org.commonmark.ext.latex/LatexMarkdownNodeRenderer|null[0]
+    constructor <init>(org.commonmark.renderer.markdown/MarkdownNodeRendererContext) // org.commonmark.ext.latex/LatexMarkdownNodeRenderer.<init>|<init>(org.commonmark.renderer.markdown.MarkdownNodeRendererContext){}[0]
+
+    final val nodeTypes // org.commonmark.ext.latex/LatexMarkdownNodeRenderer.nodeTypes|{}nodeTypes[0]
+        final fun <get-nodeTypes>(): kotlin.collections/Set<kotlin.reflect/KClass<out org.commonmark.node/Node>> // org.commonmark.ext.latex/LatexMarkdownNodeRenderer.nodeTypes.<get-nodeTypes>|<get-nodeTypes>(){}[0]
+
+    final fun render(org.commonmark.node/Node) // org.commonmark.ext.latex/LatexMarkdownNodeRenderer.render|render(org.commonmark.node.Node){}[0]
+}
+
+final class org.commonmark.ext.latex/LatexNode : org.commonmark.node/CustomNode, org.commonmark.node/Delimited { // org.commonmark.ext.latex/LatexNode|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/String = ...) // org.commonmark.ext.latex/LatexNode.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val closingDelimiter // org.commonmark.ext.latex/LatexNode.closingDelimiter|{}closingDelimiter[0]
+        final fun <get-closingDelimiter>(): kotlin/String // org.commonmark.ext.latex/LatexNode.closingDelimiter.<get-closingDelimiter>|<get-closingDelimiter>(){}[0]
+    final val latex // org.commonmark.ext.latex/LatexNode.latex|{}latex[0]
+        final fun <get-latex>(): kotlin/String // org.commonmark.ext.latex/LatexNode.latex.<get-latex>|<get-latex>(){}[0]
+    final val openingDelimiter // org.commonmark.ext.latex/LatexNode.openingDelimiter|{}openingDelimiter[0]
+        final fun <get-openingDelimiter>(): kotlin/String // org.commonmark.ext.latex/LatexNode.openingDelimiter.<get-openingDelimiter>|<get-openingDelimiter>(){}[0]
+}
+
+final class org.commonmark.ext.latex/LatexTextNodeRenderer : org.commonmark.renderer/NodeRenderer { // org.commonmark.ext.latex/LatexTextNodeRenderer|null[0]
+    constructor <init>(org.commonmark.renderer.text/TextContentNodeRendererContext) // org.commonmark.ext.latex/LatexTextNodeRenderer.<init>|<init>(org.commonmark.renderer.text.TextContentNodeRendererContext){}[0]
+
+    final val nodeTypes // org.commonmark.ext.latex/LatexTextNodeRenderer.nodeTypes|{}nodeTypes[0]
+        final fun <get-nodeTypes>(): kotlin.collections/Set<kotlin.reflect/KClass<out org.commonmark.node/Node>> // org.commonmark.ext.latex/LatexTextNodeRenderer.nodeTypes.<get-nodeTypes>|<get-nodeTypes>(){}[0]
+
+    final fun render(org.commonmark.node/Node) // org.commonmark.ext.latex/LatexTextNodeRenderer.render|render(org.commonmark.node.Node){}[0]
+}

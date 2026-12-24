@@ -13,7 +13,7 @@ import org.commonmark.text.AsciiMatcher
 /**
  * The Table node renderer that is needed for rendering GFM tables (GitHub Flavored Markdown) to text content.
  */
-class TableMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) :
+internal class TableMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) :
     TableNodeRenderer() {
     private val writer: MarkdownWriter = context.writer
 
@@ -56,7 +56,7 @@ class TableMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext
     }
 
     override fun renderCell(node: TableCell) {
-        if (node.parent() != null && node.parent()?.parent() is TableHead) {
+        if (node.parent != null && node.parent?.parent is TableHead) {
             columns.add(node.alignment)
         }
         writer.raw("|")

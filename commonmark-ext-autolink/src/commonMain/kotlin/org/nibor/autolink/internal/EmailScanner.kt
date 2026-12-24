@@ -9,7 +9,7 @@ import org.nibor.autolink.LinkType
  *
  * Based on RFC 6531, but also scans invalid IDN. Doesn't match IP address in domain part or quoting in local part.
  */
-class EmailScanner(private val domainMustHaveDot: Boolean) : Scanner {
+internal class EmailScanner(private val domainMustHaveDot: Boolean) : Scanner {
     override fun scan(input: CharSequence, triggerIndex: Int, rewindIndex: Int): LinkSpan? {
         val beforeAt = triggerIndex - 1
         val first = findFirst(input, beforeAt, rewindIndex)

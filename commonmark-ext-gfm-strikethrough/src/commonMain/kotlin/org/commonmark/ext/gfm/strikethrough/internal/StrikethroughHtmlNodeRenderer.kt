@@ -4,7 +4,7 @@ import org.commonmark.node.Node
 import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlWriter
 
-class StrikethroughHtmlNodeRenderer(private val context: HtmlNodeRendererContext) :
+internal class StrikethroughHtmlNodeRenderer(private val context: HtmlNodeRendererContext) :
     StrikethroughNodeRenderer() {
     private val html: HtmlWriter = context.writer
 

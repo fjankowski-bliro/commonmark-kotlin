@@ -12,7 +12,7 @@ import org.commonmark.parser.beta.ParsedInline
  * Parse a backslash-escaped special character, adding either the escaped  character, a hard line break
  * (if the backslash is followed by a newline), or a literal backslash to the block's children.
  */
-class BackslashInlineParser : InlineContentParser {
+internal class BackslashInlineParser : InlineContentParser {
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline {
         val scanner = inlineParserState.scanner()
         // Backslash
@@ -21,12 +21,12 @@ class BackslashInlineParser : InlineContentParser {
         val next = scanner.peek()
         if (next == '\n') {
             scanner.next()
-            return ParsedInline.of(HardLineBreak(), scanner.position())
+            return ParsedInline.of(HardLineBreak(), scanner.position)
         } else if (ESCAPABLE.matches(next.toString())) {
             scanner.next()
-            return ParsedInline.of(Text(next.toString()), scanner.position())
+            return ParsedInline.of(Text(next.toString()), scanner.position)
         } else {
-            return ParsedInline.of(Text("\\"), scanner.position())
+            return ParsedInline.of(Text("\\"), scanner.position)
         }
     }
 

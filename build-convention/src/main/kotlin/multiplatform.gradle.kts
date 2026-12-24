@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     `kotlin-multiplatform`
@@ -6,6 +7,10 @@ plugins {
 }
 
 kotlin {
+    // Keeps the public API in each module's api folder. After an intended change, run ./gradlew updateKotlinAbi
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
+
     androidLibrary {
         compileSdk = 36
         minSdk = 23
@@ -45,7 +50,12 @@ kotlin {
     linuxArm64()
 
     js {
-        nodejs()
+        nodejs {
+            testTask {
+                // The default of 2 seconds is too short for the speed tests on a busy machine
+                useMocha { timeout = "20s" }
+            }
+        }
         browser()
         binaries.executable()
     }

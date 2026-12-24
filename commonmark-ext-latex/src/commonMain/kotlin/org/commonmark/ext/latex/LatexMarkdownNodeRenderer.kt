@@ -24,7 +24,7 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
         if (node is LatexNode) {
             val formula = node.openingDelimiter + node.latex + node.closingDelimiter
             // A heading has to stay on one line. A comment would then hide the rest of the formula, so leave it out.
-            val inHeading = generateSequence(node.getParent1()) { it.getParent1() }.any { it is Heading }
+            val inHeading = generateSequence(node.parent) { it.parent }.any { it is Heading }
             // Indented lines can't start a list, heading or other block. The parser removes the indentation again.
             writeLines(
                 if (inHeading) {

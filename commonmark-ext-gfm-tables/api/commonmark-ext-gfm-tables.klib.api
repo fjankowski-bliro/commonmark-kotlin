@@ -1,0 +1,60 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-gfm-tables>
+final class org.commonmark.ext.gfm.tables/TableBlock : org.commonmark.node/CustomBlock { // org.commonmark.ext.gfm.tables/TableBlock|null[0]
+    constructor <init>() // org.commonmark.ext.gfm.tables/TableBlock.<init>|<init>(){}[0]
+}
+
+final class org.commonmark.ext.gfm.tables/TableBody : org.commonmark.node/CustomNode { // org.commonmark.ext.gfm.tables/TableBody|null[0]
+    constructor <init>() // org.commonmark.ext.gfm.tables/TableBody.<init>|<init>(){}[0]
+}
+
+final class org.commonmark.ext.gfm.tables/TableCell : org.commonmark.node/CustomNode { // org.commonmark.ext.gfm.tables/TableCell|null[0]
+    constructor <init>() // org.commonmark.ext.gfm.tables/TableCell.<init>|<init>(){}[0]
+
+    final var alignment // org.commonmark.ext.gfm.tables/TableCell.alignment|{}alignment[0]
+        final fun <get-alignment>(): org.commonmark.ext.gfm.tables/TableCell.Alignment? // org.commonmark.ext.gfm.tables/TableCell.alignment.<get-alignment>|<get-alignment>(){}[0]
+        final fun <set-alignment>(org.commonmark.ext.gfm.tables/TableCell.Alignment?) // org.commonmark.ext.gfm.tables/TableCell.alignment.<set-alignment>|<set-alignment>(org.commonmark.ext.gfm.tables.TableCell.Alignment?){}[0]
+    final var isHeader // org.commonmark.ext.gfm.tables/TableCell.isHeader|{}isHeader[0]
+        final fun <get-isHeader>(): kotlin/Boolean // org.commonmark.ext.gfm.tables/TableCell.isHeader.<get-isHeader>|<get-isHeader>(){}[0]
+        final fun <set-isHeader>(kotlin/Boolean) // org.commonmark.ext.gfm.tables/TableCell.isHeader.<set-isHeader>|<set-isHeader>(kotlin.Boolean){}[0]
+    final var width // org.commonmark.ext.gfm.tables/TableCell.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // org.commonmark.ext.gfm.tables/TableCell.width.<get-width>|<get-width>(){}[0]
+        final fun <set-width>(kotlin/Int) // org.commonmark.ext.gfm.tables/TableCell.width.<set-width>|<set-width>(kotlin.Int){}[0]
+
+    final enum class Alignment : kotlin/Enum<org.commonmark.ext.gfm.tables/TableCell.Alignment> { // org.commonmark.ext.gfm.tables/TableCell.Alignment|null[0]
+        enum entry CENTER // org.commonmark.ext.gfm.tables/TableCell.Alignment.CENTER|null[0]
+        enum entry LEFT // org.commonmark.ext.gfm.tables/TableCell.Alignment.LEFT|null[0]
+        enum entry RIGHT // org.commonmark.ext.gfm.tables/TableCell.Alignment.RIGHT|null[0]
+
+        final val entries // org.commonmark.ext.gfm.tables/TableCell.Alignment.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<org.commonmark.ext.gfm.tables/TableCell.Alignment> // org.commonmark.ext.gfm.tables/TableCell.Alignment.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): org.commonmark.ext.gfm.tables/TableCell.Alignment // org.commonmark.ext.gfm.tables/TableCell.Alignment.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<org.commonmark.ext.gfm.tables/TableCell.Alignment> // org.commonmark.ext.gfm.tables/TableCell.Alignment.values|values#static(){}[0]
+    }
+}
+
+final class org.commonmark.ext.gfm.tables/TableHead : org.commonmark.node/CustomNode { // org.commonmark.ext.gfm.tables/TableHead|null[0]
+    constructor <init>() // org.commonmark.ext.gfm.tables/TableHead.<init>|<init>(){}[0]
+}
+
+final class org.commonmark.ext.gfm.tables/TableRow : org.commonmark.node/CustomNode { // org.commonmark.ext.gfm.tables/TableRow|null[0]
+    constructor <init>() // org.commonmark.ext.gfm.tables/TableRow.<init>|<init>(){}[0]
+}
+
+final class org.commonmark.ext.gfm.tables/TablesExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension, org.commonmark.renderer.text/TextContentRenderer.TextContentRendererExtension { // org.commonmark.ext.gfm.tables/TablesExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.gfm.tables/TablesExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.gfm.tables/TablesExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.gfm.tables/TablesExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.text/TextContentRenderer.Builder) // org.commonmark.ext.gfm.tables/TablesExtension.extend|extend(org.commonmark.renderer.text.TextContentRenderer.Builder){}[0]
+
+    final object Companion { // org.commonmark.ext.gfm.tables/TablesExtension.Companion|null[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.gfm.tables/TablesExtension.Companion.create|create(){}[0]
+    }
+}

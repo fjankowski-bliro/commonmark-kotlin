@@ -6,15 +6,14 @@ package org.commonmark.node
  * @since 0.16.0
  */
 class SourceSpans {
-    private var sourceSpans: MutableList<SourceSpan>? = null
+    private var mutableSourceSpans: MutableList<SourceSpan>? = null
 
-    fun getSourceSpans(): List<SourceSpan> {
-        return sourceSpans ?: emptyList()
-    }
+    val sourceSpans: List<SourceSpan>
+        get() = mutableSourceSpans ?: emptyList()
 
     fun addAllFrom(nodes: Iterable<Node>) {
         for (node in nodes) {
-            addAll(node.getSourceSpans())
+            addAll(node.sourceSpans)
         }
     }
 
@@ -23,7 +22,7 @@ class SourceSpans {
             return
         }
 
-        val sourceSpans = sourceSpans ?: mutableListOf<SourceSpan>().also { sourceSpans = it }
+        val sourceSpans = mutableSourceSpans ?: mutableListOf<SourceSpan>().also { mutableSourceSpans = it }
 
         if (sourceSpans.isEmpty()) {
             sourceSpans.addAll(other)

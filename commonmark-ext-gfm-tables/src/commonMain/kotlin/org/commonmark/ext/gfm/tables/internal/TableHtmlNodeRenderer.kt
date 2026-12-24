@@ -9,7 +9,7 @@ import org.commonmark.node.Node
 import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlWriter
 
-class TableHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : TableNodeRenderer() {
+internal class TableHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : TableNodeRenderer() {
     private val htmlWriter: HtmlWriter = context.writer
 
     override fun renderBlock(node: TableBlock) {

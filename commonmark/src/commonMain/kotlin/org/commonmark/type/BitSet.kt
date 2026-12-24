@@ -1,6 +1,6 @@
 package org.commonmark.type
 
-class BitSetWrapper {
+internal class BitSetWrapper {
     private var words = LongArray(2)
 
     operator fun get(index: Int): Boolean {

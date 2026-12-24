@@ -4,7 +4,7 @@ import org.commonmark.node.*
 import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.parser.delimiter.DelimiterRun
 
-abstract class EmphasisDelimiterProcessor
+internal abstract class EmphasisDelimiterProcessor
 protected constructor(private val delimiterChar: Char) : DelimiterProcessor {
     override val openingCharacter: Char
         get() = delimiterChar
@@ -42,12 +42,12 @@ protected constructor(private val delimiterChar: Char) : DelimiterProcessor {
         val opener = openingRun.opener
         for (node in Nodes.between(opener, closingRun.closer)) {
             emphasis.appendChild(node)
-            sourceSpans.addAll(node.getSourceSpans())
+            sourceSpans.addAll(node.sourceSpans)
         }
 
         sourceSpans.addAllFrom(closingRun.getClosers(usedDelimiters))
 
-        emphasis.setSourceSpans(sourceSpans.getSourceSpans())
+        emphasis.sourceSpans = sourceSpans.sourceSpans
         opener.insertAfter(emphasis)
 
         return usedDelimiters

@@ -182,7 +182,7 @@ class Parser private constructor(builder: Builder) {
         }
 
         /**
-         * Whether to calculate source positions for parsed [Nodes][Node], see [Node.getSourceSpans].
+         * Whether to calculate source positions for parsed [Nodes][Node], see [Node.sourceSpans].
          *
          *
          * By default, source spans are disabled.

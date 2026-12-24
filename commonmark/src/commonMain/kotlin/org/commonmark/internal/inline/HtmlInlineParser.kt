@@ -12,10 +12,10 @@ import org.commonmark.text.AsciiMatcher
 /**
  * Attempt to parse inline HTML.
  */
-class HtmlInlineParser : InlineContentParser {
+internal class HtmlInlineParser : InlineContentParser {
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
         val scanner = inlineParserState.scanner()
-        val start = scanner.position()
+        val start = scanner.position
         // Skip over `<`
         scanner.next()
 
@@ -84,9 +84,9 @@ class HtmlInlineParser : InlineContentParser {
             .build()
 
         private fun htmlInline(start: Position, scanner: Scanner): ParsedInline {
-            val text = scanner.getSource(start, scanner.position()).content
+            val text = scanner.getSource(start, scanner.position).content
             val node = HtmlInline(text)
-            return ParsedInline.of(node, scanner.position())
+            return ParsedInline.of(node, scanner.position)
         }
 
         private fun tryOpenTag(scanner: Scanner): Boolean {

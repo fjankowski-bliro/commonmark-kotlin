@@ -41,31 +41,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew wasmJsNodeTest --parallel --continue
 
-  # Only compiles; Kotlin can compile libraries for all of these targets on Linux.
-  # The other Apple targets (simulators, x64, watchosDeviceArm64) have no source code of their own.
+  # Fails if the public API differs from the api folders; ./gradlew updateKotlinAbi updates them.
+  # Comparing the API compiles every library module for all targets, which Kotlin can do on Linux.
   compile:
-    name: compile (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Android, Linux, Windows
-            tasks: >-
-              compileAndroidMain
-              :composeApp:compileDebugKotlinAndroid
-              compileKotlinLinuxX64
-              compileKotlinLinuxArm64
-              compileKotlinMingwX64
-          - name: iOS, macOS, watchOS, tvOS
-            tasks: >-
-              compileKotlinIosArm64
-              compileKotlinMacosArm64
-              compileKotlinWatchosArm32
-              compileKotlinWatchosArm64
-              compileKotlinTvosArm64
 
     steps:
       - name: Checkout code
@@ -80,5 +60,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Compile
-        run: ./gradlew ${{ matrix.tasks }} --parallel --continue
+      - name: Compile every target and check the public API
+        run: >-
+          ./gradlew checkKotlinAbi :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64
+          --parallel --continue

@@ -1,0 +1,15 @@
+public final class org/commonmark/ext/task/list/items/TaskListItemMarker : org/commonmark/node/CustomNode {
+	public fun <init> (Z)V
+	public final fun isChecked ()Z
+}
+
+public final class org/commonmark/ext/task/list/items/TaskListItemsExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/task/list/items/TaskListItemsExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/task/list/items/TaskListItemsExtension$Companion {
+	public final fun create ()Lorg/commonmark/Extension;
+}
+

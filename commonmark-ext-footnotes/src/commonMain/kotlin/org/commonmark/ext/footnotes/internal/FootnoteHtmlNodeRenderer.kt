@@ -56,7 +56,7 @@ import kotlin.reflect.KClass
  * This means we only render definitions whose references are actually rendered, and in a meaningful order (all main
  * text footnotes first, then any nested ones).
  */
-class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : NodeRenderer {
+internal class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererContext) : NodeRenderer {
     private val html: HtmlWriter = context.writer
 
     /**

@@ -6,7 +6,7 @@ import org.commonmark.parser.delimiter.DelimiterRun
 /**
  * Delimiter (emphasis, strong emphasis or custom emphasis).
  */
-class Delimiter(
+internal class Delimiter(
     val characters: MutableList<Text>,
     val delimiterChar: Char,
     // Can open emphasis, see spec.

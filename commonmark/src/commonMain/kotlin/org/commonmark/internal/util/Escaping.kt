@@ -1,7 +1,7 @@
 package org.commonmark.internal.util
 
 
-object Escaping {
+internal object Escaping {
     const val ESCAPABLE: String = "[!\"#$%&\'()*+,./:;<=>?@\\[\\\\\\]^_`{|}~-]"
 
     const val ENTITY: String = "&(?:#[xX][a-fA-F0-9]{1,6}|#[0-9]{1,7}|[a-zA-Z][a-zA-Z0-9]{1,31});"

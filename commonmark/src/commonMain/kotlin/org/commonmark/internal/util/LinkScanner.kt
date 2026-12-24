@@ -2,7 +2,7 @@ package org.commonmark.internal.util
 
 import org.commonmark.parser.beta.Scanner
 
-object LinkScanner {
+internal object LinkScanner {
     /**
      * Attempt to scan the contents of a link label (inside the brackets), stopping after the content or returning false.
      * The stopped position can bei either the closing `]`, or the end of the line if the label continues on

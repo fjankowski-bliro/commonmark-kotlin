@@ -1,6 +1,6 @@
 package org.nibor.autolink.internal
 
-object Scanners {
+internal object Scanners {
     fun isAlpha(c: Char): Boolean {
         return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
     }

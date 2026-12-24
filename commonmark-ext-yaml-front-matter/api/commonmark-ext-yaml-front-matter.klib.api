@@ -1,0 +1,44 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Alias: native => [iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter>
+final class org.commonmark.ext.front.matter/YamlFrontMatterBlock : org.commonmark.node/CustomBlock { // org.commonmark.ext.front.matter/YamlFrontMatterBlock|null[0]
+    constructor <init>() // org.commonmark.ext.front.matter/YamlFrontMatterBlock.<init>|<init>(){}[0]
+}
+
+final class org.commonmark.ext.front.matter/YamlFrontMatterExtension : org.commonmark.parser/Parser.ParserExtension { // org.commonmark.ext.front.matter/YamlFrontMatterExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.front.matter/YamlFrontMatterExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+
+    final object Companion { // org.commonmark.ext.front.matter/YamlFrontMatterExtension.Companion|null[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.front.matter/YamlFrontMatterExtension.Companion.create|create(){}[0]
+    }
+}
+
+final class org.commonmark.ext.front.matter/YamlFrontMatterNode : org.commonmark.node/CustomNode { // org.commonmark.ext.front.matter/YamlFrontMatterNode|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<kotlin/String>) // org.commonmark.ext.front.matter/YamlFrontMatterNode.<init>|<init>(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+
+    final var key // org.commonmark.ext.front.matter/YamlFrontMatterNode.key|{}key[0]
+        final fun <get-key>(): kotlin/String // org.commonmark.ext.front.matter/YamlFrontMatterNode.key.<get-key>|<get-key>(){}[0]
+        final fun <set-key>(kotlin/String) // org.commonmark.ext.front.matter/YamlFrontMatterNode.key.<set-key>|<set-key>(kotlin.String){}[0]
+    final var values // org.commonmark.ext.front.matter/YamlFrontMatterNode.values|{}values[0]
+        final fun <get-values>(): kotlin.collections/List<kotlin/String> // org.commonmark.ext.front.matter/YamlFrontMatterNode.values.<get-values>|<get-values>(){}[0]
+        final fun <set-values>(kotlin.collections/List<kotlin/String>) // org.commonmark.ext.front.matter/YamlFrontMatterNode.values.<set-values>|<set-values>(kotlin.collections.List<kotlin.String>){}[0]
+}
+
+final class org.commonmark.ext.front.matter/YamlFrontMatterVisitor : org.commonmark.node/AbstractVisitor { // org.commonmark.ext.front.matter/YamlFrontMatterVisitor|null[0]
+    constructor <init>() // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.<init>|<init>(){}[0]
+
+    final val data // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.data|{}data[0]
+        // Targets: [native, wasmJs]
+        final fun <get-data>(): kotlin.collections/HashMap<kotlin/String?, kotlin.collections/List<kotlin/String>> // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.data.<get-data>|<get-data>(){}[0]
+
+        // Targets: [js]
+        final fun <get-data>(): kotlin.collections/LinkedHashMap<kotlin/String?, kotlin.collections/List<kotlin/String>> // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.data.<get-data>|<get-data>(){}[0]
+
+    final fun visit(org.commonmark.node/CustomNode) // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.visit|visit(org.commonmark.node.CustomNode){}[0]
+}

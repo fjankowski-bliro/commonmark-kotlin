@@ -134,7 +134,7 @@ class ParseReaderTest {
     }
 
     private fun spans(node: Node): String {
-        val spans = node.getSourceSpans().joinToString("") { " ${it.lineIndex},${it.columnIndex},${it.inputIndex},${it.length}" }
+        val spans = node.sourceSpans.joinToString("") { " ${it.lineIndex},${it.columnIndex},${it.inputIndex},${it.length}" }
         val children = generateSequence(node.firstChild) { it.next }.joinToString("") { spans(it) }
         return "${node::class.simpleName}$spans($children)"
     }

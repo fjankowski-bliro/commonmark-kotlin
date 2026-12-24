@@ -1,5 +1,5 @@
 package org.commonmark.internal.inline
 
-class AsteriskDelimiterProcessor(
+internal class AsteriskDelimiterProcessor(
     override val openingCharacter: Char = '*'
 ) : EmphasisDelimiterProcessor(openingCharacter)

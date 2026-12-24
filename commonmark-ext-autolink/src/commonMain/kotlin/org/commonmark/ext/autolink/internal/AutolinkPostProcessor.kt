@@ -11,7 +11,7 @@ import org.nibor.autolink.LinkSpan
 import org.nibor.autolink.LinkType
 import org.nibor.autolink.Span
 
-class AutolinkPostProcessor : PostProcessor {
+internal class AutolinkPostProcessor : PostProcessor {
     private val linkExtractor: LinkExtractor = LinkExtractor.builder()
         .linkTypes(setOf(LinkType.URL, LinkType.EMAIL))
         .build()
@@ -26,7 +26,7 @@ class AutolinkPostProcessor : PostProcessor {
         val literal = originalTextNode.literal
 
         var lastNode: Node = originalTextNode
-        val sourceSpans: List<SourceSpan> = originalTextNode.getSourceSpans()
+        val sourceSpans: List<SourceSpan> = originalTextNode.sourceSpans
         val sourceSpan = if (sourceSpans.size == 1) sourceSpans[0] else null
 
         val spans = linkExtractor.extractSpans(literal).iterator()
@@ -50,7 +50,7 @@ class AutolinkPostProcessor : PostProcessor {
 
                 val linkNode = Link(destination, null)
                 linkNode.appendChild(textNode)
-                linkNode.setSourceSpans(textNode.getSourceSpans())
+                linkNode.sourceSpans = textNode.sourceSpans
                 lastNode = insertNode(linkNode, lastNode)
             } else {
                 lastNode = insertNode(textNode, lastNode)

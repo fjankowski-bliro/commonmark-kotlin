@@ -3,13 +3,13 @@ package org.commonmark.internal
 import org.commonmark.node.DefinitionMap
 import kotlin.reflect.KClass
 
-class Definitions {
+internal class Definitions {
     private val definitionsByType = hashMapOf<KClass<*>, DefinitionMap<*>>()
 
     fun <D : Any> addDefinitions(definitionMap: DefinitionMap<D>) {
-        val existingMap = getMap(definitionMap.getType())
+        val existingMap = getMap(definitionMap.type)
         if (existingMap == null) {
-            definitionsByType.put(definitionMap.getType(), definitionMap)
+            definitionsByType.put(definitionMap.type, definitionMap)
         } else {
             existingMap.addAll(definitionMap)
         }

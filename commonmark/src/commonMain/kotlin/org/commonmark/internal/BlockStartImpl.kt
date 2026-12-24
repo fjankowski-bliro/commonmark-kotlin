@@ -3,7 +3,7 @@ package org.commonmark.internal
 import org.commonmark.parser.block.BlockParser
 import org.commonmark.parser.block.BlockStart
 
-class BlockStartImpl(private val blockParsers: Array<BlockParser>) : BlockStart() {
+internal class BlockStartImpl(private val blockParsers: Array<BlockParser>) : BlockStart() {
     var newIndex: Int = -1
         private set
     var newColumn: Int = -1

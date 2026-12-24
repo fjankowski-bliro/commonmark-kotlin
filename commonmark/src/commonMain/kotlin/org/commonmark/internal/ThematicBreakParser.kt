@@ -8,7 +8,7 @@ import org.commonmark.parser.block.BlockStart
 import org.commonmark.parser.block.MatchedBlockParser
 import org.commonmark.parser.block.ParserState
 
-class ThematicBreakParser(literal: String?) : AbstractBlockParser() {
+internal class ThematicBreakParser(literal: String?) : AbstractBlockParser() {
     override val block: ThematicBreak = ThematicBreak()
 
     init {

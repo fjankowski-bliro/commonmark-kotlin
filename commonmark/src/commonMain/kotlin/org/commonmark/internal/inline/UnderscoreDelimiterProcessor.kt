@@ -1,3 +1,3 @@
 package org.commonmark.internal.inline
 
-class UnderscoreDelimiterProcessor : EmphasisDelimiterProcessor('_')
+internal class UnderscoreDelimiterProcessor : EmphasisDelimiterProcessor('_')

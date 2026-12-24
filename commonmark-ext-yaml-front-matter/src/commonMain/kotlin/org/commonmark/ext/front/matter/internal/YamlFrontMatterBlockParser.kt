@@ -7,7 +7,7 @@ import org.commonmark.parser.InlineParser
 import org.commonmark.parser.SourceLine
 import org.commonmark.parser.block.*
 
-class YamlFrontMatterBlockParser : AbstractBlockParser() {
+internal class YamlFrontMatterBlockParser : AbstractBlockParser() {
     private var inLiteral = false
     private var currentKey: String? = null
     private var currentValues: ArrayList<String> = ArrayList()

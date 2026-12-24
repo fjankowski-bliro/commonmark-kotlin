@@ -1,6 +1,6 @@
 package org.commonmark.internal.renderer.text
 
-abstract class ListHolder internal constructor(val parent: ListHolder?) {
+internal abstract class ListHolder internal constructor(val parent: ListHolder?) {
     val indent: String
 
     init {

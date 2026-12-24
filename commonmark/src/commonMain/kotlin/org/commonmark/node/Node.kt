@@ -7,7 +7,8 @@ package org.commonmark.node
  * A node can have multiple children, and a parent (except for the root node).
  */
 abstract class Node {
-    private var parent: Node? = null
+    var parent: Node? = null
+        private set
     var firstChild: Node? = null
         private set
     var lastChild: Node? = null
@@ -16,25 +17,17 @@ abstract class Node {
         private set
     var next: Node? = null
         private set
-    private var sourceSpans: MutableList<SourceSpan>? = null
+    private var mutableSourceSpans: MutableList<SourceSpan>? = null
 
     abstract fun accept(visitor: Visitor)
 
-    open fun parent(): Node? {
-        return parent
-    }
-
-    open fun getParent1(): Node? {
-        return parent
-    }
-
-    protected open fun setParent1(parent: Node?) {
+    protected open fun setParent(parent: Node?) {
         this.parent = parent
     }
 
     fun appendChild(child: Node) {
         child.unlink()
-        child.setParent1(this)
+        child.setParent(this)
         val lastChild = this.lastChild
         if (lastChild != null) {
             lastChild.next = child
@@ -47,7 +40,7 @@ abstract class Node {
 
     fun prependChild(child: Node) {
         child.unlink()
-        child.setParent1(this)
+        child.setParent(this)
         val firstChild = this.firstChild
         if (firstChild != null) {
             firstChild.previous = child
@@ -116,26 +109,16 @@ abstract class Node {
     }
 
     /**
-     * @return the source spans of this node if included by the parser, an empty list otherwise
-     * @since 0.16.0
-     */
-    fun getSourceSpans(): List<SourceSpan> {
-        return sourceSpans ?: emptyList()
-    }
-
-    /**
-     * Replace the current source spans with the provided list.
+     * The source spans of this node if included by the parser, an empty list otherwise. Setting them stores a copy of
+     * the list.
      *
-     * @param sourceSpans the new source spans to set
      * @since 0.16.0
      */
-    fun setSourceSpans(sourceSpans: List<SourceSpan>) {
-        if (sourceSpans.isEmpty()) {
-            this.sourceSpans = null
-        } else {
-            this.sourceSpans = ArrayList(sourceSpans)
+    var sourceSpans: List<SourceSpan>
+        get() = mutableSourceSpans ?: emptyList()
+        set(value) {
+            mutableSourceSpans = if (value.isEmpty()) null else ArrayList(value)
         }
-    }
 
     /**
      * Add a source span to the end of the list.
@@ -144,7 +127,7 @@ abstract class Node {
      * @since 0.16.0
      */
     fun addSourceSpan(sourceSpan: SourceSpan) {
-        val list = sourceSpans ?: mutableListOf<SourceSpan>().also { sourceSpans = it }
+        val list = mutableSourceSpans ?: mutableListOf<SourceSpan>().also { mutableSourceSpans = it }
         list.add(sourceSpan)
     }
 

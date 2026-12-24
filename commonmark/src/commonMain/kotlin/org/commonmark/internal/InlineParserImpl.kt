@@ -31,7 +31,7 @@ import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.text.Characters
 import org.commonmark.type.BitSetWrapper
 
-class InlineParserImpl(
+internal class InlineParserImpl(
     private val context: InlineParserContext
 ) : InlineParser, InlineParserState {
     private val inlineContentParserFactories: List<InlineContentParserFactory>
@@ -137,7 +137,7 @@ class InlineParserImpl(
 
     private fun text(sourceLines: SourceLines): Text {
         val text = Text(sourceLines.content)
-        text.setSourceSpans(sourceLines.sourceSpans)
+        text.sourceSpans = sourceLines.sourceSpans
         return text
     }
 
@@ -157,13 +157,13 @@ class InlineParserImpl(
         }
 
         if (linkMarkers[c.code]) {
-            val markerPosition = scanner.position()
+            val markerPosition = scanner.position
             val nodes = parseLinkMarker()
             if (nodes != null) {
                 return nodes
             }
             // Reset and try other things (e.g., inline parsers below)
-            scanner.setPosition(markerPosition)
+            scanner.position = markerPosition
         }
 
         // No inline parser, delimiter or another special handling.
@@ -173,25 +173,23 @@ class InlineParserImpl(
 
         val inlineParsers = this.inlineParsers[c]
         if (inlineParsers != null) {
-            val position = scanner.position()
+            val position = scanner.position
             for (inlineParser in inlineParsers) {
                 val parsedInline = inlineParser.tryParse(this)
                 if (parsedInline is ParsedInlineImpl) {
                     val parsedInlineImpl = parsedInline
                     val node = parsedInlineImpl.node
-                    scanner.setPosition(parsedInlineImpl.position)
-                    if (includeSourceSpans && node.getSourceSpans().isEmpty()) {
-                        node.setSourceSpans(
-                            scanner.getSource(
+                    scanner.position = parsedInlineImpl.position
+                    if (includeSourceSpans && node.sourceSpans.isEmpty()) {
+                        node.sourceSpans = scanner.getSource(
                                 position,
-                                scanner.position()
+                                scanner.position
                             ).sourceSpans
-                        )
                     }
                     return listOf(node)
                 } else {
                     // Reset position
-                    scanner.setPosition(position)
+                    scanner.position = position
                 }
             }
         }
@@ -238,9 +236,9 @@ class InlineParserImpl(
      * Add open bracket to delimiter stack and add a text node to block's children.
      */
     private fun parseOpenBracket(): Node {
-        val start = scanner.position()
+        val start = scanner.position
         scanner.next()
-        val contentPosition = scanner.position()
+        val contentPosition = scanner.position
 
         val node: Text = text(scanner.getSource(start, contentPosition))
 
@@ -255,11 +253,11 @@ class InlineParserImpl(
      * Otherwise, return null.
      */
     private fun parseLinkMarker(): List<Node>? {
-        val markerPosition = scanner.position()
+        val markerPosition = scanner.position
         scanner.next()
-        val bracketPosition = scanner.position()
+        val bracketPosition = scanner.position
         if (scanner.next('[')) {
-            val contentPosition = scanner.position()
+            val contentPosition = scanner.position
             val bangNode = text(scanner.getSource(markerPosition, bracketPosition))
             val bracketNode = text(scanner.getSource(bracketPosition, contentPosition))
 
@@ -286,9 +284,9 @@ class InlineParserImpl(
      * plain [ character. If there is a matching delimiter, remove it from the delimiter stack.
      */
     private fun parseCloseBracket(): Node {
-        val beforeClose = scanner.position()
+        val beforeClose = scanner.position
         scanner.next()
-        val afterClose = scanner.position()
+        val afterClose = scanner.position
 
         // Get previous `[` or `![`
         val opener = lastBracket
@@ -307,7 +305,7 @@ class InlineParserImpl(
         if (linkOrImage != null) {
             return linkOrImage
         }
-        scanner.setPosition(afterClose)
+        scanner.position = afterClose
 
         // Nothing parsed, just parse the bracket as text and continue
         removeLastBracket()
@@ -319,29 +317,29 @@ class InlineParserImpl(
         if (linkInfo == null) {
             return null
         }
-        val processorStartPosition = scanner.position()
+        val processorStartPosition = scanner.position
 
         for (linkProcessor in linkProcessors) {
             val linkResult = linkProcessor.process(linkInfo, scanner, context)
             if (linkResult !is LinkResultImpl) {
                 // Reset position in case the processor used the scanner, and it didn't work out.
-                scanner.setPosition(processorStartPosition)
+                scanner.position = processorStartPosition
                 continue
             }
 
             val result = linkResult
-            val node = result.getNode()
-            val position = result.getPosition()
+            val node = result.node
+            val position = result.position
             val includeMarker = result.isIncludeMarker
 
             when (result.type) {
                 LinkResultImpl.Type.WRAP -> {
-                    scanner.setPosition(position)
+                    scanner.position = position
                     return wrapBracket(opener, node, includeMarker)
                 }
 
                 LinkResultImpl.Type.REPLACE -> {
-                    scanner.setPosition(position)
+                    scanner.position = position
                     return replaceBracket(opener, node, includeMarker)
                 }
             }
@@ -361,7 +359,7 @@ class InlineParserImpl(
         val text = scanner.getSource(opener.contentPosition, beforeClose).content
 
         // Starting position is after the closing `]`
-        val afterClose = scanner.position()
+        val afterClose = scanner.position
 
         // Maybe an inline link/image
         val destinationTitle = parseInlineDestinationTitle(scanner)
@@ -377,7 +375,7 @@ class InlineParserImpl(
             )
         }
         // Not an inline link/image, rewind back to after `]`.
-        scanner.setPosition(afterClose)
+        scanner.position = afterClose
 
         // Maybe a reference link/image like `[foo][bar]`, `[foo][]` or `[foo]`.
         // Note that even `[foo](` could be a valid link if foo is a reference, which is why we try this even if the `(`
@@ -387,7 +385,7 @@ class InlineParserImpl(
         val label = parseLinkLabel(scanner)
         if (label == null) {
             // No label, rewind back
-            scanner.setPosition(afterClose)
+            scanner.position = afterClose
         }
         val textIsReference = label == null || label.isEmpty()
         if (opener.bracketAfter && textIsReference && opener.markerNode == null) {
@@ -419,12 +417,10 @@ class InlineParserImpl(
         if (includeSourceSpans) {
             val startPosition =
                 if (includeMarker && opener.markerPosition != null) opener.markerPosition else opener.bracketPosition
-            wrapperNode.setSourceSpans(
-                scanner.getSource(
+            wrapperNode.sourceSpans = scanner.getSource(
                     startPosition,
-                    scanner.position()
+                    scanner.position
                 ).sourceSpans
-            )
         }
 
         // Process delimiters such as emphasis inside a link / image
@@ -454,7 +450,7 @@ class InlineParserImpl(
         if (includeSourceSpans) {
             val startPosition =
                 if (includeMarker && opener.markerPosition != null) opener.markerPosition else opener.bracketPosition
-            node.setSourceSpans(scanner.getSource(startPosition, scanner.position()).sourceSpans)
+            node.sourceSpans = scanner.getSource(startPosition, scanner.position).sourceSpans
         }
 
         removeLastBracket()
@@ -514,7 +510,7 @@ class InlineParserImpl(
      * Parse the next character as plain text, and possibly more if the following characters are non-special.
      */
     private fun parseText(): Node {
-        val start = scanner.position()
+        val start = scanner.position
         scanner.next()
         var c: Char
         while (true) {
@@ -525,7 +521,7 @@ class InlineParserImpl(
             scanner.next()
         }
 
-        val source = scanner.getSource(start, scanner.position())
+        val source = scanner.getSource(start, scanner.position)
         var content = source.content
 
         if (c == '\n') {
@@ -540,7 +536,7 @@ class InlineParserImpl(
         }
 
         val text = Text(content)
-        text.setSourceSpans(source.sourceSpans)
+        text.sourceSpans = source.sourceSpans
         return text
     }
 
@@ -555,22 +551,22 @@ class InlineParserImpl(
         delimiterChar: Char
     ): DelimiterData? {
         val before = scanner.peekPreviousCodePoint()
-        val start = scanner.position()
+        val start = scanner.position
 
         // Quick check to see if we have enough delimiters.
         val delimiterCount: Int = scanner.matchMultiple(delimiterChar)
         if (delimiterCount < delimiterProcessor.minLength) {
-            scanner.setPosition(start)
+            scanner.position = start
             return null
         }
 
         // We do have enough, extract a text node for each delimiter character.
         val delimiters = mutableListOf<Text>()
-        scanner.setPosition(start)
+        scanner.position = start
         var positionBefore = start
         while (scanner.next(delimiterChar)) {
-            delimiters.add(text(scanner.getSource(positionBefore, scanner.position())))
-            positionBefore = scanner.position()
+            delimiters.add(text(scanner.getSource(positionBefore, scanner.position)))
+            positionBefore = scanner.position
         }
 
         val after: Int = scanner.peekCodePoint()
@@ -772,13 +768,13 @@ class InlineParserImpl(
             var sourceSpans: SourceSpans? = null
             if (includeSourceSpans) {
                 sourceSpans = SourceSpans()
-                sourceSpans.addAll(first.getSourceSpans())
+                sourceSpans.addAll(first.sourceSpans)
             }
             var node = first.next
             val stop = last.next
             while (node !== stop) {
                 sb.append((node as Text).literal)
-                sourceSpans?.addAll(node.getSourceSpans())
+                sourceSpans?.addAll(node.sourceSpans)
 
                 val unlink = node
                 node = node.next
@@ -787,7 +783,7 @@ class InlineParserImpl(
             val literal = sb.toString()
             first.literal = literal
             if (sourceSpans != null) {
-                first.setSourceSpans(sourceSpans.getSourceSpans())
+                first.sourceSpans = sourceSpans.sourceSpans
             }
         }
     }
@@ -969,7 +965,7 @@ class InlineParserImpl(
          */
         private fun parseLinkDestination(scanner: Scanner): String? {
             val delimiter = scanner.peek()
-            val start = scanner.position()
+            val start = scanner.position
             if (!LinkScanner.scanLinkDestination(scanner)) {
                 return null
             }
@@ -977,10 +973,10 @@ class InlineParserImpl(
             val dest: String?
             if (delimiter == '<') {
                 // chop off surrounding <..>:
-                val rawDestination: String = scanner.getSource(start, scanner.position()).content
+                val rawDestination: String = scanner.getSource(start, scanner.position).content
                 dest = rawDestination.substring(1, rawDestination.length - 1)
             } else {
-                dest = scanner.getSource(start, scanner.position()).content
+                dest = scanner.getSource(start, scanner.position).content
             }
 
             return Escaping.unescapeString(dest)
@@ -990,13 +986,13 @@ class InlineParserImpl(
          * Attempt to parse link title (sans quotes), returning the string or null if no match.
          */
         private fun parseLinkTitle(scanner: Scanner): String? {
-            val start = scanner.position()
+            val start = scanner.position
             if (!LinkScanner.scanLinkTitle(scanner)) {
                 return null
             }
 
             // chop off ', " or parens
-            val rawTitle: String = scanner.getSource(start, scanner.position()).content
+            val rawTitle: String = scanner.getSource(start, scanner.position).content
             val title = rawTitle.substring(1, rawTitle.length - 1)
             return Escaping.unescapeString(title)
         }
@@ -1009,11 +1005,11 @@ class InlineParserImpl(
                 return null
             }
 
-            val start = scanner.position()
+            val start = scanner.position
             if (!LinkScanner.scanLinkLabelContent(scanner)) {
                 return null
             }
-            val end = scanner.position()
+            val end = scanner.position
 
             if (!scanner.next(']')) {
                 return null

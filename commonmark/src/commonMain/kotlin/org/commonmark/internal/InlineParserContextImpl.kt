@@ -7,7 +7,7 @@ import org.commonmark.parser.beta.LinkProcessor
 import org.commonmark.parser.delimiter.DelimiterProcessor
 import kotlin.reflect.KClass
 
-class InlineParserContextImpl(
+internal class InlineParserContextImpl(
     private val inlineContentParserFactories: List<InlineContentParserFactory>,
     private val delimiterProcessors: List<DelimiterProcessor>,
     private val linkProcessors: List<LinkProcessor>,

@@ -18,8 +18,7 @@ class FencedCodeBlock : Block() {
      * @return the fence character that was used, e.g. `` ` `` or `~`, if available, or null otherwise
      */
     var fenceCharacter: String? = null
-    private var openingFenceLength: Int? = null
-    private var closingFenceLength: Int? = null
+    private var openingLength: Int? = null
     var fenceIndent: Int = 0
 
     /**
@@ -33,35 +32,30 @@ class FencedCodeBlock : Block() {
     }
 
     /**
-     * @return the length of the opening fence (how many of {[.getFenceCharacter]} were used to start the code
+     * @return the length of the opening fence (how many of [fenceCharacter] were used to start the code
      * block) if available, or null otherwise
      */
-    fun getOpeningFenceLength(): Int? {
-        return openingFenceLength
-    }
-
-    fun setOpeningFenceLength(openingFenceLength: Int?) {
-        require(!(openingFenceLength != null && openingFenceLength < 3)) { "openingFenceLength needs to be >= 3" }
-        checkFenceLengths(openingFenceLength, closingFenceLength)
-        this.openingFenceLength = openingFenceLength
-    }
+    var openingFenceLength: Int?
+        get() = openingLength
+        set(value) {
+            require(!(value != null && value < 3)) { "openingFenceLength needs to be >= 3" }
+            checkFenceLengths(value, closingFenceLength)
+            openingLength = value
+        }
 
     /**
-     * @return the length of the closing fence (how many of [.getFenceCharacter] were used to end the code
+     * @return the length of the closing fence (how many of [fenceCharacter] were used to end the code
      * block) if available, or null otherwise
      */
-    fun getClosingFenceLength(): Int? {
-        return closingFenceLength
-    }
+    var closingFenceLength: Int? = null
+        set(value) {
+            require(!(value != null && value < 3)) { "closingFenceLength needs to be >= 3" }
+            checkFenceLengths(openingFenceLength, value)
+            field = value
+        }
 
-    fun setClosingFenceLength(closingFenceLength: Int?) {
-        require(!(closingFenceLength != null && closingFenceLength < 3)) { "closingFenceLength needs to be >= 3" }
-        checkFenceLengths(openingFenceLength, closingFenceLength)
-        this.closingFenceLength = closingFenceLength
-    }
-
-    @get:Deprecated("use {@link #getFenceCharacter()} instead")
-    @set:Deprecated("use {@link #setFenceCharacter} instead")
+    @get:Deprecated("use fenceCharacter instead")
+    @set:Deprecated("use fenceCharacter instead")
     var fenceChar: Char
         get() {
             val fenceCharacter = fenceCharacter
@@ -71,12 +65,13 @@ class FencedCodeBlock : Block() {
             this.fenceCharacter = if (fenceChar != '\u0000') fenceChar.toString() else null
         }
 
-    @get:Deprecated("use {@link #getOpeningFenceLength} instead")
-    @set:Deprecated("use {@link #setOpeningFenceLength} instead")
+    @get:Deprecated("use openingFenceLength instead")
+    @set:Deprecated("use openingFenceLength instead")
     var fenceLength: Int
         get() = openingFenceLength ?: 0
         set(fenceLength) {
-            this.openingFenceLength = if (fenceLength != 0) fenceLength else null
+            // Not checked, as in commonmark-java
+            openingLength = if (fenceLength != 0) fenceLength else null
         }
 
     companion object {

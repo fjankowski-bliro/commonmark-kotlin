@@ -33,7 +33,7 @@ class LatexBlockParser(
             if (text.isNotEmpty() && text.trimEnd() != endMarker) {
                 // LatexBlockParserFactory skips the marker, so that the text is parsed as if it was on its own line
                 textAfterEndIndex = line.length - text.length
-                parserState.line.getSourceSpan()?.let {
+                parserState.line.sourceSpan?.let {
                     addSourceSpan(it.subSpan(markerIndex, markerIndex + endMarker.length))
                 }
                 return BlockContinue.none()

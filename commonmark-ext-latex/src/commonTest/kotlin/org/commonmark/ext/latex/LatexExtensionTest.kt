@@ -147,7 +147,7 @@ class LatexExtensionTest {
     fun sourceSpansIncludeTheEndMarkerButNotTheTextAfterIt() {
         val parser = Parser.builder().extensions(extensions).includeSourceSpans(IncludeSourceSpans.BLOCKS).build()
         val quote = parser.parse("> $DD\n> x\n> $DD where").firstChild!!
-        fun spans(node: Node?) = node!!.getSourceSpans().map { listOf(it.lineIndex, it.columnIndex, it.length) }
+        fun spans(node: Node?) = node!!.sourceSpans.map { listOf(it.lineIndex, it.columnIndex, it.length) }
         assertEquals(listOf(listOf(0, 2, 2), listOf(1, 2, 1), listOf(2, 2, 2)), spans(quote.firstChild))
         assertEquals(listOf(listOf(2, 5, 5)), spans(quote.lastChild))
     }

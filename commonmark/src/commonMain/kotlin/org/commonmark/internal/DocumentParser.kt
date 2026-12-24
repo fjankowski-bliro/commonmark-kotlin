@@ -30,7 +30,7 @@ import org.commonmark.text.Characters
 import kotlin.math.min
 import kotlin.reflect.KClass
 
-class DocumentParser(
+internal class DocumentParser(
     private val blockParserFactories: List<BlockParserFactory>,
     private val inlineParserFactory: InlineParserFactory,
     private val inlineContentParserFactories: List<InlineContentParserFactory>,
@@ -227,7 +227,7 @@ class DocumentParser(
             for (newBlockParser in blockStart.getBlockParsers()) {
                 addChild(OpenBlockParser(newBlockParser, sourceIndex))
                 if (replacedSourceSpans != null) {
-                    newBlockParser.block.setSourceSpans(replacedSourceSpans)
+                    newBlockParser.block.sourceSpans = replacedSourceSpans
                 }
                 blockParser = newBlockParser
                 tryBlockStarts = newBlockParser.isContainer
@@ -381,9 +381,9 @@ class DocumentParser(
             content = line.content.subSequence(index, line.content.length)
         }
         var sourceSpan: SourceSpan? = null
-        if (includeSourceSpans === IncludeSourceSpans.BLOCKS_AND_INLINES && index < line.getSourceSpan()!!.length) {
+        if (includeSourceSpans === IncludeSourceSpans.BLOCKS_AND_INLINES && index < line.sourceSpan!!.length) {
             // Note that if we're in a partially consumed tab, the length of the source span and the content don't match.
-            sourceSpan = line.getSourceSpan()?.subSpan(index)
+            sourceSpan = line.sourceSpan?.subSpan(index)
         }
         this.activeBlockParser.addLine(SourceLine.of(content, sourceSpan))
         addSourceSpans()
@@ -400,7 +400,7 @@ class DocumentParser(
                 val length = line.content.length - blockIndex
                 if (length != 0) {
                     openBlockParser.blockParser.addSourceSpan(
-                        line.getSourceSpan()!!.subSpan(blockIndex)
+                        line.sourceSpan!!.subSpan(blockIndex)
                     )
                 }
             }
@@ -476,7 +476,7 @@ class DocumentParser(
         // Do this so that source positions are calculated, which we will carry over to the replacing block.
         blockParser.closeBlock()
         blockParser.block.unlink()
-        return blockParser.block.getSourceSpans()
+        return blockParser.block.sourceSpans
     }
 
     private fun finalizeAndProcess(): Document {

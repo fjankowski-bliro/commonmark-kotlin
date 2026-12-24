@@ -2,7 +2,7 @@ package org.commonmark.internal.renderer.text
 
 import org.commonmark.node.OrderedList
 
-class OrderedListHolder(parent: ListHolder?, list: OrderedList) : ListHolder(parent) {
+internal class OrderedListHolder(parent: ListHolder?, list: OrderedList) : ListHolder(parent) {
     val delimiter: String
     var counter: Int
         private set
