@@ -2,13 +2,13 @@ plugins {
     id("com.vanniktech.maven.publish")
 }
 
-group = "io.github.darriousliu"
+group = "io.github.fjankowski-bliro"
 version = findProperty("version")?.toString().orEmpty()
 
 val commonPom = Action<MavenPom> {
     name.set("Commonmark-Kotlin")
     description.set("A multiplatform library for parsing CommonMark Markdown syntax in Kotlin")
-    url.set("https://github.com/darriousliu/commonmark-kotlin")
+    url.set("https://github.com/fjankowski-bliro/commonmark-kotlin")
 
     licenses {
         license {
@@ -23,9 +23,9 @@ val commonPom = Action<MavenPom> {
         }
     }
     scm {
-        url.set("https://github.com/darriousliu/commonmark-kotlin")
-        connection.set("scm:git:git://github.com/darriousliu/commonmark-kotlin.git")
-        developerConnection.set("scm:git:git://github.com/darriousliu/commonmark-kotlin.git")
+        url.set("https://github.com/fjankowski-bliro/commonmark-kotlin")
+        connection.set("scm:git:git://github.com/fjankowski-bliro/commonmark-kotlin.git")
+        developerConnection.set("scm:git:git://github.com/fjankowski-bliro/commonmark-kotlin.git")
     }
 }
 
@@ -33,7 +33,7 @@ publishing {
     repositories {
         maven {
             name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/darriousliu/commonmark-kotlin")
+            url = uri("https://maven.pkg.github.com/fjankowski-bliro/commonmark-kotlin")
             credentials(PasswordCredentials::class)
         }
     }
@@ -50,7 +50,8 @@ publishing {
 mavenPublishing {
     publishToMavenCentral()
 
-    signAllPublications()
+    // Maven Central requires signatures, GitHub Packages does not
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
 
     pom(commonPom)
 }
