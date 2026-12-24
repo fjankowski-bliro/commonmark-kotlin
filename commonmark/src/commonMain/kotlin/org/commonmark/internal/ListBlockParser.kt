@@ -52,7 +52,8 @@ internal class ListBlockParser(override val block: ListBlock) : AbstractBlockPar
             }
             val markerIndex = state.nextNonSpaceIndex
             val markerColumn = state.column + state.indent
-            val inParagraph = !matchedBlockParser.paragraphLines.isEmpty
+            // A paragraph that only has link reference definitions so far is still open
+            val inParagraph = matched.block is Paragraph
             val listData = parseList(
                 state.line.content,
                 markerIndex,

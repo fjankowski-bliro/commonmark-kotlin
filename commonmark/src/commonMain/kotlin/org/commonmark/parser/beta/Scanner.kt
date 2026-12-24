@@ -167,6 +167,20 @@ class Scanner internal constructor(
     }
 
     /**
+     * Moves back by one character, to the end of the previous line if needed. Does nothing at the beginning of the input.
+     */
+    private fun prev() {
+        if (index > 0) {
+            index--
+        } else if (lineIndex > 0) {
+            lineIndex--
+            // After the end of the input, the line index can be past the last line
+            setLine(if (lineIndex < lines.size) lines[lineIndex] else SourceLine.of("", null))
+            index = lineLength
+        }
+    }
+
+    /**
      * Tries to match the next character of the scanner against the given character.
      * If it matches, advances the scanner to the next character and returns true; otherwise returns false without moving the scanner.
      *
@@ -306,6 +320,56 @@ class Scanner internal constructor(
     }
 
     /**
+     * Finds the nearest [c] at or before the current position and at or after [bound], and moves the scanner to it.
+     *
+     * The current character is included, matching [find], so an immediate match returns `0`. From the end of the input, a
+     * match on the character immediately before the end returns `1`. A newline between lines can be matched. [END] is
+     * skipped and never matches.
+     *
+     * The character at [bound] is examined too, and the search never moves before it. If there is no match, the scanner
+     * is left at [bound]. On an empty input the search returns `-1`; the position at the beginning of that input is a
+     * valid bound.
+     *
+     * @param c the character to find (including a newline)
+     * @param bound inclusive lower bound, a position from this scanner
+     * @return the number of characters moved backward, or `-1` if not found
+     * @throws IllegalArgumentException if [bound] is after the current position or outside the input
+     */
+    fun findPrev(c: Char, bound: Position): Int = findPrev(bound) { it == c }
+
+    /**
+     * Finds the nearest character matched by [matcher] at or before the current position and at or after [bound], and
+     * moves the scanner to it. See the other `findPrev` for the bound, [END], and a search with no match. [END] is not
+     * passed to [matcher].
+     *
+     * @param matcher matcher applied to each character
+     * @param bound inclusive lower bound, a position from this scanner
+     * @return the number of characters moved backward, or `-1` if not found
+     * @throws IllegalArgumentException if [bound] is after the current position or outside the input
+     */
+    fun findPrev(matcher: org.commonmark.text.CharMatcher, bound: Position): Int = findPrev(bound, matcher::matches)
+
+    private inline fun findPrev(bound: Position, matches: (Char) -> Boolean): Int {
+        checkLowerBound(bound)
+        var count = 0
+        while (true) {
+            val cur = peek()
+            if (cur != END && matches(cur)) {
+                return count
+            }
+            val before = position
+            if (before == bound) {
+                return -1
+            }
+            prev()
+            if (position == before) {
+                return -1
+            }
+            count++
+        }
+    }
+
+    /**
      * The current position of the scanner. Save it and set it again to go back.
      */
     // Don't expose the int index, because it would be good if we could switch input to a List<String> of lines later
@@ -379,6 +443,19 @@ class Scanner internal constructor(
         require(
             !(index < 0 || index > line.content.length)
         ) { "Index " + index + " out of range, line length: " + line.content.length }
+    }
+
+    private fun checkLowerBound(bound: Position) {
+        if (lines.isEmpty()) {
+            require(bound.lineIndex == 0) { "Line index ${bound.lineIndex} out of range, number of lines: 0" }
+            require(bound.index == 0) { "Index ${bound.index} out of range, line length: 0" }
+        } else {
+            checkPosition(bound.lineIndex, bound.index)
+        }
+        require(bound <= position) {
+            "Bound line ${bound.lineIndex} index ${bound.index} is after the current position " +
+                "line $lineIndex index $index"
+        }
     }
 
     /**

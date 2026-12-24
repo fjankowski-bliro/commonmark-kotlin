@@ -46,10 +46,10 @@ open class CoreMarkdownNodeRenderer(
         AsciiMatcher.builder(textEscape).anyOf("#").build()
     private val linkDestinationNeedsAngleBrackets: CharMatcher =
         AsciiMatcher.builder().c(' ').c('(').c(')').c('<').c('>').c('\n').c('\\').build()
-    private val linkDestinationEscapeInAngleBrackets: CharMatcher? =
-        AsciiMatcher.builder().c('<').c('>').c('\n').c('\\').build()
+    private val linkDestinationEscape: CharMatcher =
+        AsciiMatcher.builder().c('<').c('>').c('\n').c('\\').c('&').build()
     private val linkTitleEscapeInQuotes: CharMatcher? =
-        AsciiMatcher.builder().c('"').c('\n').c('\\').build()
+        AsciiMatcher.builder().c('"').c('\n').c('\\').c('&').build()
 
     private val orderedListMarkerPattern = Regex("^([0-9]{1,9})([.)])")
 
@@ -441,10 +441,10 @@ open class CoreMarkdownNodeRenderer(
             )
         ) {
             writer.raw('<')
-            writer.text(destination, linkDestinationEscapeInAngleBrackets)
+            writer.text(destination, linkDestinationEscape)
             writer.raw('>')
         } else {
-            writer.raw(destination)
+            writer.text(destination, linkDestinationEscape)
         }
         if (title != null) {
             writer.raw(' ')

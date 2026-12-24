@@ -1,12 +1,20 @@
 package org.commonmark.ext.front.matter
 
+import org.commonmark.ext.front.matter.parser.FrontMatterParser
+import org.commonmark.ext.front.matter.parser.FrontMatterParser.SeparatorRole
+import org.commonmark.ext.front.matter.parser.RawContentParser
 import org.commonmark.parser.Parser
+import org.commonmark.parser.SourceLine
+import org.commonmark.renderer.markdown.MarkdownRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class YamlFrontMatterExtensionTest {
     private val extensions = listOf(YamlFrontMatterExtension.create())
     private val parser = Parser.builder().extensions(extensions).build()
+    private val renderer = MarkdownRenderer.builder().extensions(extensions).build()
 
     @Test
     fun nonBreakingSpacesInLiteralsAreKept() {
@@ -14,5 +22,51 @@ class YamlFrontMatterExtensionTest {
         parser.parse("---\na: |\n  b\u00A0\n---\n").accept(visitor)
 
         assertEquals(listOf("b\u00A0"), visitor.data["a"])
+    }
+
+    @Test
+    fun markdownRoundTrip() {
+        val frontMatters = listOf(
+            "", "a: b\nc: d\n", "a:\n", "a: ''\n", "a:\n  - b\n  - c\n", "a: |\n  b\n  c\n", "a: 'it''s: b'\n",
+            "a: '- b'\n", "a: 'b # c'\n", "a: '[b'\n", "a: [b, c]\n", "a: {b: c}\n", "a: 12:30\n",
+        )
+        for (frontMatter in frontMatters) {
+            val markdown = "---\n$frontMatter---\n\ntext\n"
+            assertEquals(markdown, renderer.render(parser.parse(markdown)))
+        }
+    }
+
+    @Test
+    fun rawContent() {
+        val extensions = listOf(YamlFrontMatterExtension.create(RawContentParser.Factory()))
+        val document = Parser.builder().extensions(extensions).build().parse("---\na: |\n    ---\nb: c\n...\n\ntext")
+
+        assertEquals("a: |\n    ---\nb: c\n", YamlFrontMatterVisitor.readRawContent(document))
+        assertTrue(YamlFrontMatterVisitor.readData(document).isEmpty())
+        assertEquals("---\na: |\n    ---\nb: c\n---\n\ntext\n", renderer.render(document))
+    }
+
+    @Test
+    fun customParserCanContinueAfterASeparator() {
+        class CustomParser : FrontMatterParser {
+            private var separators = 0
+
+            override fun onNextLine(block: YamlFrontMatterBlock, line: SourceLine) {}
+
+            override fun onEndingSeparator(block: YamlFrontMatterBlock, separator: SourceLine): SeparatorRole {
+                return if (++separators == 1) SeparatorRole.CONTENT else SeparatorRole.BLOCK_END
+            }
+        }
+
+        val extension = YamlFrontMatterExtension.create { CustomParser() }
+        val document = Parser.builder().extensions(listOf(extension)).build().parse("---\na: '\n---\n'\n...\n\ntext")
+        assertEquals("---\n---\n\ntext\n", renderer.render(document))
+    }
+
+    @Test
+    fun documentWithoutFrontMatter() {
+        val visitor = YamlFrontMatterVisitor()
+        parser.parse("text").accept(visitor)
+        assertFalse(visitor.isFrontMatterPresent)
     }
 }

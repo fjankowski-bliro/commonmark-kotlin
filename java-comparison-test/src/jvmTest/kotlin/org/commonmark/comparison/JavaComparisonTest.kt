@@ -13,27 +13,19 @@ class JavaComparisonTest {
     fun withoutExtensions() = compare(emptyList())
 
     @Test
-    fun withExtensions() = compare(
-        listOf(
-            "autolink.AutolinkExtension",
-            "footnotes.FootnotesExtension",
-            "front.matter.YamlFrontMatterExtension",
-            "gfm.strikethrough.StrikethroughExtension",
-            "gfm.tables.TablesExtension",
-            "heading.anchor.HeadingAnchorExtension",
-            "image.attributes.ImageAttributesExtension",
-            "ins.InsExtension",
-            "task.list.items.TaskListItemsExtension",
-        )
-    )
+    fun withExtensions() = compare(EXTENSIONS)
 
-    private fun compare(extensions: List<String>) {
-        val kotlin = Library.kotlin(extensions)
-        val java = Library.java(extensions)
+    /** With low nesting limits and the options of the extensions. */
+    @Test
+    fun withOptions() = compare(EXTENSIONS, options = true)
+
+    private fun compare(extensions: List<String>, options: Boolean = false) {
+        val kotlin = Library.kotlin(extensions, options)
+        val java = Library.java(extensions, options)
         val random = Random(SEED)
 
         val texts = List(TEXTS) { randomText(random) }.distinct()
-        val different = texts.filter { kotlin.process(it) != java.process(it) }
+        val different = texts.parallelStream().filter { kotlin.process(it) != java.process(it) }.toList()
         if (different.isNotEmpty()) {
             // The shortest ones are the easiest to understand
             val examples = different.sortedBy { it.length }.take(10).joinToString("\n\n") { text ->
@@ -62,13 +54,27 @@ class JavaComparisonTest {
         const val SEED = 1
         const val TEXTS = 30_000
 
+        val EXTENSIONS = listOf(
+            "autolink.AutolinkExtension",
+            "footnotes.FootnotesExtension",
+            "front.matter.YamlFrontMatterExtension",
+            "gfm.alerts.AlertsExtension",
+            "gfm.strikethrough.StrikethroughExtension",
+            "gfm.tables.TablesExtension",
+            "heading.anchor.HeadingAnchorExtension",
+            "image.attributes.ImageAttributesExtension",
+            "ins.InsExtension",
+            "task.list.items.TaskListItemsExtension",
+        )
+
         val FRAGMENTS = listOf(
             "*", "**", "_", "__", "`", "``", "[", "]", "(", ")", "![", "](", "[a](b)", "<", ">", "<b>", "</b>",
             "<!--", "-->", "<div>", "</div>", "\\", "&amp;", "&", "!", "#", "# ", "- ", "+ ", "1. ", "2) ", "> ",
-            "\n", "\n", "\n\n", "\r\n", "    ", "  \n", "\t", "a", "b", "foo", "bar ", " ", "---", "===", "```", "~~~",
+            "\n", "\n", "\n\n", "\n  - ", "\n> - ", "\r\n", "    ", "  \n", "\t", "a", "b", "foo", "bar ", " ",
+            "---", "===", "```", "~~~",
             "~", "~~", "|", "|---|", "a|b\n---|---\n", "[a]: /u 't'\n", "[a]", "[^1]", "[^1]: x\n", "é", "中", "😀",
             "\u00A0", "\"", "'", "http://x.io", "www.x.io", "{", "}", "width=1", "++", "$", "1", "3", ":", "/u",
-            "<a@b.co>", "<http://a.b>", "script", "[ ] ", "[x] ", "\\*", "\\[",
+            "<a@b.co>", "> [!NOTE]", "> [!tip]\n", "[!NOTE]", "<http://a.b>", "script", "[ ] ", "[x] ", "\\*", "\\[",
         )
 
         val FRONT_MATTER = listOf("a: b\n", "c:\n", "  - d\n", "e: |\n", "  f\n", "g: 'h'\n", "i: \"\n", "\n", "---\n")

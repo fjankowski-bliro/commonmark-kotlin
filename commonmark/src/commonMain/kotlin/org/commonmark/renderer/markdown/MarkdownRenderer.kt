@@ -22,6 +22,7 @@ import org.commonmark.renderer.Renderer
  * again and compared against the original AST, it should be the same (minus bugs).
  */
 class MarkdownRenderer private constructor(builder: Builder) : Renderer {
+    private val lineSeparator: String = builder.lineSeparator
     private val nodeRendererFactories: MutableList<MarkdownNodeRendererFactory> =
         ArrayList(builder.nodeRendererFactories.size + 1)
 
@@ -39,7 +40,7 @@ class MarkdownRenderer private constructor(builder: Builder) : Renderer {
     }
 
     override fun render(node: Node, output: Appendable) {
-        val context = RendererContext(MarkdownWriter(output))
+        val context = RendererContext(MarkdownWriter(output, lineSeparator))
         context.render(node)
     }
 
@@ -53,6 +54,7 @@ class MarkdownRenderer private constructor(builder: Builder) : Renderer {
      * Builder for configuring a [MarkdownRenderer]. See methods for default configuration.
      */
     class Builder {
+        internal var lineSeparator: String = "\n"
         internal val nodeRendererFactories: MutableList<MarkdownNodeRendererFactory> =
             mutableListOf()
 
@@ -61,6 +63,17 @@ class MarkdownRenderer private constructor(builder: Builder) : Renderer {
          */
         fun build(): MarkdownRenderer {
             return MarkdownRenderer(this)
+        }
+
+        /**
+         * Set the line separator (line terminator) that the writer should use. The default is a newline (`\n`) on all
+         * systems.
+         *
+         * @return `this`
+         */
+        fun lineSeparator(lineSeparator: String): Builder {
+            this.lineSeparator = lineSeparator
+            return this
         }
 
         /**

@@ -1,0 +1,5 @@
+public final class org/commonmark/ext/github/GitHubExtensions {
+	public static final field INSTANCE Lorg/commonmark/ext/github/GitHubExtensions;
+	public final fun create ()Ljava/util/List;
+}
+

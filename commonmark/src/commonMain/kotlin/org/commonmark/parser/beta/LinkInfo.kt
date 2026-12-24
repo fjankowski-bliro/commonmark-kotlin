@@ -41,8 +41,13 @@ interface LinkInfo {
 
     /**
      * The text between the first brackets, e.g. `foo` in `[foo][bar]`.
+     *
+     * Call this during link processing with the scanner passed to [LinkProcessor.process]. The text is extracted without
+     * changing the scanner's position.
+     *
+     * @param scanner the scanner passed to the link processor
      */
-    fun text(): String
+    fun text(scanner: Scanner): String
 
     /**
      * The label, or null for inline links or for shortcut links (in which case [.text] should be used as the label).

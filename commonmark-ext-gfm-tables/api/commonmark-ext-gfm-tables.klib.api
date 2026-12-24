@@ -54,7 +54,18 @@ final class org.commonmark.ext.gfm.tables/TablesExtension : org.commonmark.parse
     final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.gfm.tables/TablesExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
     final fun extend(org.commonmark.renderer.text/TextContentRenderer.Builder) // org.commonmark.ext.gfm.tables/TablesExtension.extend|extend(org.commonmark.renderer.text.TextContentRenderer.Builder){}[0]
 
+    final class Builder { // org.commonmark.ext.gfm.tables/TablesExtension.Builder|null[0]
+        constructor <init>() // org.commonmark.ext.gfm.tables/TablesExtension.Builder.<init>|<init>(){}[0]
+
+        final fun build(): org.commonmark/Extension // org.commonmark.ext.gfm.tables/TablesExtension.Builder.build|build(){}[0]
+        final fun maxCells(kotlin/Int?): org.commonmark.ext.gfm.tables/TablesExtension.Builder // org.commonmark.ext.gfm.tables/TablesExtension.Builder.maxCells|maxCells(kotlin.Int?){}[0]
+    }
+
     final object Companion { // org.commonmark.ext.gfm.tables/TablesExtension.Companion|null[0]
+        final const val DEFAULT_MAX_CELLS // org.commonmark.ext.gfm.tables/TablesExtension.Companion.DEFAULT_MAX_CELLS|{}DEFAULT_MAX_CELLS[0]
+            final fun <get-DEFAULT_MAX_CELLS>(): kotlin/Int // org.commonmark.ext.gfm.tables/TablesExtension.Companion.DEFAULT_MAX_CELLS.<get-DEFAULT_MAX_CELLS>|<get-DEFAULT_MAX_CELLS>(){}[0]
+
+        final fun builder(): org.commonmark.ext.gfm.tables/TablesExtension.Builder // org.commonmark.ext.gfm.tables/TablesExtension.Companion.builder|builder(){}[0]
         final fun create(): org.commonmark/Extension // org.commonmark.ext.gfm.tables/TablesExtension.Companion.create|create(){}[0]
     }
 }

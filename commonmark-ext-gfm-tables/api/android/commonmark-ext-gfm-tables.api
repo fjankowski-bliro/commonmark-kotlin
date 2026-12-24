@@ -35,13 +35,21 @@ public final class org/commonmark/ext/gfm/tables/TableRow : org/commonmark/node/
 
 public final class org/commonmark/ext/gfm/tables/TablesExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension, org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension, org/commonmark/renderer/text/TextContentRenderer$TextContentRendererExtension {
 	public static final field Companion Lorg/commonmark/ext/gfm/tables/TablesExtension$Companion;
+	public static final field DEFAULT_MAX_CELLS I
 	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
 	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
 	public fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
 	public fun extend (Lorg/commonmark/renderer/text/TextContentRenderer$Builder;)V
 }
 
+public final class org/commonmark/ext/gfm/tables/TablesExtension$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/Extension;
+	public final fun maxCells (Ljava/lang/Integer;)Lorg/commonmark/ext/gfm/tables/TablesExtension$Builder;
+}
+
 public final class org/commonmark/ext/gfm/tables/TablesExtension$Companion {
+	public final fun builder ()Lorg/commonmark/ext/gfm/tables/TablesExtension$Builder;
 	public final fun create ()Lorg/commonmark/Extension;
 }
 

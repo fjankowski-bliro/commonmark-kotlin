@@ -37,7 +37,9 @@ internal class DocumentParser(
     private val delimiterProcessors: List<DelimiterProcessor>,
     private val linkProcessors: List<LinkProcessor>,
     private val linkMarkers: Set<Char>,
-    private val includeSourceSpans: IncludeSourceSpans
+    private val includeSourceSpans: IncludeSourceSpans,
+    private val maxOpenBlockParsers: Int,
+    private val maxInlineNesting: Int
 ) : ParserState {
     private var innerLine: SourceLine? = null
     override val line: SourceLine
@@ -315,6 +317,10 @@ internal class DocumentParser(
     }
 
     private fun setNewIndex(newIndex: Int) {
+        if (newIndex == index) {
+            // Staying where we are, so keep a partially consumed tab (e.g. after ">\t") as it is
+            return
+        }
         if (newIndex >= this.nextNonSpaceIndex) {
             // We can start from here, no need to calculate tab stops again
             index = this.nextNonSpaceIndex
@@ -408,6 +414,10 @@ internal class DocumentParser(
     }
 
     private fun findBlockStart(blockParser: BlockParser): BlockStartImpl? {
+        // The document's own parser is also open but doesn't count
+        if (openBlockParsers.size > maxOpenBlockParsers) {
+            return null
+        }
         val matchedBlockParser = MatchedBlockParserImpl(blockParser)
         for (blockParserFactory in blockParserFactories) {
             val result = blockParserFactory.tryStart(this, matchedBlockParser)
@@ -427,6 +437,7 @@ internal class DocumentParser(
             delimiterProcessors,
             linkProcessors,
             linkMarkers,
+            maxInlineNesting,
             definitions
         )
         val inlineParser = inlineParserFactory.create(context)

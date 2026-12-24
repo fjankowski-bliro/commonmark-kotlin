@@ -18,10 +18,13 @@ import org.commonmark.text.Characters
 
 internal class TableBlockParser private constructor(
     private val columns: List<TableCellInfo>,
-    headerLine: SourceLine
+    headerLine: SourceLine,
+    private val maxCells: Int?
 ) : AbstractBlockParser() {
     override val block = TableBlock()
     private val rowLines: MutableList<SourceLine> = ArrayList()
+
+    private var cells = 0
 
     private var canHaveLazyContinuationLines = true
 
@@ -114,6 +117,13 @@ internal class TableBlockParser private constructor(
         column: Int,
         inlineParser: InlineParser
     ): TableCell {
+        if (maxCells != null) {
+            require(cells < maxCells) {
+                "Aborting parsing because maximum number of cells reached (maxCells = $maxCells)"
+            }
+            cells++
+        }
+
         val tableCell = TableCell()
         val sourceSpan = cell.sourceSpan
         if (sourceSpan != null) {
@@ -134,7 +144,7 @@ internal class TableBlockParser private constructor(
         return tableCell
     }
 
-    class Factory : AbstractBlockParserFactory() {
+    class Factory(private val maxCells: Int?) : AbstractBlockParserFactory() {
         override fun tryStart(
             state: ParserState,
             matchedBlockParser: MatchedBlockParser
@@ -151,7 +161,7 @@ internal class TableBlockParser private constructor(
                     val headerCells = split(paragraph)
                     if (columns.size >= headerCells.size) {
                         return BlockStart.of(
-                            arrayOf(TableBlockParser(columns, paragraph))
+                            arrayOf(TableBlockParser(columns, paragraph, maxCells))
                         )
                             .atIndex(state.index)
                             .replaceParagraphLines(1)

@@ -6,7 +6,9 @@ import org.commonmark.text.CharMatcher
 /**
  * Writer for Markdown (CommonMark) text.
  */
-class MarkdownWriter(private val buffer: Appendable) {
+class MarkdownWriter(private val buffer: Appendable, private val lineSeparator: String) {
+    constructor(out: Appendable) : this(out, "\n")
+
     private var blockSeparator = 0
 
     /**
@@ -66,7 +68,7 @@ class MarkdownWriter(private val buffer: Appendable) {
      * Write a newline (line terminator).
      */
     fun line() {
-        write('\n')
+        writeLineSeparator()
         writePrefixes()
         this.isAtLineStart = true
     }
@@ -154,9 +156,7 @@ class MarkdownWriter(private val buffer: Appendable) {
                 // Normal fast path
                 buffer.append(s)
             } else {
-                for (i in 0..<s.length) {
-                    append(s[i], escape)
-                }
+                append(s, escape)
             }
         } catch (e: IOException) {
             throw RuntimeException(e)
@@ -166,6 +166,17 @@ class MarkdownWriter(private val buffer: Appendable) {
         if (length != 0) {
             lastChar = s[length - 1]
         }
+        this.isAtLineStart = false
+    }
+
+    private fun writeLineSeparator() {
+        try {
+            buffer.append(lineSeparator)
+        } catch (e: IOException) {
+            throw RuntimeException(e)
+        }
+
+        lastChar = lineSeparator.last()
         this.isAtLineStart = false
     }
 
@@ -193,10 +204,10 @@ class MarkdownWriter(private val buffer: Appendable) {
      */
     private fun flushBlockSeparator() {
         if (blockSeparator != 0) {
-            write('\n')
+            writeLineSeparator()
             writePrefixes()
             if (blockSeparator > 1) {
-                write('\n')
+                writeLineSeparator()
                 writePrefixes()
             }
             blockSeparator = 0
@@ -204,16 +215,35 @@ class MarkdownWriter(private val buffer: Appendable) {
     }
 
     @Throws(IOException::class)
+    private fun append(s: String, escape: CharMatcher?) {
+        // Append unescaped spans at once
+        var start = 0
+        for (i in s.indices) {
+            if (needsEscaping(s[i], escape)) {
+                buffer.append(s, start, i)
+                appendEscaped(s[i])
+                start = i + 1
+            }
+        }
+        buffer.append(s, start, s.length)
+    }
+
+    @Throws(IOException::class)
     private fun append(c: Char, escape: CharMatcher?) {
         if (needsEscaping(c, escape)) {
-            if (c == '\n') {
-                // Can't escape this with \, use numeric character reference
-                buffer.append("&#10;")
-            } else {
-                buffer.append('\\')
-                buffer.append(c)
-            }
+            appendEscaped(c)
         } else {
+            buffer.append(c)
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun appendEscaped(c: Char) {
+        if (c == '\n') {
+            // Can't escape this with \, use numeric character reference
+            buffer.append("&#10;")
+        } else {
+            buffer.append('\\')
             buffer.append(c)
         }
     }

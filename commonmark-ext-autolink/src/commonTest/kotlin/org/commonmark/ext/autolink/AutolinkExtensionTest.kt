@@ -4,6 +4,7 @@ import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class AutolinkExtensionTest {
     private val extensions = listOf(AutolinkExtension.create())
@@ -11,9 +12,20 @@ class AutolinkExtensionTest {
     private val renderer = HtmlRenderer.builder().extensions(extensions).build()
 
     @Test
-    fun addressesWithoutASchemeAreText() {
-        assertRendered("www.example.com", "<p>www.example.com</p>\n")
-        assertRendered("See www.example.com/a?b=c.", "<p>See www.example.com/a?b=c.</p>\n")
+    fun addressesWithoutASchemeLinkToHttp() {
+        assertRendered("www.example.com", "<p><a href=\"http://www.example.com\">www.example.com</a></p>\n")
+        assertRendered(
+            "See www.example.com/a?b=c.",
+            "<p>See <a href=\"http://www.example.com/a?b=c\">www.example.com/a?b=c</a>.</p>\n"
+        )
+    }
+
+    @Test
+    fun onlyTheConfiguredTypesAreLinked() {
+        val extension = AutolinkExtension.builder().linkTypes(AutolinkType.URL, AutolinkType.EMAIL).build()
+        val document = Parser.builder().extensions(listOf(extension)).build().parse("www.example.com http://a.b")
+        assertEquals("<p>www.example.com <a href=\"http://a.b\">http://a.b</a></p>\n", renderer.render(document))
+        assertFailsWith<IllegalArgumentException> { AutolinkExtension.builder().linkTypes(emptySet()) }
     }
 
     @Test

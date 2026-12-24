@@ -13,6 +13,15 @@ import org.commonmark.text.AsciiMatcher
  * Attempt to parse inline HTML.
  */
 internal class HtmlInlineParser : InlineContentParser {
+    // A scan that ran to the end of the input without finding the terminator it was looking for proves that no later scan
+    // in the same inline snippet can find it either (inline parsing only moves forward). Remembering that stops each `<`
+    // from scanning the rest of the input again, which would be quadratic for input like `<!--` repeated many times. A
+    // parser is created for each inline snippet, so these don't need to be reset.
+    private var noProcessingInstructionEnd = false
+    private var noCommentEnd = false
+    private var noCdataEnd = false
+    private var noDeclarationEnd = false
+
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
         val scanner = inlineParserState.scanner()
         val start = scanner.position
@@ -52,6 +61,94 @@ internal class HtmlInlineParser : InlineContentParser {
         }
 
         return ParsedInline.none()
+    }
+
+    private fun tryProcessingInstruction(scanner: Scanner): Boolean {
+        if (noProcessingInstructionEnd) {
+            return false
+        }
+        // spec: A processing instruction consists of the string <?, a string of characters not including the string ?>,
+        // and the string ?>.
+        scanner.next()
+        while (scanner.find('?') >= 0) {
+            scanner.next()
+            if (scanner.next('>')) {
+                return true
+            }
+        }
+        noProcessingInstructionEnd = true
+        return false
+    }
+
+    private fun tryComment(scanner: Scanner): Boolean {
+        if (noCommentEnd) {
+            return false
+        }
+        // spec: An [HTML comment](@) consists of `<!-->`, `<!--->`, or  `<!--`, a string of
+        // characters not including the string `-->`, and `-->` (see the
+        // [HTML spec](https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state)).
+
+        // Skip first `-`
+
+        scanner.next()
+        if (!scanner.next('-')) {
+            return false
+        }
+
+        if (scanner.next('>') || scanner.next("->")) {
+            return true
+        }
+
+        while (scanner.find('-') >= 0) {
+            if (scanner.next("-->")) {
+                return true
+            } else {
+                scanner.next()
+            }
+        }
+
+        noCommentEnd = true
+        return false
+    }
+
+    private fun tryCdata(scanner: Scanner): Boolean {
+        if (noCdataEnd) {
+            return false
+        }
+        // spec: A CDATA section consists of the string <![CDATA[, a string of characters not including the string ]]>,
+        // and the string ]]>.
+
+        // Skip `[`
+
+        scanner.next()
+
+        if (scanner.next("CDATA[")) {
+            while (scanner.find(']') >= 0) {
+                if (scanner.next("]]>")) {
+                    return true
+                } else {
+                    scanner.next()
+                }
+            }
+            noCdataEnd = true
+        }
+
+        return false
+    }
+
+    private fun tryDeclaration(scanner: Scanner): Boolean {
+        if (noDeclarationEnd) {
+            return false
+        }
+        // spec: A declaration consists of the string <!, an ASCII letter, zero or more characters not including
+        // the character >, and the character >.
+        scanner.match(asciiLetter)
+        if (scanner.find('>') >= 0) {
+            scanner.next()
+            return true
+        }
+        noDeclarationEnd = true
+        return false
     }
 
     class Factory : InlineContentParserFactory {
@@ -138,81 +235,6 @@ internal class HtmlInlineParser : InlineContentParser {
                 scanner.match(tagNameContinue)
                 scanner.whitespace()
                 return scanner.next('>')
-            }
-            return false
-        }
-
-        private fun tryProcessingInstruction(scanner: Scanner): Boolean {
-            // spec: A processing instruction consists of the string <?, a string of characters not including the string ?>,
-            // and the string ?>.
-            scanner.next()
-            while (scanner.find('?') > 0) {
-                scanner.next()
-                if (scanner.next('>')) {
-                    return true
-                }
-            }
-            return false
-        }
-
-        private fun tryComment(scanner: Scanner): Boolean {
-            // spec: An [HTML comment](@) consists of `<!-->`, `<!--->`, or  `<!--`, a string of
-            // characters not including the string `-->`, and `-->` (see the
-            // [HTML spec](https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state)).
-
-            // Skip first `-`
-
-            scanner.next()
-            if (!scanner.next('-')) {
-                return false
-            }
-
-            if (scanner.next('>') || scanner.next("->")) {
-                return true
-            }
-
-            while (scanner.find('-') >= 0) {
-                if (scanner.next("-->")) {
-                    return true
-                } else {
-                    scanner.next()
-                }
-            }
-
-            return false
-        }
-
-        private fun tryCdata(scanner: Scanner): Boolean {
-            // spec: A CDATA section consists of the string <![CDATA[, a string of characters not including the string ]]>,
-            // and the string ]]>.
-
-            // Skip `[`
-
-            scanner.next()
-
-            if (scanner.next("CDATA[")) {
-                while (scanner.find(']') >= 0) {
-                    if (scanner.next("]]>")) {
-                        return true
-                    } else {
-                        scanner.next()
-                    }
-                }
-            }
-
-            return false
-        }
-
-        private fun tryDeclaration(scanner: Scanner): Boolean {
-            // spec: A declaration consists of the string <!, an ASCII letter, zero or more characters not including
-            // the character >, and the character >.
-            scanner.match(asciiLetter)
-            if (scanner.whitespace() <= 0) {
-                return false
-            }
-            if (scanner.find('>') >= 0) {
-                scanner.next()
-                return true
             }
             return false
         }

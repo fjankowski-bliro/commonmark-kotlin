@@ -12,6 +12,7 @@ internal class InlineParserContextImpl(
     private val delimiterProcessors: List<DelimiterProcessor>,
     private val linkProcessors: List<LinkProcessor>,
     private val linkMarkers: Set<Char>,
+    override val maxInlineNesting: Int,
     private val definitions: Definitions
 ) : InlineParserContext {
 

@@ -1,5 +1,6 @@
 package org.commonmark.ext.autolink.internal
 
+import org.commonmark.ext.autolink.AutolinkType
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.Link
 import org.commonmark.node.Node
@@ -11,9 +12,15 @@ import org.nibor.autolink.LinkSpan
 import org.nibor.autolink.LinkType
 import org.nibor.autolink.Span
 
-internal class AutolinkPostProcessor : PostProcessor {
+internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcessor {
     private val linkExtractor: LinkExtractor = LinkExtractor.builder()
-        .linkTypes(setOf(LinkType.URL, LinkType.EMAIL))
+        .linkTypes(linkTypes.map {
+            when (it) {
+                AutolinkType.URL -> LinkType.URL
+                AutolinkType.EMAIL -> LinkType.EMAIL
+                AutolinkType.WWW -> LinkType.WWW
+            }
+        }.toSet())
         .build()
 
     override fun process(node: Node): Node {
@@ -94,10 +101,10 @@ internal class AutolinkPostProcessor : PostProcessor {
         }
 
         private fun getDestination(linkSpan: LinkSpan, linkText: String?): String? {
-            return if (linkSpan.type == LinkType.EMAIL) {
-                "mailto:$linkText"
-            } else {
-                linkText
+            return when (linkSpan.type) {
+                LinkType.EMAIL -> "mailto:$linkText"
+                LinkType.WWW -> "http://$linkText"
+                else -> linkText
             }
         }
 

@@ -5,6 +5,7 @@ plugins {
 val extensionModules = listOf(
     "commonmark-ext-autolink",
     "commonmark-ext-footnotes",
+    "commonmark-ext-gfm-alerts",
     "commonmark-ext-gfm-strikethrough",
     "commonmark-ext-gfm-tables",
     "commonmark-ext-heading-anchor",

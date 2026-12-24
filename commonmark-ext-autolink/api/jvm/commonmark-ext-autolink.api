@@ -3,8 +3,25 @@ public final class org/commonmark/ext/autolink/AutolinkExtension : org/commonmar
 	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
 }
 
+public final class org/commonmark/ext/autolink/AutolinkExtension$Builder {
+	public fun <init> ()V
+	public final fun build ()Lorg/commonmark/Extension;
+	public final fun linkTypes (Ljava/util/Set;)Lorg/commonmark/ext/autolink/AutolinkExtension$Builder;
+	public final fun linkTypes ([Lorg/commonmark/ext/autolink/AutolinkType;)Lorg/commonmark/ext/autolink/AutolinkExtension$Builder;
+}
+
 public final class org/commonmark/ext/autolink/AutolinkExtension$Companion {
+	public final fun builder ()Lorg/commonmark/ext/autolink/AutolinkExtension$Builder;
 	public final fun create ()Lorg/commonmark/Extension;
+}
+
+public final class org/commonmark/ext/autolink/AutolinkType : java/lang/Enum {
+	public static final field EMAIL Lorg/commonmark/ext/autolink/AutolinkType;
+	public static final field URL Lorg/commonmark/ext/autolink/AutolinkType;
+	public static final field WWW Lorg/commonmark/ext/autolink/AutolinkType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/commonmark/ext/autolink/AutolinkType;
+	public static fun values ()[Lorg/commonmark/ext/autolink/AutolinkType;
 }
 
 public final class org/nibor/autolink/Autolink {

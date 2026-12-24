@@ -113,7 +113,7 @@ internal object LinkScanner {
         while (scanner.hasNext()) {
             val c: Char = scanner.peek()
             when (c) {
-                ' ' -> return !empty
+                ' ' -> return !empty && parens == 0
                 '\\' -> {
                     scanner.next()
                     if (isEscapable(scanner.peek())) {
@@ -142,14 +142,14 @@ internal object LinkScanner {
                 else -> {
                     // or control character
                     if (c.isISOControl()) {
-                        return !empty
+                        return !empty && parens == 0
                     }
                     scanner.next()
                 }
             }
             empty = false
         }
-        return true
+        return parens == 0
     }
 
     private fun isEscapable(c: Char): Boolean {
