@@ -3,14 +3,16 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   pull_request:
+    paths-ignore: ['**.md']
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -39,7 +41,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew wasmJsNodeTest --parallel --continue
 
-  # Only compiles; Kotlin can compile libraries for all of these targets on Linux
+  # Only compiles; Kotlin can compile libraries for all of these targets on Linux.
+  # The other Apple targets (simulators, x64, watchosDeviceArm64) have no source code of their own.
   compile:
     name: compile (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -59,18 +62,10 @@ jobs:
           - name: iOS, macOS, watchOS, tvOS
             tasks: >-
               compileKotlinIosArm64
-              compileKotlinIosSimulatorArm64
-              compileKotlinIosX64
               compileKotlinMacosArm64
-              compileKotlinMacosX64
               compileKotlinWatchosArm32
               compileKotlinWatchosArm64
-              compileKotlinWatchosDeviceArm64
-              compileKotlinWatchosSimulatorArm64
-              compileKotlinWatchosX64
               compileKotlinTvosArm64
-              compileKotlinTvosSimulatorArm64
-              compileKotlinTvosX64
 
     steps:
       - name: Checkout code
