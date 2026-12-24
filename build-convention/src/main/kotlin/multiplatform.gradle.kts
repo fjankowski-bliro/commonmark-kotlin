@@ -37,7 +37,7 @@ kotlin {
     linuxX64()
     linuxArm64()
 
-    js(IR) {
+    js {
         nodejs()
         browser()
         binaries.executable()
@@ -50,12 +50,4 @@ kotlin {
     }
 
     applyDefaultHierarchyTemplate()
-
-    sourceSets {
-        val webMain by creating {
-            dependsOn(commonMain.get())
-        }
-        jsMain.get().dependsOn(webMain)
-        wasmJsMain.get().dependsOn(webMain)
-    }
 }
