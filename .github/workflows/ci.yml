@@ -31,8 +31,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       # Compiles every library module for these targets and runs the tests that exist
-      - name: Run JVM, JS and Wasm tests
-        run: ./gradlew jvmTest jsNodeTest wasmJsNodeTest --parallel --continue
+      - name: Run JVM and JS tests
+        run: ./gradlew jvmTest jsNodeTest --parallel --continue
+
+      # Separate from JS: both run yarn install, and running them at once corrupts the shared yarn cache
+      - name: Run Wasm tests
+        if: ${{ !cancelled() }}
+        run: ./gradlew wasmJsNodeTest --parallel --continue
 
   # Only compiles; Kotlin cross-compiles Linux and Windows on Linux, but the Apple targets need macOS
   compile:
