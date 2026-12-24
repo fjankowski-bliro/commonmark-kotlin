@@ -48,12 +48,29 @@ This library includes several useful extensions:
 
 ### Gradle (Kotlin DSL)
 
-Add the following to your `settings.gradle.kts`:
+The packages are published to GitHub Packages, which requires a login even for public packages. Create a
+[classic personal access token](https://github.com/settings/tokens) with the `read:packages` scope and add it to
+`~/.gradle/gradle.properties`, not to your project:
+
+```properties
+gpr.user=YOUR_GITHUB_USERNAME
+gpr.key=YOUR_TOKEN
+```
+
+Add the repository to your `settings.gradle.kts`:
 
 ```kotlin
-pluginManagement {
+dependencyResolutionManagement {
     repositories {
-        mavenCentral() // or maven { url = uri("https://jitpack.io") }
+        google()
+        mavenCentral()
+        maven("https://maven.pkg.github.com/fjankowski-bliro/commonmark-kotlin") {
+            credentials {
+                username = providers.gradleProperty("gpr.user").get()
+                password = providers.gradleProperty("gpr.key").get()
+            }
+            content { includeGroup("io.github.fjankowski-bliro") }
+        }
     }
 }
 ```
@@ -64,17 +81,32 @@ Then, add the dependencies in your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.github.darriousliu:commonmark:0.26.0")
+    implementation("io.github.fjankowski-bliro:commonmark:0.26.2")
     // Optional extensions
-    implementation("io.github.darriousliu:commonmark-ext-autolink:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-footnotes:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-gfm-strikethrough:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-gfm-tables:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-heading-anchor:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-image-attributes:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-ins:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-task-list-items:0.26.0")
-    implementation("io.github.darriousliu:commonmark-ext-latex:0.26.0")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.26.2")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.26.2")
+}
+```
+
+Android apps also need [core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring):
+
+```kotlin
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```
 
@@ -84,17 +116,18 @@ dependencies {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.darriousliu:commonmark:0.26.0")
+            implementation("io.github.fjankowski-bliro:commonmark:0.26.2")
             // Optional extensions
-            implementation("io.github.darriousliu:commonmark-ext-autolink:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-footnotes:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-gfm-strikethrough:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-gfm-tables:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-heading-anchor:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-image-attributes:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-ins:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-task-list-items:0.26.0")
-            implementation("io.github.darriousliu:commonmark-ext-latex:0.26.0")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.26.2")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.26.2")
         }
     }
 }
