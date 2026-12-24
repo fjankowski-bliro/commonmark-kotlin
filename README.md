@@ -1,7 +1,7 @@
 # Commonmark-Kotlin
 
 [![License](https://img.shields.io/badge/License-BSD%202--Clause-orange.svg)](https://opensource.org/licenses/BSD-2-Clause)
-[![Kotlin](https://img.shields.io/badge/kotlin-multiplatform-blue.svg?logo=kotlin)]([http://kotlinlang.org](https://www.jetbrains.com/kotlin-multiplatform/))
+[![Kotlin](https://img.shields.io/badge/kotlin-multiplatform-blue.svg?logo=kotlin)](https://www.jetbrains.com/kotlin-multiplatform/)
 
 A Kotlin Multiplatform library for parsing CommonMark Markdown syntax, adapted from the
 original [commonmark-java](https://github.com/commonmark/commonmark-java) project,
