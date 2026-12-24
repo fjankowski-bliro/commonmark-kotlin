@@ -7,6 +7,7 @@ package org.commonmark.node
  * A node can have multiple children, and a parent (except for the root node).
  */
 abstract class Node {
+    // Use this instead of `parent` when changing the tree: Block's `parent` throws if the parent isn't a block
     private var parentNode: Node? = null
     var firstChild: Node? = null
         private set
@@ -56,14 +57,14 @@ abstract class Node {
 
     fun unlink() {
         val previous = this.previous
-        val parent = this.parent
+        val parent = parentNode
         if (previous != null) {
             previous.next = this.next
         } else if (parent != null) {
             parent.firstChild = this.next
         }
         val next = this.next
-        val parent1 = this.parent
+        val parent1 = parentNode
         if (next != null) {
             next.previous = this.previous
         } else if (parent1 != null) {
@@ -88,7 +89,7 @@ abstract class Node {
         this.next = sibling
         sibling.parentNode = parentNode
         if (sibling.next == null) {
-            sibling.parent!!.lastChild = sibling
+            sibling.parentNode!!.lastChild = sibling
         }
     }
 
@@ -106,7 +107,7 @@ abstract class Node {
         this.previous = sibling
         sibling.parentNode = parentNode
         if (sibling.previous == null) {
-            sibling.parent!!.firstChild = sibling
+            sibling.parentNode!!.firstChild = sibling
         }
     }
 
