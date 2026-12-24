@@ -1,5 +1,3 @@
 package org.commonmark.ext.heading.anchor
 
-actual fun createUnicodeCharacterRegex(): Regex {
-    return Regex("[\\p{L}\\p{N}_]+")
-}
+internal actual fun keepAllowedCharacters(text: String): String = keepAllowedCharactersByCategory(text)

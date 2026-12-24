@@ -34,7 +34,7 @@ abstract class Node {
 
     fun appendChild(child: Node) {
         child.unlink()
-        child.parent = this
+        child.setParent1(this)
         val lastChild = this.lastChild
         if (lastChild != null) {
             lastChild.next = child
@@ -47,7 +47,7 @@ abstract class Node {
 
     fun prependChild(child: Node) {
         child.unlink()
-        child.parent = this
+        child.setParent1(this)
         val firstChild = this.firstChild
         if (firstChild != null) {
             firstChild.previous = child

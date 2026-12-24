@@ -308,6 +308,10 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
             sb.append(text.literal)
         }
 
+        override fun visit(code: Code) {
+            sb.append(code.literal)
+        }
+
         override fun visit(softLineBreak: SoftLineBreak) {
             sb.append('\n')
         }

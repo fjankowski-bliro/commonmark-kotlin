@@ -1,6 +1,5 @@
 package org.commonmark.internal
 
-import org.commonmark.ext.computeIfAbsent2
 import org.commonmark.internal.inline.AsteriskDelimiterProcessor
 import org.commonmark.internal.inline.AutolinkInlineParser
 import org.commonmark.internal.inline.BackslashInlineParser
@@ -97,7 +96,7 @@ class InlineParserImpl(
         for (factory in inlineContentParserFactories) {
             val parser = factory.create()
             for (c in factory.triggerCharacters) {
-                map.computeIfAbsent2(c) { k -> ArrayList() }.add(parser)
+                map.getOrPut(c) { ArrayList() }.add(parser)
             }
         }
         return map
@@ -440,14 +439,7 @@ class InlineParserImpl(
 
         // Links within links are not allowed. We found this link, so there can be no other link around it.
         if (opener.markerNode == null) {
-            var bracket = lastBracket
-            while (bracket != null) {
-                if (bracket.markerNode == null) {
-                    // Disallow link opener. It will still get matched, but will not result in a link.
-                    bracket.allowed = false
-                }
-                bracket = bracket.previous
-            }
+            disallowPreviousLinks()
         }
 
         return wrapperNode
@@ -475,7 +467,25 @@ class InlineParserImpl(
             n.unlink()
             n = next
         }
+
+        // Links within links are not allowed. We found this link, so there can be no other link around it.
+        // This makes any syntax like `[foo]` behave the same as built-in links, e.g. footnotes.
+        if (opener.markerNode == null || !includeMarker) {
+            disallowPreviousLinks()
+        }
+
         return node
+    }
+
+    private fun disallowPreviousLinks() {
+        var bracket = lastBracket
+        while (bracket != null) {
+            if (bracket.markerNode == null) {
+                // Disallow link opener. It will still get matched, but will not result in a link.
+                bracket.allowed = false
+            }
+            bracket = bracket.previous
+        }
     }
 
     private fun addBracket(bracket: Bracket?) {

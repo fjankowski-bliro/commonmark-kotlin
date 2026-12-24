@@ -7,7 +7,6 @@ package org.commonmark.ext.heading.anchor
  * Use [.builder] to create an instance.
  */
 class IdGenerator private constructor(builder: Builder) {
-    private val allowedCharacters: Regex = compileAllowedCharactersPattern()
     private val identityMap: HashMap<String, Int>
     private val prefix: String
     private val suffix: String
@@ -80,8 +79,7 @@ class IdGenerator private constructor(builder: Builder) {
      */
     private fun normalizeText(text: String): String {
         val firstPassNormalising = text.lowercase().replace(" ", "-")
-        return allowedCharacters.findAll(firstPassNormalising)
-            .joinToString(separator = "") { it.value }
+        return keepAllowedCharacters(firstPassNormalising)
     }
 
     class Builder {
@@ -128,16 +126,5 @@ class IdGenerator private constructor(builder: Builder) {
         fun builder(): Builder {
             return Builder()
         }
-
-        private fun compileAllowedCharactersPattern(): Regex {
-            return try {
-                createUnicodeCharacterRegex()
-            } catch (_: IllegalArgumentException) {
-                // Android only supports the flag in API level 24. But it actually uses Unicode character classes by
-                // default, so not specifying the flag is ok. See issue #71.
-                Regex("[\\w\\-_]+")
-            }
-        }
-
     }
 }

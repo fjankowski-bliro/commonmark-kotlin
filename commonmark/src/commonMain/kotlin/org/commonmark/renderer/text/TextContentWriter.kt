@@ -6,7 +6,9 @@ class TextContentWriter(
     private val buffer: Appendable,
     private val lineBreakRendering: LineBreakRendering
 ) {
-    private val tight: MutableList<Boolean> = mutableListOf()
+    // ArrayDeque, not MutableList: removeLast() on a list becomes java.util.List.removeLast, which Android only has
+    // from API 35.
+    private val tight = ArrayDeque<Boolean>()
 
     private var blockSeparator: String? = null
     private var lastChar = 0.toChar()
@@ -39,7 +41,7 @@ class TextContentWriter(
     }
 
     fun writeStripped(s: String) {
-        write(s.replace("[\\r\\n\\s]+", " "))
+        write(s.replace(WHITESPACE, " "))
     }
 
     fun write(s: String) {
@@ -107,5 +109,10 @@ class TextContentWriter(
         }
 
         lastChar = c
+    }
+
+    private companion object {
+        // Java's `\s`. In Kotlin/JS it would include more, such as non-breaking spaces.
+        private val WHITESPACE = Regex("[ \\t\\n\\u000B\\f\\r]+")
     }
 }

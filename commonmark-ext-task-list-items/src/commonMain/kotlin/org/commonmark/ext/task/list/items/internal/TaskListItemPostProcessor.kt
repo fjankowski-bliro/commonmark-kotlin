@@ -43,6 +43,11 @@ class TaskListItemPostProcessor : PostProcessor {
     }
 
     companion object {
-        private val REGEX_TASK_LIST_ITEM = Regex("^\\[([xX\\s])]\\s+(.*)")
+        // Java's `\s` and `.`. In Kotlin/JS they would match more, such as non-breaking spaces and U+0085.
+        private const val WS = "[ \\t\\n\\u000B\\f\\r]"
+        private const val ANY = "[^\\n\\r\\u0085\\u2028\\u2029]"
+
+        // The closing bracket has to be escaped, otherwise Kotlin/JS throws a SyntaxError
+        private val REGEX_TASK_LIST_ITEM = Regex("^\\[([xX]|$WS)\\]$WS+($ANY*)")
     }
 }

@@ -33,7 +33,7 @@ class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
     override fun addLine(line: SourceLine) {
         content?.add(line.content)
 
-        if (closingPattern != null && closingPattern.matches(line.content)) {
+        if (closingPattern != null && closingPattern.containsMatchIn(line.content)) {
             finished = true
         }
     }
@@ -62,7 +62,7 @@ class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
                     val opener = BLOCK_PATTERNS[blockType][0]
                     val closer = BLOCK_PATTERNS[blockType][1]
                     val matches =
-                        opener?.matches(line.subSequence(nextNonSpace, line.length)) == true
+                        opener?.containsMatchIn(line.subSequence(nextNonSpace, line.length)) == true
                     if (matches) {
                         return BlockStart.of(arrayOf(HtmlBlockParser(closer))).atIndex(state.index)
                     }
@@ -73,6 +73,8 @@ class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
     }
 
     companion object {
+        // Java's `\s`. In Kotlin/JS it would include more, such as non-breaking spaces.
+        private const val WS = "[ \\t\\n\\u000B\\f\\r]"
         private const val TAGNAME = "[A-Za-z][A-Za-z0-9-]*"
         private const val ATTRIBUTENAME = "[a-zA-Z_:][a-zA-Z0-9:._-]*"
         private const val UNQUOTEDVALUE = "[^\"'=<>`\\x00-\\x20]+"
@@ -80,17 +82,17 @@ class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
         private const val DOUBLEQUOTEDVALUE = "\"[^\"]*\""
         private const val ATTRIBUTEVALUE =
             "(?:$UNQUOTEDVALUE|$SINGLEQUOTEDVALUE|$DOUBLEQUOTEDVALUE)"
-        private const val ATTRIBUTEVALUESPEC = "(?:\\s*=\\s*$ATTRIBUTEVALUE)"
-        private const val ATTRIBUTE = "(?:\\s+$ATTRIBUTENAME$ATTRIBUTEVALUESPEC?)"
+        private const val ATTRIBUTEVALUESPEC = "(?:$WS*=$WS*$ATTRIBUTEVALUE)"
+        private const val ATTRIBUTE = "(?:$WS+$ATTRIBUTENAME$ATTRIBUTEVALUESPEC?)"
 
-        private const val OPENTAG = "<$TAGNAME$ATTRIBUTE*\\s*/?>"
-        private const val CLOSETAG = "</$TAGNAME\\s*[>]"
+        private const val OPENTAG = "<$TAGNAME$ATTRIBUTE*$WS*/?>"
+        private const val CLOSETAG = "</$TAGNAME$WS*[>]"
 
         private val BLOCK_PATTERNS: Array<Array<Regex?>> = arrayOf<Array<Regex?>>(
             arrayOf(null, null),  // not used (no type 0)
             arrayOf(
-                Regex("^<(?:script|pre|style|textarea)(?:\\s|>|$)", RegexOption.IGNORE_CASE),
-                Regex("</(?:script|pre|style|textarea)>", RegexOption.IGNORE_CASE)
+                Regex("^<(?:${ignoreCase("script|pre|style|textarea")})(?:$WS|>|$)"),
+                Regex("</(?:${ignoreCase("script|pre|style|textarea")})>")
             ),
             arrayOf(
                 Regex("^<!--"),
@@ -114,7 +116,7 @@ class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
             ),
             arrayOf(
                 Regex(
-                    "^</?(?:" +
+                    "^</?(?:" + ignoreCase(
                             "address|article|aside|" +
                             "base|basefont|blockquote|body|" +
                             "caption|center|col|colgroup|" +
@@ -129,18 +131,23 @@ class HtmlBlockParser private constructor(private val closingPattern: Regex?) :
                             "p|param|" +
                             "search|section|summary|" +
                             "table|tbody|td|tfoot|th|thead|title|tr|track|" +
-                            "ul" +
-                            ")(?:\\s|/?>|$)", RegexOption.IGNORE_CASE
+                            "ul"
+                            ) + ")(?:$WS|/?>|$)"
                 ),
                 null // terminated by a blank line
             ),
             arrayOf(
-                Regex(
-                    "^(?:$OPENTAG|$CLOSETAG)\\s*$",
-                    RegexOption.IGNORE_CASE
-                ),
+                Regex("^(?:$OPENTAG|$CLOSETAG)$WS*$"),
                 null // terminated by a blank line
             )
         )
+
+        /**
+         * Java's `CASE_INSENSITIVE`, which is for ASCII only. `RegexOption.IGNORE_CASE` would also match other
+         * characters, such as the Kelvin sign for `k`.
+         */
+        private fun ignoreCase(names: String): String = names.map { char ->
+            if (char in 'a'..'z') "[$char${char.uppercaseChar()}]" else char.toString()
+        }.joinToString("")
     }
 }

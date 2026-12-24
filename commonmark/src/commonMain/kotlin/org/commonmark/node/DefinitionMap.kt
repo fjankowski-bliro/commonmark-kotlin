@@ -1,6 +1,6 @@
 package org.commonmark.node
 
-import org.commonmark.ext.putIfAbsent
+import org.commonmark.ext.putIfAbsent2
 import org.commonmark.internal.util.Escaping
 import kotlin.reflect.KClass
 
@@ -22,7 +22,7 @@ class DefinitionMap<D : Any>(private val type: KClass<D>) {
     fun addAll(that: DefinitionMap<D>) {
         for (entry in that.definitions.entries) {
             // Note that keys are already normalized, so we can add them directly
-            definitions.putIfAbsent(entry.key, entry.value)
+            definitions.putIfAbsent2(entry.key, entry.value)
         }
     }
 
@@ -37,7 +37,7 @@ class DefinitionMap<D : Any>(private val type: KClass<D>) {
         val normalizedLabel = Escaping.normalizeLabelContent(label)
 
         // spec: When there are multiple matching link reference definitions, the first is used
-        return definitions.putIfAbsent(normalizedLabel, definition)
+        return definitions.putIfAbsent2(normalizedLabel, definition)
     }
 
     /**

@@ -37,7 +37,10 @@ object Characters {
     }
 
     fun isLetter(s: CharSequence, index: Int): Boolean {
-        return s[index].isLetter()
+        val codePoint = codePointAt(s, index)
+        // Kotlin has no categories above U+FFFF on all platforms. Nearly everything there that isn't punctuation or a
+        // symbol is a letter.
+        return if (codePoint > 0xFFFF) !isPunctuationCodePoint(codePoint) else s[index].isLetter()
     }
 
     fun isSpaceOrTab(s: CharSequence, index: Int): Boolean {
@@ -217,7 +220,21 @@ object Characters {
             CharCategory.OTHER_SYMBOL,
                 -> true
 
-            else -> char in specialWords
+            else -> char in specialWords || isNewerPunctuation(char)
+        }
+    }
+
+    // Added in Unicode 14, which Kotlin's categories don't know yet on platforms other than the JVM
+    private fun isNewerPunctuation(char: Char): Boolean {
+        return when (char) {
+            '\u061D', '\u0888', '\u20C0', '\uFBC2', '\uFDCF',
+            in '\u1B7D'..'\u1B7E',
+            in '\u2E53'..'\u2E5D',
+            in '\uFD40'..'\uFD4F',
+            in '\uFDFE'..'\uFDFF',
+                -> true
+
+            else -> false
         }
     }
 

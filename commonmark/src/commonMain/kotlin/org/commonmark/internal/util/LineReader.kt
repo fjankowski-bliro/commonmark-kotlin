@@ -1,9 +1,9 @@
 package org.commonmark.internal.util
 
 import okio.BufferedSource
+import okio.ByteString.Companion.encodeUtf8
 import okio.Closeable
 import okio.IOException
-import okio.use
 
 
 /**
@@ -26,47 +26,30 @@ class LineReader(private var source: BufferedSource?) : Closeable {
     @Throws(IOException::class)
     fun readLine(): String? {
         val src = source ?: return null
-        if (src.exhausted()) return null
-
-        val sb = StringBuilder()
-        var foundTerminator: String? = null
-
-        while (!src.exhausted()) {
-            val c = src.readUtf8CodePoint().toChar()
-            when (c) {
-                '\n' -> {
-                    foundTerminator = "\n"
-                    break
-                }
-
-                '\r' -> {
-                    if (!src.exhausted()) {
-                        src.peek().use { peeked ->
-                            val next = peeked.readUtf8CodePoint().toChar()
-                            if (next == '\n') {
-                                src.readUtf8CodePoint() // Consume the \n
-                                foundTerminator = "\r\n"
-                            } else {
-                                foundTerminator = "\r"
-                            }
-                        }
-                    } else {
-                        foundTerminator = "\r"
-                    }
-                    break
-                }
-
-                else -> sb.append(c)
-            }
-        }
-
-        // Handle the end of the stream
-        if (sb.isEmpty() && foundTerminator == null && src.exhausted()) {
+        if (!src.request(1)) {
+            lineTerminator = null
             return null
         }
 
-        lineTerminator = foundTerminator
-        return sb.toString()
+        // CR and LF bytes are never part of a multi-byte UTF-8 sequence, so lines can be split before decoding.
+        val end = src.indexOfElement(TERMINATOR_BYTES)
+        if (end == -1L) {
+            // The search has buffered everything up to the end of the stream.
+            lineTerminator = null
+            return src.readUtf8()
+        }
+
+        val line = src.readUtf8(end)
+        lineTerminator = when {
+            src.readByte() == '\n'.code.toByte() -> "\n"
+            src.request(1) && src.buffer[0] == '\n'.code.toByte() -> {
+                src.skip(1)
+                "\r\n"
+            }
+
+            else -> "\r"
+        }
+        return line
     }
 
     override fun close() {
@@ -75,4 +58,4 @@ class LineReader(private var source: BufferedSource?) : Closeable {
     }
 }
 
-
+private val TERMINATOR_BYTES = "\r\n".encodeUtf8()

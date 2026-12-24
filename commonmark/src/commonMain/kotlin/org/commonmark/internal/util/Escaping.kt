@@ -4,14 +4,11 @@ package org.commonmark.internal.util
 object Escaping {
     const val ESCAPABLE: String = "[!\"#$%&\'()*+,./:;<=>?@\\[\\\\\\]^_`{|}~-]"
 
-    const val ENTITY: String = "&(?:#x[a-f0-9]{1,6}|#[0-9]{1,7}|[a-z][a-z0-9]{1,31});"
+    const val ENTITY: String = "&(?:#[xX][a-fA-F0-9]{1,6}|#[0-9]{1,7}|[a-zA-Z][a-zA-Z0-9]{1,31});"
 
     private val BACKSLASH_OR_AMP = Regex("[\\\\&]")
 
-    private val ENTITY_OR_ESCAPED_CHAR = Regex(
-        "\\\\$ESCAPABLE|$ENTITY",
-        RegexOption.IGNORE_CASE
-    )
+    private val ENTITY_OR_ESCAPED_CHAR = Regex("\\\\$ESCAPABLE|$ENTITY")
 
     // From RFC 3986 (see "reserved", "unreserved") except don't escape '[' or ']' to be compatible with JS encodeURI
     private val ESCAPE_IN_URI = Regex("(%[a-fA-F0-9]{0,2}|[^:/?#@!$&'()*+,;=a-zA-Z0-9\\-._~])")
@@ -83,7 +80,7 @@ object Escaping {
      * Replace entities and backslash escapes with literal characters.
      */
     fun unescapeString(s: String): String {
-        return if (BACKSLASH_OR_AMP.matches(s)) {
+        return if (BACKSLASH_OR_AMP.containsMatchIn(s)) {
             replaceAll(ENTITY_OR_ESCAPED_CHAR, s, UNESCAPE_REPLACER)
         } else {
             s
@@ -95,7 +92,8 @@ object Escaping {
     }
 
     fun normalizeLabelContent(input: String): String {
-        val trimmed = input.trim()
+        // Java's trim: Kotlin's would also remove other whitespace, such as non-breaking spaces
+        val trimmed = input.trim { it <= ' ' }
 
         // This is necessary to correctly case fold "\u1E9E" (LATIN CAPITAL LETTER SHARP S) to "SS":
         // "\u1E9E".toLowerCase(Locale.ROOT)  -> "\u00DF" (LATIN SMALL LETTER SHARP S)
