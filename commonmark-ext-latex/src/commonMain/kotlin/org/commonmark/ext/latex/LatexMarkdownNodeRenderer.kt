@@ -15,7 +15,8 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
     private val blockStartLine = Regex("\n(?![A-Za-z])")
 
     // Escapes are matched too, so that `\%` isn't taken for a comment
-    private val escapeOrComments = Regex("\\\\.|( *%.*\n)+")
+    private val escapeOrComment = Regex("\\\\.| *%.*(?=\n)")
+    private val lineBreaks = Regex("\n+")
 
     override val nodeTypes: Set<KClass<out Node>> = setOf(LatexNode::class, LatexBlock::class)
 
@@ -27,7 +28,8 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
             // Indented lines can't start a list, heading or other block. The parser removes the indentation again.
             writeLines(
                 if (inHeading) {
-                    formula.replace(escapeOrComments) { if (it.value.startsWith('\\')) it.value else " " }.replace('\n', ' ')
+                    formula.replace(escapeOrComment) { if (it.value.startsWith('\\')) it.value else "" }
+                        .replace(lineBreaks, " ")
                 } else {
                     formula.replace(blockStartLine, "\n    ")
                 }

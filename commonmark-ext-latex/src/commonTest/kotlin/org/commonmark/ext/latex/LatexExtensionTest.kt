@@ -229,6 +229,7 @@ class LatexExtensionTest {
         assertEquals("# a \$x y\$\n", markdown("a \$x % c\n% d\ny\$\n==="))
         assertEquals("# a \$\\alpha b\$\n", markdown("a \$\\alpha% c\nb\$\n==="))
         assertEquals("# a \$5\\% y \\\\ z\$\n", markdown("a \$5\\%\ny \\\\% c\n z\$\n==="))
+        assertEquals("# a \$x y\$\n", markdown("a \$x\n" + "% c\n".repeat(20_000) + "y\$\n==="))
     }
 
     @Test
