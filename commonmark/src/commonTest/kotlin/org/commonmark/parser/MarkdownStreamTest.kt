@@ -98,14 +98,23 @@ class MarkdownStreamTest {
         check("x\n[a]: /u|\n-|-\n\ny\n", parsers = listOf(extended))
 
     @Test
-    fun customBlocksThatReplaceLinesOrShareLine() {
+    fun customBlocksThatDependOnOpenBlocks() {
         class LeafParser(override val block: Block) : AbstractBlockParser() {
             override fun tryContinue(parserState: ParserState) = BlockContinue.none()
+            override fun addLine(line: SourceLine) {
+                (block as? HtmlBlock)?.literal = line.content.toString()
+            }
         }
         val factory = object : BlockParserFactory {
             override fun tryStart(state: ParserState, matchedBlockParser: MatchedBlockParser): BlockStart? {
                 val line = state.line.content.toString()
+                val atRoot = matchedBlockParser.matchedBlockParser.block is Document
                 return when {
+                    // Another type of block, or other content, directly after a list
+                    line == "@@" ->
+                        BlockStart.of(arrayOf(LeafParser(if (atRoot) Heading(4) else ThematicBreak()))).atIndex(2)
+                    line == "@x" ->
+                        BlockStart.of(arrayOf(LeafParser(HtmlBlock()))).atIndex(if (atRoot) 1 else 0)
                     line == "^^" && state.activeBlockParser.block is Paragraph ->
                         BlockStart.of(arrayOf(LeafParser(Heading(6)))).atIndex(2).replaceParagraphLines(1)
                     line == "%%" ->
@@ -114,7 +123,8 @@ class MarkdownStreamTest {
                 }
             }
         }
-        check("a\nb\n^^\nc\n%%\nd\n\n%%\n%%\n", parsers = listOf(parser { customBlockParserFactory(factory) }))
+        val texts = arrayOf("a\nb\n^^\nc\n%%\nd\n\n%%\n%%\n", "- a\n@@\n\nb\n", "- a\n@x\n\nb\n")
+        check(*texts, parsers = listOf(parser { customBlockParserFactory(factory) }))
     }
 
     @Test

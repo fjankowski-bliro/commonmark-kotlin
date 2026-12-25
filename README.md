@@ -178,9 +178,11 @@ chunks.collect { chunk ->
 ```
 
 The finished nodes and the tail are the same as the top-level nodes of `parser.parse(textSoFar)`, with one exception:
-finished nodes don't know link reference and footnote definitions that come after them, so `[foo]` stays text there. The
-time per chunk depends on the length of the tail. One very long list, table or code block is a single block, so it gets
-slower while it grows.
+finished nodes don't know link reference and footnote definitions that come after them, so `[foo]` stays text there. If your
+texts can have definitions at the end, call `parser.parse(fullText)` once after the last chunk and show that result.
+
+The time per chunk depends on the length of the tail. One very long list, table or code block is a single block, so it
+gets slower while it grows.
 
 ### Upgrading from 0.26
 

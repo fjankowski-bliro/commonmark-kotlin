@@ -20,14 +20,17 @@ import org.commonmark.node.Node
  *  * Finished nodes can only use the link reference definitions and footnote definitions up to their own end. If a
  *    definition comes later, `[foo]` stays text in them, and only the tail and later nodes can use it. This doesn't
  *    depend on how the text is split into chunks. To resolve such references yourself, use a
- *    [org.commonmark.parser.beta.LinkProcessor], which is also called for references without a definition.
+ *    [org.commonmark.parser.beta.LinkProcessor], which is also called for references without a definition. Or call
+ *    [Parser.parse] with the whole text at the end, and replace all nodes with the result.
  *
  * The time for a chunk depends on the length of the tail, not on the length of the text before it. A top-level block is
  * part of the tail until it ends, so a very long list, table or code block gets slower while it grows.
  *
  * [Post processors][PostProcessor] and custom block parsers only see a part of the document: post processors get a
  * document with a group of finished nodes (once) or with the tail (every time), and block parsers can't look at nodes that
- * are already finished.
+ * are already finished. The content of a block that a custom [org.commonmark.parser.block.BlockParserFactory] starts must
+ * not depend on the block before it, unless it replaces lines of that block. Otherwise the result can differ from
+ * [Parser.parse].
  *
  * There is no method to end the text. The last tail is the rest of the document.
  *

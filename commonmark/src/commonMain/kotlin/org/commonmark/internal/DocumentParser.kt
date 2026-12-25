@@ -271,11 +271,8 @@ internal class DocumentParser(
             }
 
             val blockStart = findBlockStart(blockParser)
-            if (canFinishBeforeLine && blockParser !== documentBlockParser &&
-                !startsSameBlock(blockStart, findBlockStart(documentBlockParser))
-            ) {
-                // E.g. an alert, which can't start directly after a list
-                canFinishBeforeLine = false
+            if (canFinishBeforeLine) {
+                canFinishBeforeLine = isIndependentOfOpenBlocks(blockStart)
             }
             if (blockStart == null) {
                 setNewIndex(this.nextNonSpaceIndex)
@@ -308,11 +305,6 @@ internal class DocumentParser(
                 } else if (blockStart.isReplaceActiveBlockParser) {
                     replacedSourceSpans = prepareActiveBlockParserForReplacement(activeBlockParser)
                 }
-            }
-
-            if (replacedSourceSpans != null || blockStart.blockParsers.isEmpty()) {
-                // The new block uses lines of the previous one, or shares this line with it
-                canFinishBeforeLine = false
             }
 
             for (newBlockParser in blockStart.blockParsers) {
@@ -503,30 +495,41 @@ internal class DocumentParser(
         }
     }
 
-    private fun findBlockStart(blockParser: BlockParser): BlockStartImpl? {
+    private fun findBlockStart(
+        blockParser: BlockParser,
+        openBlockParserCount: Int = openBlockParsers.size
+    ): BlockStartImpl? {
         // The document's own parser is also open but doesn't count
-        val limitReached = openBlockParsers.size > maxOpenBlockParsers
+        val limitReached = openBlockParserCount > maxOpenBlockParsers
         val matchedBlockParser = MatchedBlockParserImpl(blockParser)
         for (blockParserFactory in blockParserFactories) {
             val result = blockParserFactory.tryStart(this, matchedBlockParser)
             if (result is BlockStartImpl) {
                 // A start without block parsers only moves the index (e.g. past the end marker of a LaTeX block)
-                if (limitReached && result.blockParsers.isNotEmpty()) {
-                    if (openBlockParsers.size > 1) {
-                        // Without the open blocks, the limit might not be reached
-                        canFinishBeforeLine = false
-                    }
-                    return null
-                }
-                return result
+                return if (limitReached && result.blockParsers.isNotEmpty()) null else result
             }
         }
         return null
     }
 
-    private fun startsSameBlock(a: BlockStartImpl?, b: BlockStartImpl?): Boolean {
-        return a?.blockParsers?.firstOrNull()?.block?.let { it::class } ==
-            b?.blockParsers?.firstOrNull()?.block?.let { it::class }
+    /**
+     * Whether the current line would start the same blocks if no other block was open. Examples where it doesn't are an
+     * alert directly after a list, and a line for which the open blocks reach [maxOpenBlockParsers].
+     */
+    private fun isIndependentOfOpenBlocks(blockStart: BlockStartImpl?): Boolean {
+        if (openBlockParsers.size == 1) {
+            return true
+        }
+        if (blockStart != null && (blockStart.blockParsers.isEmpty() ||
+                    blockStart.replaceParagraphLines >= 1 || blockStart.isReplaceActiveBlockParser)
+        ) {
+            // The new block shares this line with the open one, or uses lines of it
+            return false
+        }
+        val withoutOpenBlocks = findBlockStart(documentBlockParser, openBlockParserCount = 1)
+        return blockStart?.newIndex == withoutOpenBlocks?.newIndex &&
+            blockStart?.newColumn == withoutOpenBlocks?.newColumn &&
+            blockStart?.blockParsers?.map { it.block::class } == withoutOpenBlocks?.blockParsers?.map { it.block::class }
     }
 
     /**
