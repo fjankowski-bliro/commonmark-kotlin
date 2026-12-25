@@ -10,16 +10,21 @@ import org.commonmark.parser.SourceLine
 class YamlSubsetParser : FrontMatterParser {
     private var inLiteral = false
     private var currentKey: String? = null
+    private var currentKeyIndent = 0
     private var currentValues = mutableListOf<StringBuilder>()
     private var plainValues = mutableListOf<String?>()
 
     override fun onNextLine(block: YamlFrontMatterBlock, line: SourceLine) {
-        val metadataMatch = REGEX_METADATA.matchEntire(line.content)
+        val indent = line.content.indexOfFirst { it != ' ' }
+        // commonmark-java takes a line like `b: c` in a literal for a new key if it's indented by less than 4 spaces
+        val isLiteralLine = inLiteral && indent > currentKeyIndent
+        val metadataMatch = if (isLiteralLine) null else REGEX_METADATA.matchEntire(line.content)
         if (metadataMatch != null) {
             appendCurrentNode(block)
 
             inLiteral = false
             currentKey = metadataMatch.groupValues[1]
+            currentKeyIndent = indent
             currentValues = mutableListOf()
             plainValues = mutableListOf()
             val value = metadataMatch.groupValues[2]

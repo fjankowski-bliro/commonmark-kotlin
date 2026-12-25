@@ -28,7 +28,7 @@ class YamlFrontMatterExtensionTest {
     fun markdownRoundTrip() {
         val frontMatters = listOf(
             "", "a: b\nc: d\n", "a:\n", "a: ''\n", "a:\n  - b\n  - c\n", "a: |\n  b\n  c\n", "a: 'it''s: b'\n",
-            "a: |\n    b: c\n    d\n", "a: |\n    b\n    c:\n",
+            "a: |\n  b: c\n  d\n", "a: |\n  b\n  c:\n",
             "a: '- b'\n", "a: 'b # c'\n", "a: '[b'\n", "a: [b, c]\n", "a: {b: c}\n", "a: 12:30\n",
             "a: '# b'\n", "a: '|'\n", "a: '> b'\n", "a: '*b'\n", "a: '@b'\n", "a: 'b:'\n", "a: ' b'\n", "a: 'b '\n",
             "a:\n  - '# b'\n  - b#\n",
@@ -47,6 +47,22 @@ class YamlFrontMatterExtensionTest {
         val node = document.firstChild!!.firstChild!!.next as YamlFrontMatterNode
         node.values = listOf("# e")
         assertEquals("---\na: '# b'\nc: '# e'\n---\n\ntext\n", renderer.render(document))
+    }
+
+    @Test
+    fun keysInLiteralsAreText() {
+        // Only a line that isn't indented more than the key of the literal is a new key
+        val sources = mapOf(
+            "a: |\n  b: c\n  http://d\ne: f\n" to mapOf("a" to listOf("b: c\nhttp://d"), "e" to listOf("f")),
+            "a: |\n b: c\n\n   d: e\nf:\n" to mapOf("a" to listOf("b: c\n\nd: e"), "f" to listOf()),
+            "  a: |\n   b: c\n  d: e\n" to mapOf("a" to listOf("b: c"), "d" to listOf("e")),
+            "a: |\nb: c\n  d: e\n" to mapOf("a" to listOf(), "b" to listOf("c"), "d" to listOf("e")),
+        )
+        for ((source, expected) in sources) {
+            assertEquals<Map<String?, List<String>>>(
+                expected.mapKeys { it.key }, YamlFrontMatterVisitor.readData(parser.parse("---\n$source---\n"))
+            )
+        }
     }
 
     @Test
