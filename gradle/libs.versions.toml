@@ -6,7 +6,6 @@ androidx-activity = "1.10.1"
 androidx-lifecycle = "2.10.0"
 composeMultiplatform = "1.10.3"
 kotlin = "2.4.21"
-desugar = "2.1.5"
 okio = "3.18.2"
 maven-publish = "0.37.0"
 
@@ -22,8 +21,6 @@ kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-pl
 maven-gradlePlugin = { group = "com.vanniktech.maven.publish", name = "com.vanniktech.maven.publish.gradle.plugin", version.ref = "maven-publish" }
 
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
-
-desugar = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 
 # Okio
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }

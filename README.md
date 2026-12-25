@@ -101,20 +101,6 @@ dependencies {
 }
 ```
 
-Android apps also need [core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring):
-
-```kotlin
-android {
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-    }
-}
-
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-}
-```
-
 ### Kotlin Multiplatform:
 
 ```kotlin 
