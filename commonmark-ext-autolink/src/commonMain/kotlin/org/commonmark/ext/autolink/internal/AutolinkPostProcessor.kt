@@ -44,8 +44,7 @@ internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcess
 
             val textNode = originalTextNode.subText(span.beginIndex, span.endIndex)
             if (span is LinkSpan) {
-                val destination: String? =
-                    getDestination(span, textNode.literal)
+                val destination = getDestination(span, textNode.literal)
 
                 val linkNode = Link(destination, null)
                 linkNode.appendChild(textNode)
@@ -77,7 +76,7 @@ internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcess
     }
 
     companion object {
-        private fun getDestination(linkSpan: LinkSpan, linkText: String?): String? {
+        private fun getDestination(linkSpan: LinkSpan, linkText: String): String {
             return when (linkSpan.type) {
                 LinkType.EMAIL -> "mailto:$linkText"
                 LinkType.WWW -> "http://$linkText"

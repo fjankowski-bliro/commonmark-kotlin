@@ -9,7 +9,7 @@ package org.commonmark.node
  * @see [CommonMark Spec](https://spec.commonmark.org/0.31.2/.images)
  */
 class Image(
-    val destination: String?,
+    val destination: String,
     val title: String?
 ) : Node() {
 

@@ -492,8 +492,8 @@ final class org.commonmark.node/FencedCodeBlock : org.commonmark.node/Block { //
         final fun <get-info>(): kotlin/String? // org.commonmark.node/FencedCodeBlock.info.<get-info>|<get-info>(){}[0]
         final fun <set-info>(kotlin/String?) // org.commonmark.node/FencedCodeBlock.info.<set-info>|<set-info>(kotlin.String?){}[0]
     final var literal // org.commonmark.node/FencedCodeBlock.literal|{}literal[0]
-        final fun <get-literal>(): kotlin/String? // org.commonmark.node/FencedCodeBlock.literal.<get-literal>|<get-literal>(){}[0]
-        final fun <set-literal>(kotlin/String?) // org.commonmark.node/FencedCodeBlock.literal.<set-literal>|<set-literal>(kotlin.String?){}[0]
+        final fun <get-literal>(): kotlin/String // org.commonmark.node/FencedCodeBlock.literal.<get-literal>|<get-literal>(){}[0]
+        final fun <set-literal>(kotlin/String) // org.commonmark.node/FencedCodeBlock.literal.<set-literal>|<set-literal>(kotlin.String){}[0]
     final var openingFenceLength // org.commonmark.node/FencedCodeBlock.openingFenceLength|{}openingFenceLength[0]
         final fun <get-openingFenceLength>(): kotlin/Int? // org.commonmark.node/FencedCodeBlock.openingFenceLength.<get-openingFenceLength>|<get-openingFenceLength>(){}[0]
         final fun <set-openingFenceLength>(kotlin/Int?) // org.commonmark.node/FencedCodeBlock.openingFenceLength.<set-openingFenceLength>|<set-openingFenceLength>(kotlin.Int?){}[0]
@@ -522,8 +522,8 @@ final class org.commonmark.node/HtmlBlock : org.commonmark.node/Block { // org.c
     constructor <init>() // org.commonmark.node/HtmlBlock.<init>|<init>(){}[0]
 
     final var literal // org.commonmark.node/HtmlBlock.literal|{}literal[0]
-        final fun <get-literal>(): kotlin/String? // org.commonmark.node/HtmlBlock.literal.<get-literal>|<get-literal>(){}[0]
-        final fun <set-literal>(kotlin/String?) // org.commonmark.node/HtmlBlock.literal.<set-literal>|<set-literal>(kotlin.String?){}[0]
+        final fun <get-literal>(): kotlin/String // org.commonmark.node/HtmlBlock.literal.<get-literal>|<get-literal>(){}[0]
+        final fun <set-literal>(kotlin/String) // org.commonmark.node/HtmlBlock.literal.<set-literal>|<set-literal>(kotlin.String){}[0]
 
     final fun accept(org.commonmark.node/Visitor) // org.commonmark.node/HtmlBlock.accept|accept(org.commonmark.node.Visitor){}[0]
 }
@@ -538,10 +538,10 @@ final class org.commonmark.node/HtmlInline : org.commonmark.node/Node { // org.c
 }
 
 final class org.commonmark.node/Image : org.commonmark.node/Node { // org.commonmark.node/Image|null[0]
-    constructor <init>(kotlin/String?, kotlin/String?) // org.commonmark.node/Image.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+    constructor <init>(kotlin/String, kotlin/String?) // org.commonmark.node/Image.<init>|<init>(kotlin.String;kotlin.String?){}[0]
 
     final val destination // org.commonmark.node/Image.destination|{}destination[0]
-        final fun <get-destination>(): kotlin/String? // org.commonmark.node/Image.destination.<get-destination>|<get-destination>(){}[0]
+        final fun <get-destination>(): kotlin/String // org.commonmark.node/Image.destination.<get-destination>|<get-destination>(){}[0]
     final val title // org.commonmark.node/Image.title|{}title[0]
         final fun <get-title>(): kotlin/String? // org.commonmark.node/Image.title.<get-title>|<get-title>(){}[0]
 
@@ -559,10 +559,10 @@ final class org.commonmark.node/IndentedCodeBlock : org.commonmark.node/Block { 
 }
 
 final class org.commonmark.node/Link : org.commonmark.node/Node { // org.commonmark.node/Link|null[0]
-    constructor <init>(kotlin/String?, kotlin/String?) // org.commonmark.node/Link.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+    constructor <init>(kotlin/String, kotlin/String?) // org.commonmark.node/Link.<init>|<init>(kotlin.String;kotlin.String?){}[0]
 
     final val destination // org.commonmark.node/Link.destination|{}destination[0]
-        final fun <get-destination>(): kotlin/String? // org.commonmark.node/Link.destination.<get-destination>|<get-destination>(){}[0]
+        final fun <get-destination>(): kotlin/String // org.commonmark.node/Link.destination.<get-destination>|<get-destination>(){}[0]
     final val title // org.commonmark.node/Link.title|{}title[0]
         final fun <get-title>(): kotlin/String? // org.commonmark.node/Link.title.<get-title>|<get-title>(){}[0]
 
@@ -570,10 +570,10 @@ final class org.commonmark.node/Link : org.commonmark.node/Node { // org.commonm
 }
 
 final class org.commonmark.node/LinkReferenceDefinition : org.commonmark.node/Block { // org.commonmark.node/LinkReferenceDefinition|null[0]
-    constructor <init>(kotlin/String, kotlin/String?, kotlin/String?) // org.commonmark.node/LinkReferenceDefinition.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String?) // org.commonmark.node/LinkReferenceDefinition.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?){}[0]
 
     final val destination // org.commonmark.node/LinkReferenceDefinition.destination|{}destination[0]
-        final fun <get-destination>(): kotlin/String? // org.commonmark.node/LinkReferenceDefinition.destination.<get-destination>|<get-destination>(){}[0]
+        final fun <get-destination>(): kotlin/String // org.commonmark.node/LinkReferenceDefinition.destination.<get-destination>|<get-destination>(){}[0]
     final val label // org.commonmark.node/LinkReferenceDefinition.label|{}label[0]
         final fun <get-label>(): kotlin/String // org.commonmark.node/LinkReferenceDefinition.label.<get-label>|<get-label>(){}[0]
     final val title // org.commonmark.node/LinkReferenceDefinition.title|{}title[0]

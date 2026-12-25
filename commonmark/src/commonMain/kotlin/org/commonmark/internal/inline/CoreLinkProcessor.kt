@@ -15,12 +15,13 @@ internal class CoreLinkProcessor : LinkProcessor {
         scanner: Scanner,
         context: InlineParserContext
     ): LinkResult? {
-        if (linkInfo.destination() != null) {
+        val destination = linkInfo.destination()
+        if (destination != null) {
             // Inline link
             return process(
                 linkInfo,
                 scanner,
-                linkInfo.destination(),
+                destination,
                 linkInfo.title()
             )
         }
@@ -44,7 +45,7 @@ internal class CoreLinkProcessor : LinkProcessor {
         private fun process(
             linkInfo: LinkInfo,
             scanner: Scanner,
-            destination: String?,
+            destination: String,
             title: String?
         ): LinkResult {
             val marker = linkInfo.marker()

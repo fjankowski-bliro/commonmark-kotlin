@@ -39,7 +39,7 @@ internal class HtmlBlockParser private constructor(private val closingPattern: R
     }
 
     override fun closeBlock() {
-        block.literal = content?.string
+        block.literal = content?.string.orEmpty()
         content = null
     }
 

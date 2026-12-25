@@ -155,7 +155,7 @@ open class CoreMarkdownNodeRenderer(
     }
 
     override fun visit(fencedCodeBlock: FencedCodeBlock) {
-        val literal = fencedCodeBlock.literal.orEmpty()
+        val literal = fencedCodeBlock.literal
         val fenceChar = fencedCodeBlock.fenceCharacter ?: "`"
         // If we have a known fence length, use it
         val openingFenceLength = fencedCodeBlock.openingFenceLength ?: run {
@@ -199,7 +199,7 @@ open class CoreMarkdownNodeRenderer(
     }
 
     override fun visit(htmlBlock: HtmlBlock) {
-        val lines = getLines(htmlBlock.literal.orEmpty())
+        val lines = getLines(htmlBlock.literal)
         for (i in 0..<lines.size) {
             val line = lines[i]
             writer.raw(line)
@@ -335,11 +335,11 @@ open class CoreMarkdownNodeRenderer(
     }
 
     override fun visit(link: Link) {
-        writeLinkLike(link.title, link.destination.orEmpty(), link, "[")
+        writeLinkLike(link.title, link.destination, link, "[")
     }
 
     override fun visit(image: Image) {
-        writeLinkLike(image.title, image.destination.orEmpty(), image, "![")
+        writeLinkLike(image.title, image.destination, image, "![")
     }
 
     override fun visit(htmlInline: HtmlInline) {

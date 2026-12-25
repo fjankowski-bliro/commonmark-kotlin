@@ -24,7 +24,7 @@ package org.commonmark.node
  * @see [CommonMark Spec](http://spec.commonmark.org/0.31.2/.links)
  */
 class Link(
-    val destination: String?,
+    val destination: String,
     /**
      * @return the title or null
      */

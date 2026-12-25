@@ -14,7 +14,7 @@ package org.commonmark.node
  */
 class LinkReferenceDefinition(
     val label: String,
-    val destination: String?,
+    val destination: String,
     val title: String?,
 ) : Block() {
     override fun accept(visitor: Visitor) {

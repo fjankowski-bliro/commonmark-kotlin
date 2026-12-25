@@ -104,7 +104,6 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
     }
 
     override fun visit(fencedCodeBlock: FencedCodeBlock) {
-        val literal = fencedCodeBlock.literal
         val attributes = linkedMapOf<String, String?>()
         val info = fencedCodeBlock.info
         if (info != null && !info.isEmpty()) {
@@ -116,12 +115,12 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
             }
             attributes.put("class", "language-$language")
         }
-        renderCodeBlock(literal.orEmpty(), fencedCodeBlock, attributes)
+        renderCodeBlock(fencedCodeBlock.literal, fencedCodeBlock, attributes)
     }
 
     override fun visit(htmlBlock: HtmlBlock) {
         html.line()
-        val literal = htmlBlock.literal.orEmpty()
+        val literal = htmlBlock.literal
         if (context.shouldEscapeHtml()) {
             html.tag("p", getAttrs(htmlBlock, "p"))
             html.text(literal)
@@ -144,7 +143,7 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
 
     override fun visit(link: Link) {
         val attrs = LinkedHashMap<String, String?>()
-        var url = link.destination.orEmpty()
+        var url = link.destination
 
         if (context.shouldSanitizeUrls()) {
             url = context.urlSanitizer().sanitizeLinkUrl(url)
@@ -178,7 +177,7 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
     }
 
     override fun visit(image: Image) {
-        var url = image.destination.orEmpty()
+        var url = image.destination
 
         val altTextVisitor = AltTextVisitor()
         image.accept(altTextVisitor)
