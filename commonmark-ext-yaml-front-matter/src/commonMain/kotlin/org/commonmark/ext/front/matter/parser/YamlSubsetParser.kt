@@ -11,6 +11,7 @@ class YamlSubsetParser : FrontMatterParser {
     private var inLiteral = false
     private var currentKey: String? = null
     private var currentValues = mutableListOf<StringBuilder>()
+    private var plainValues = mutableListOf<String?>()
 
     override fun onNextLine(block: YamlFrontMatterBlock, line: SourceLine) {
         val metadataMatch = REGEX_METADATA.matchEntire(line.content)
@@ -20,11 +21,12 @@ class YamlSubsetParser : FrontMatterParser {
             inLiteral = false
             currentKey = metadataMatch.groupValues[1]
             currentValues = mutableListOf()
+            plainValues = mutableListOf()
             val value = metadataMatch.groupValues[2]
             if ("|" == value) {
                 inLiteral = true
             } else if ("" != value) {
-                currentValues.add(StringBuilder(parseString(value)))
+                addValue(value)
             }
         } else if (inLiteral) {
             val literalMatch = REGEX_METADATA_LITERAL.matchEntire(line.content)
@@ -39,7 +41,7 @@ class YamlSubsetParser : FrontMatterParser {
         } else {
             val listMatch = REGEX_METADATA_LIST.matchEntire(line.content)
             if (listMatch != null) {
-                currentValues.add(StringBuilder(parseString(listMatch.groupValues[1])))
+                addValue(listMatch.groupValues[1])
             }
         }
     }
@@ -52,8 +54,18 @@ class YamlSubsetParser : FrontMatterParser {
         return FrontMatterParser.SeparatorRole.BLOCK_END
     }
 
+    private fun addValue(source: String) {
+        val value = parseString(source)
+        currentValues.add(StringBuilder(value))
+        plainValues.add(value.takeIf { it == source })
+    }
+
     private fun appendCurrentNode(block: YamlFrontMatterBlock) {
-        currentKey?.let { key -> block.appendChild(YamlFrontMatterNode(key, currentValues.map { it.toString() })) }
+        currentKey?.let { key ->
+            val node = YamlFrontMatterNode(key, currentValues.map { it.toString() })
+            node.plainValues = plainValues
+            block.appendChild(node)
+        }
     }
 
     class Factory : FrontMatterParser.Factory {

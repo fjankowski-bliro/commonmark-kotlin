@@ -31,11 +31,21 @@ class YamlFrontMatterExtensionTest {
             "a: '- b'\n", "a: 'b # c'\n", "a: '[b'\n", "a: [b, c]\n", "a: {b: c}\n", "a: 12:30\n",
             "a: '# b'\n", "a: '|'\n", "a: '> b'\n", "a: '*b'\n", "a: '@b'\n", "a: 'b:'\n", "a: ' b'\n", "a: 'b '\n",
             "a:\n  - '# b'\n  - b#\n",
+            // Without quotes, these are a comment, an anchor, an alias, a tag and trimmed
+            "a: # b\n", "a: &b c\nd: *b\n", "a: !b c\n", "a: b \n", "a:\n  - '# b'\n  - # b\n  - *b\n",
         )
         for (frontMatter in frontMatters) {
             val markdown = "---\n$frontMatter---\n\ntext\n"
             assertEquals(markdown, renderer.render(parser.parse(markdown)))
         }
+    }
+
+    @Test
+    fun changedValuesAreQuoted() {
+        val document = parser.parse("---\na: '# b'\nc: # d\n---\n\ntext\n")
+        val node = document.firstChild!!.firstChild!!.next as YamlFrontMatterNode
+        node.values = listOf("# e")
+        assertEquals("---\na: '# b'\nc: '# e'\n---\n\ntext\n", renderer.render(document))
     }
 
     @Test

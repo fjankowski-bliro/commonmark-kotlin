@@ -1,6 +1,8 @@
 package org.commonmark.parser
 
 import org.commonmark.node.Node
+import org.commonmark.parser.delimiter.DelimiterProcessor
+import org.commonmark.parser.delimiter.DelimiterRun
 import org.commonmark.renderer.html.HtmlRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +32,24 @@ class MaliciousInputTest {
     fun linksAfterDelimitersWithoutACounterpart() {
         fun text(link: String) = "*a $link ".repeat(100_000).trim()
         assertRendered(text("[a](b)"), "<p>${text("<a href=\"b\">a</a>")}</p>\n")
+    }
+
+    @Test
+    fun delimiterRunsOfDifferentLengths() {
+        var calls = 0
+        val processor = object : DelimiterProcessor {
+            override val openingCharacter = '+'
+            override val closingCharacter = '+'
+            override val minLength = 1
+            override fun process(openingRun: DelimiterRun, closingRun: DelimiterRun): Int {
+                calls++
+                return 0
+            }
+        }
+        val parser = Parser.builder().customDelimiterProcessor(processor).build()
+        parser.parse("+a ".repeat(1000) + (1..100).joinToString(" ") { "b" + "+".repeat(it) })
+        // Each opener is only tried for a few kinds of closers and not for each of the 100 lengths
+        assertTrue(calls <= 5000, "$calls calls")
     }
 
     @Test

@@ -663,7 +663,10 @@ internal class InlineParserImpl(
 
             // Also distinguish by length of run and whether closer can open. commonmark-java uses the length modulo 3, which
             // is only enough for emphasis: for strikethrough, `~~~~` has no opener in `~a b~~~~ c~`, but the last `~` does.
-            val searchKey = DelimiterSearchKey(closer.delimiterChar, closer.originalLength(), closer.canOpen())
+            // Longer runs still share a key, because a search for each length would be slow for runs of many lengths.
+            val length = closer.originalLength()
+            val lengthKey = if (length < 3) length else 3 + length % 3
+            val searchKey = DelimiterSearchKey(closer.delimiterChar, lengthKey, closer.canOpen())
             val openerBottom = openerBottoms[searchKey] ?: -1
             val openingDelimiterChar = delimiterProcessor.openingCharacter
 
@@ -880,7 +883,7 @@ internal class InlineParserImpl(
         }
     }
 
-    private data class DelimiterSearchKey(val delimiterChar: Char, val length: Int, val canOpen: Boolean)
+    private data class DelimiterSearchKey(val delimiterChar: Char, val lengthKey: Int, val canOpen: Boolean)
 
     private class DelimiterData(
         val characters: MutableList<Text>,

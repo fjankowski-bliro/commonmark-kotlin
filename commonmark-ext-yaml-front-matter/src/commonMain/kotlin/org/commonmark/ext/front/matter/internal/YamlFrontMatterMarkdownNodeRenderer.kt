@@ -39,11 +39,11 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
                 renderLine("$key: |")
                 value.split('\n').dropLastWhile { it.isEmpty() }.forEach { renderLine("  $it") }
             } else {
-                renderLine("$key: ${escapeValue(value)}")
+                renderLine("$key: ${escapeValue(node, 0)}")
             }
         } else {
             renderLine("$key:")
-            values.forEach { renderLine("  - ${escapeValue(it)}") }
+            values.indices.forEach { renderLine("  - ${escapeValue(node, it)}") }
         }
     }
 
@@ -56,8 +56,25 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
         writer.line()
     }
 
-    private fun escapeValue(value: String): String {
-        return if (needsQuoting(value)) "'" + value.replace("'", "''") + "'" else value
+    private fun escapeValue(node: YamlFrontMatterNode, index: Int): String {
+        val value = node.values[index]
+        // Without quotes in the source, `# a` is a comment, `*a` an alias etc., and quotes would turn them into strings
+        val isPlain = node.plainValues.getOrNull(index) == value
+        return if (needsQuoting(value) || (!isPlain && hasSpecialMeaning(value))) {
+            "'" + value.replace("'", "''") + "'"
+        } else {
+            value
+        }
+    }
+
+    private fun hasSpecialMeaning(value: String): Boolean {
+        // Would be trimmed
+        return value.first() in " \t" ||
+                value.last() in " \t" ||
+                // A comment, literal, alias, tag etc.
+                value.first() in "#|>*&!%@`,?]}" ||
+                // Key/value separator
+                value.endsWith(":")
     }
 
     private fun needsQuoting(value: String): Boolean {
@@ -70,14 +87,8 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
         }
 
         return value.isEmpty() ||
-                // Would be trimmed
-                value.first() in " \t" ||
-                value.last() in " \t" ||
-                // Characters with a special meaning at the start, such as a comment, literal, alias or tag
-                value.first() in "#|>*&!%@`,?]}" ||
                 // Key/value separator
                 value.contains(": ") ||
-                value.endsWith(":") ||
                 // Comment indicator
                 value.contains(" #") ||
                 // List indicator
