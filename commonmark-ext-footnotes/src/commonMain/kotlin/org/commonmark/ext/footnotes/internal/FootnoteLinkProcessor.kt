@@ -33,7 +33,7 @@ internal class FootnoteLinkProcessor : LinkProcessor {
             return LinkResult.none()
         }
 
-        val text = linkInfo.text()
+        val text = linkInfo.text(scanner)
         if (!text.startsWith("^")) {
             // Footnote reference needs to start with [^
             return LinkResult.none()

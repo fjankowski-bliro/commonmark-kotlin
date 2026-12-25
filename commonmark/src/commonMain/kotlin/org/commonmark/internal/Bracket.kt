@@ -46,6 +46,13 @@ internal class Bracket private constructor(
      */
     var bracketAfter: Boolean = false
 
+    /**
+     * How deeply nested the most deeply nested node in the content of this bracket is, updated as nodes are added. Used
+     * to limit nesting when this bracket forms a link/image, without having to look at the content nodes (of which there
+     * can be many).
+     */
+    var contentNestingDepth: Int = 0
+
     companion object {
         fun link(
             bracketNode: Text,

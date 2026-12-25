@@ -118,23 +118,17 @@ internal class FencedCodeBlockParser(
             index: Int,
             indent: Int
         ): FencedCodeBlockParser? {
-            var backticks = 0
-            var tildes = 0
-            val length: Int = line.length
-            loop@ for (i in index..<length) {
-                when (line[i]) {
-                    '`' -> backticks++
-                    '~' -> tildes++
-                    else -> break@loop
-                }
-            }
-            if (backticks >= 3 && tildes == 0) {
+            // The fence is only the run of the first character, the info string can start directly after it with the other
+            // character (e.g. "```~" or "~~~`").
+            val backticks = Characters.skip('`', line, index, line.length) - index
+            val tildes = Characters.skip('~', line, index, line.length) - index
+            if (backticks >= 3) {
                 // spec: If the info string comes after a backtick fence, it may not contain any backtick characters.
                 if (Characters.find('`', line, index + backticks) != -1) {
                     return null
                 }
                 return FencedCodeBlockParser('`', backticks, indent)
-            } else if (tildes >= 3 && backticks == 0) {
+            } else if (tildes >= 3) {
                 // spec: Info strings for tilde code blocks can contain backticks and tildes
                 return FencedCodeBlockParser('~', tildes, indent)
             } else {

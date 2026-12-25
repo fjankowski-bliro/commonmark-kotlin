@@ -7,15 +7,63 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter>
+abstract interface org.commonmark.ext.front.matter.parser/FrontMatterParser { // org.commonmark.ext.front.matter.parser/FrontMatterParser|null[0]
+    abstract fun onEndingSeparator(org.commonmark.ext.front.matter/YamlFrontMatterBlock, org.commonmark.parser/SourceLine): org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole // org.commonmark.ext.front.matter.parser/FrontMatterParser.onEndingSeparator|onEndingSeparator(org.commonmark.ext.front.matter.YamlFrontMatterBlock;org.commonmark.parser.SourceLine){}[0]
+    abstract fun onNextLine(org.commonmark.ext.front.matter/YamlFrontMatterBlock, org.commonmark.parser/SourceLine) // org.commonmark.ext.front.matter.parser/FrontMatterParser.onNextLine|onNextLine(org.commonmark.ext.front.matter.YamlFrontMatterBlock;org.commonmark.parser.SourceLine){}[0]
+
+    final enum class SeparatorRole : kotlin/Enum<org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole> { // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole|null[0]
+        enum entry BLOCK_END // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole.BLOCK_END|null[0]
+        enum entry CONTENT // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole.CONTENT|null[0]
+
+        final val entries // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole> // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole> // org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole.values|values#static(){}[0]
+    }
+
+    abstract fun interface Factory { // org.commonmark.ext.front.matter.parser/FrontMatterParser.Factory|null[0]
+        abstract fun create(): org.commonmark.ext.front.matter.parser/FrontMatterParser // org.commonmark.ext.front.matter.parser/FrontMatterParser.Factory.create|create(){}[0]
+    }
+}
+
+final class org.commonmark.ext.front.matter.parser/RawContentParser : org.commonmark.ext.front.matter.parser/FrontMatterParser { // org.commonmark.ext.front.matter.parser/RawContentParser|null[0]
+    constructor <init>() // org.commonmark.ext.front.matter.parser/RawContentParser.<init>|<init>(){}[0]
+
+    final fun onEndingSeparator(org.commonmark.ext.front.matter/YamlFrontMatterBlock, org.commonmark.parser/SourceLine): org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole // org.commonmark.ext.front.matter.parser/RawContentParser.onEndingSeparator|onEndingSeparator(org.commonmark.ext.front.matter.YamlFrontMatterBlock;org.commonmark.parser.SourceLine){}[0]
+    final fun onNextLine(org.commonmark.ext.front.matter/YamlFrontMatterBlock, org.commonmark.parser/SourceLine) // org.commonmark.ext.front.matter.parser/RawContentParser.onNextLine|onNextLine(org.commonmark.ext.front.matter.YamlFrontMatterBlock;org.commonmark.parser.SourceLine){}[0]
+
+    final class Factory : org.commonmark.ext.front.matter.parser/FrontMatterParser.Factory { // org.commonmark.ext.front.matter.parser/RawContentParser.Factory|null[0]
+        constructor <init>() // org.commonmark.ext.front.matter.parser/RawContentParser.Factory.<init>|<init>(){}[0]
+
+        final fun create(): org.commonmark.ext.front.matter.parser/FrontMatterParser // org.commonmark.ext.front.matter.parser/RawContentParser.Factory.create|create(){}[0]
+    }
+}
+
+final class org.commonmark.ext.front.matter.parser/YamlSubsetParser : org.commonmark.ext.front.matter.parser/FrontMatterParser { // org.commonmark.ext.front.matter.parser/YamlSubsetParser|null[0]
+    constructor <init>() // org.commonmark.ext.front.matter.parser/YamlSubsetParser.<init>|<init>(){}[0]
+
+    final fun onEndingSeparator(org.commonmark.ext.front.matter/YamlFrontMatterBlock, org.commonmark.parser/SourceLine): org.commonmark.ext.front.matter.parser/FrontMatterParser.SeparatorRole // org.commonmark.ext.front.matter.parser/YamlSubsetParser.onEndingSeparator|onEndingSeparator(org.commonmark.ext.front.matter.YamlFrontMatterBlock;org.commonmark.parser.SourceLine){}[0]
+    final fun onNextLine(org.commonmark.ext.front.matter/YamlFrontMatterBlock, org.commonmark.parser/SourceLine) // org.commonmark.ext.front.matter.parser/YamlSubsetParser.onNextLine|onNextLine(org.commonmark.ext.front.matter.YamlFrontMatterBlock;org.commonmark.parser.SourceLine){}[0]
+
+    final class Factory : org.commonmark.ext.front.matter.parser/FrontMatterParser.Factory { // org.commonmark.ext.front.matter.parser/YamlSubsetParser.Factory|null[0]
+        constructor <init>() // org.commonmark.ext.front.matter.parser/YamlSubsetParser.Factory.<init>|<init>(){}[0]
+
+        final fun create(): org.commonmark.ext.front.matter.parser/FrontMatterParser // org.commonmark.ext.front.matter.parser/YamlSubsetParser.Factory.create|create(){}[0]
+    }
+}
+
 final class org.commonmark.ext.front.matter/YamlFrontMatterBlock : org.commonmark.node/CustomBlock { // org.commonmark.ext.front.matter/YamlFrontMatterBlock|null[0]
     constructor <init>() // org.commonmark.ext.front.matter/YamlFrontMatterBlock.<init>|<init>(){}[0]
 }
 
-final class org.commonmark.ext.front.matter/YamlFrontMatterExtension : org.commonmark.parser/Parser.ParserExtension { // org.commonmark.ext.front.matter/YamlFrontMatterExtension|null[0]
+final class org.commonmark.ext.front.matter/YamlFrontMatterExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension { // org.commonmark.ext.front.matter/YamlFrontMatterExtension|null[0]
     final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.front.matter/YamlFrontMatterExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.front.matter/YamlFrontMatterExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
 
     final object Companion { // org.commonmark.ext.front.matter/YamlFrontMatterExtension.Companion|null[0]
         final fun create(): org.commonmark/Extension // org.commonmark.ext.front.matter/YamlFrontMatterExtension.Companion.create|create(){}[0]
+        final fun create(org.commonmark.ext.front.matter.parser/FrontMatterParser.Factory): org.commonmark/Extension // org.commonmark.ext.front.matter/YamlFrontMatterExtension.Companion.create|create(org.commonmark.ext.front.matter.parser.FrontMatterParser.Factory){}[0]
     }
 }
 
@@ -30,6 +78,14 @@ final class org.commonmark.ext.front.matter/YamlFrontMatterNode : org.commonmark
         final fun <set-values>(kotlin.collections/List<kotlin/String>) // org.commonmark.ext.front.matter/YamlFrontMatterNode.values.<set-values>|<set-values>(kotlin.collections.List<kotlin.String>){}[0]
 }
 
+final class org.commonmark.ext.front.matter/YamlFrontMatterRawContent : org.commonmark.node/CustomNode { // org.commonmark.ext.front.matter/YamlFrontMatterRawContent|null[0]
+    constructor <init>(kotlin/String) // org.commonmark.ext.front.matter/YamlFrontMatterRawContent.<init>|<init>(kotlin.String){}[0]
+
+    final var content // org.commonmark.ext.front.matter/YamlFrontMatterRawContent.content|{}content[0]
+        final fun <get-content>(): kotlin/String // org.commonmark.ext.front.matter/YamlFrontMatterRawContent.content.<get-content>|<get-content>(){}[0]
+        final fun <set-content>(kotlin/String) // org.commonmark.ext.front.matter/YamlFrontMatterRawContent.content.<set-content>|<set-content>(kotlin.String){}[0]
+}
+
 final class org.commonmark.ext.front.matter/YamlFrontMatterVisitor : org.commonmark.node/AbstractVisitor { // org.commonmark.ext.front.matter/YamlFrontMatterVisitor|null[0]
     constructor <init>() // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.<init>|<init>(){}[0]
 
@@ -40,5 +96,15 @@ final class org.commonmark.ext.front.matter/YamlFrontMatterVisitor : org.commonm
         // Targets: [js]
         final fun <get-data>(): kotlin.collections/LinkedHashMap<kotlin/String?, kotlin.collections/List<kotlin/String>> // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.data.<get-data>|<get-data>(){}[0]
 
+    final var isFrontMatterPresent // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.isFrontMatterPresent|{}isFrontMatterPresent[0]
+        final fun <get-isFrontMatterPresent>(): kotlin/Boolean // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.isFrontMatterPresent.<get-isFrontMatterPresent>|<get-isFrontMatterPresent>(){}[0]
+    final var rawContent // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.rawContent|{}rawContent[0]
+        final fun <get-rawContent>(): kotlin/String // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.rawContent.<get-rawContent>|<get-rawContent>(){}[0]
+
     final fun visit(org.commonmark.node/CustomNode) // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.visit|visit(org.commonmark.node.CustomNode){}[0]
+
+    final object Companion { // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.Companion|null[0]
+        final fun readData(org.commonmark.node/Node): kotlin.collections/Map<kotlin/String?, kotlin.collections/List<kotlin/String>> // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.Companion.readData|readData(org.commonmark.node.Node){}[0]
+        final fun readRawContent(org.commonmark.node/Node): kotlin/String // org.commonmark.ext.front.matter/YamlFrontMatterVisitor.Companion.readRawContent|readRawContent(org.commonmark.node.Node){}[0]
+    }
 }

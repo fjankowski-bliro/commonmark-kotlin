@@ -13,9 +13,10 @@ final class org.commonmark.ext.task.list.items/TaskListItemMarker : org.commonma
         final fun <get-isChecked>(): kotlin/Boolean // org.commonmark.ext.task.list.items/TaskListItemMarker.isChecked.<get-isChecked>|<get-isChecked>(){}[0]
 }
 
-final class org.commonmark.ext.task.list.items/TaskListItemsExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension { // org.commonmark.ext.task.list.items/TaskListItemsExtension|null[0]
+final class org.commonmark.ext.task.list.items/TaskListItemsExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension { // org.commonmark.ext.task.list.items/TaskListItemsExtension|null[0]
     final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.task.list.items/TaskListItemsExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
     final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.task.list.items/TaskListItemsExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.task.list.items/TaskListItemsExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
 
     final object Companion { // org.commonmark.ext.task.list.items/TaskListItemsExtension.Companion|null[0]
         final fun create(): org.commonmark/Extension // org.commonmark.ext.task.list.items/TaskListItemsExtension.Companion.create|create(){}[0]

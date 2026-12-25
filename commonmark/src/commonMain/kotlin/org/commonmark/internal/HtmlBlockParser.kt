@@ -85,7 +85,14 @@ internal class HtmlBlockParser private constructor(private val closingPattern: R
         private const val ATTRIBUTEVALUESPEC = "(?:$WS*=$WS*$ATTRIBUTEVALUE)"
         private const val ATTRIBUTE = "(?:$WS+$ATTRIBUTENAME$ATTRIBUTEVALUESPEC?)"
 
-        private const val OPENTAG = "<$TAGNAME$ATTRIBUTE*$WS*/?>"
+        // Possessive ("*+") so that many attributes don't overflow the stack on the JVM. JS neither supports nor needs it.
+        private val ATTRIBUTES = try {
+            Regex("$ATTRIBUTE*+").pattern
+        } catch (_: Throwable) {
+            "$ATTRIBUTE*"
+        }
+
+        private val OPENTAG = "<$TAGNAME$ATTRIBUTES$WS*/?>"
         private const val CLOSETAG = "</$TAGNAME$WS*[>]"
 
         private val BLOCK_PATTERNS: Array<Array<Regex?>> = arrayOf<Array<Regex?>>(
@@ -103,7 +110,7 @@ internal class HtmlBlockParser private constructor(private val closingPattern: R
                 Regex("\\?>")
             ),
             arrayOf(
-                Regex("^<![A-Z]"),
+                Regex("^<![A-Za-z]"),
                 Regex(">")
             ),
             arrayOf(

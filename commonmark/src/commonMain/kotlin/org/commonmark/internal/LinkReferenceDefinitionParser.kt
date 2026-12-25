@@ -17,7 +17,7 @@ import kotlin.math.max
 internal class LinkReferenceDefinitionParser {
     private var state: State = State.START_DEFINITION
 
-    private val paragraphLines: MutableList<SourceLine> = mutableListOf()
+    private var paragraphLines = SourceLines()
     private val definitions: MutableList<LinkReferenceDefinition> = mutableListOf()
     private val sourceSpans: MutableList<SourceSpan> = mutableListOf()
 
@@ -26,9 +26,10 @@ internal class LinkReferenceDefinitionParser {
     private var titleDelimiter = 0.toChar()
     private var title: StringBuilder? = null
     private var referenceValid = false
+    private var referenceSourceSpanCount = 0
 
     fun parse(line: SourceLine) {
-        paragraphLines.add(line)
+        paragraphLines.addLine(line)
         if (state == State.PARAGRAPH) {
             // We're in a paragraph now. Link reference definitions can only appear at the beginning, so once
             // we're in a paragraph, there's no going back.
@@ -76,13 +77,18 @@ internal class LinkReferenceDefinitionParser {
 
     fun addSourceSpan(sourceSpan: SourceSpan) {
         sourceSpans.add(sourceSpan)
+        // Clearing paragraphLines commits the current line to a valid definition. Its span arrives after parsing, so
+        // record the boundary here.
+        if (paragraphLines.isEmpty) {
+            referenceSourceSpanCount = sourceSpans.size
+        }
     }
 
     /**
      * @return the lines that are normal paragraph content, without newlines
      */
     fun getParagraphLines(): SourceLines {
-        return SourceLines.of(paragraphLines)
+        return paragraphLines
     }
 
     val paragraphSourceSpans: List<SourceSpan>
@@ -97,7 +103,8 @@ internal class LinkReferenceDefinitionParser {
         val removedSpans = buildList {
             addAll(sourceSpans.subList(max(sourceSpans.size - lines, 0), sourceSpans.size))
         }
-        removeLast(lines, paragraphLines)
+        val remaining = paragraphLines.lines
+        paragraphLines = SourceLines.of(remaining.subList(0, max(remaining.size - lines, 0)))
         removeLast(lines, sourceSpans)
         return removedSpans
     }
@@ -177,7 +184,7 @@ internal class LinkReferenceDefinitionParser {
             // Destination was at end of line, so this is a valid reference for sure (and maybe a title).
             // If not at the end of the line, wait for the title to be valid first.
             referenceValid = true
-            paragraphLines.clear()
+            paragraphLines = SourceLines()
         } else if (whitespace == 0) {
             // spec: The title must be separated from the link destination by whitespace
             return false
@@ -242,7 +249,7 @@ internal class LinkReferenceDefinitionParser {
             return false
         }
         referenceValid = true
-        paragraphLines.clear()
+        paragraphLines = SourceLines()
 
         // See if there's another definition.
         state = State.START_DEFINITION
@@ -255,10 +262,13 @@ internal class LinkReferenceDefinitionParser {
         }
 
         val d = Escaping.unescapeString(destination.orEmpty())
-        val t = if (title != null) Escaping.unescapeString(title.toString()) else null
+        // Still in the title means that it was never closed, so it's paragraph text
+        val t = if (state != State.TITLE && title != null) Escaping.unescapeString(title.toString()) else null
         val definition = LinkReferenceDefinition(label.toString(), d, t)
-        definition.sourceSpans = sourceSpans
-        sourceSpans.clear()
+        val referenceSourceSpans = sourceSpans.subList(0, referenceSourceSpanCount)
+        definition.sourceSpans = referenceSourceSpans
+        referenceSourceSpans.clear()
+        referenceSourceSpanCount = 0
         definitions.add(definition)
 
         label = null

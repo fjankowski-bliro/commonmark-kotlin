@@ -13,27 +13,20 @@ class JavaComparisonTest {
     fun withoutExtensions() = compare(emptyList())
 
     @Test
-    fun withExtensions() = compare(
-        listOf(
-            "autolink.AutolinkExtension",
-            "footnotes.FootnotesExtension",
-            "front.matter.YamlFrontMatterExtension",
-            "gfm.strikethrough.StrikethroughExtension",
-            "gfm.tables.TablesExtension",
-            "heading.anchor.HeadingAnchorExtension",
-            "image.attributes.ImageAttributesExtension",
-            "ins.InsExtension",
-            "task.list.items.TaskListItemsExtension",
-        )
-    )
+    fun withExtensions() = compare(EXTENSIONS)
 
-    private fun compare(extensions: List<String>) {
-        val kotlin = Library.kotlin(extensions)
-        val java = Library.java(extensions)
+    /** With low nesting limits and the options of the extensions. */
+    @Test
+    fun withOptions() = compare(EXTENSIONS, options = true)
+
+    private fun compare(extensions: List<String>, options: Boolean = false) {
+        val kotlin = Library.kotlin(extensions, options)
+        val java = Library.java(extensions, options)
         val random = Random(SEED)
 
         val texts = List(TEXTS) { randomText(random) }.distinct()
-        val different = texts.filter { kotlin.process(it) != java.process(it) }
+        val different = texts.parallelStream()
+            .filter { differs(it, java.process(it), kotlin.process(it), extensions.isNotEmpty()) }.toList()
         if (different.isNotEmpty()) {
             // The shortest ones are the easiest to understand
             val examples = different.sortedBy { it.length }.take(10).joinToString("\n\n") { text ->
@@ -47,6 +40,32 @@ class JavaComparisonTest {
             fail("${different.size} of ${texts.size} texts differ from commonmark-java, for example:\n\n$examples")
         }
     }
+
+    private fun differs(
+        text: String,
+        java: Map<String, String>,
+        kotlin: Map<String, String>,
+        hasExtensions: Boolean
+    ): Boolean {
+        // commonmark-java can't parse front matter with a single quote character as the value, this library can
+        if (java["parser"] == "throws StringIndexOutOfBoundsException") {
+            return "parser" in kotlin
+        }
+        // With extensions, commonmark-java's source spans of links and texts are wrong after an entity, an escape or the
+        // checkbox of a task
+        val tree = java["tree"].orEmpty()
+        // The ones of everything inside a table cell are wrong after an escaped pipe
+        if (kotlin != java && "\\|" in text && "TableCell" in tree) {
+            return withoutSpans(kotlin, "(?!Table)\\w+") != withoutSpans(java, "(?!Table)\\w+")
+        }
+        if (hasExtensions && kotlin != java && ("&amp;" in text || "\\" in text || "TaskListItemMarker" in tree)) {
+            return withoutSpans(kotlin, "Text|Link") != withoutSpans(java, "Text|Link")
+        }
+        return kotlin != java
+    }
+
+    private fun withoutSpans(outputs: Map<String, String>, nodes: String) =
+        outputs + ("tree" to outputs["tree"].orEmpty().replace(Regex("(?m)^( *(?:$nodes)) \\[.*]$"), "$1"))
 
     private fun randomText(random: Random) = buildString {
         if (random.nextInt(10) == 0) {
@@ -62,13 +81,27 @@ class JavaComparisonTest {
         const val SEED = 1
         const val TEXTS = 30_000
 
+        val EXTENSIONS = listOf(
+            "autolink.AutolinkExtension",
+            "footnotes.FootnotesExtension",
+            "front.matter.YamlFrontMatterExtension",
+            "gfm.alerts.AlertsExtension",
+            "gfm.strikethrough.StrikethroughExtension",
+            "gfm.tables.TablesExtension",
+            "heading.anchor.HeadingAnchorExtension",
+            "image.attributes.ImageAttributesExtension",
+            "ins.InsExtension",
+            "task.list.items.TaskListItemsExtension",
+        )
+
         val FRAGMENTS = listOf(
             "*", "**", "_", "__", "`", "``", "[", "]", "(", ")", "![", "](", "[a](b)", "<", ">", "<b>", "</b>",
             "<!--", "-->", "<div>", "</div>", "\\", "&amp;", "&", "!", "#", "# ", "- ", "+ ", "1. ", "2) ", "> ",
-            "\n", "\n", "\n\n", "\r\n", "    ", "  \n", "\t", "a", "b", "foo", "bar ", " ", "---", "===", "```", "~~~",
+            "\n", "\n", "\n\n", "\n  - ", "\n> - ", "\r\n", "    ", "  \n", "\t", "a", "b", "foo", "bar ", " ",
+            "---", "===", "```", "~~~",
             "~", "~~", "|", "|---|", "a|b\n---|---\n", "[a]: /u 't'\n", "[a]", "[^1]", "[^1]: x\n", "é", "中", "😀",
             "\u00A0", "\"", "'", "http://x.io", "www.x.io", "{", "}", "width=1", "++", "$", "1", "3", ":", "/u",
-            "<a@b.co>", "<http://a.b>", "script", "[ ] ", "[x] ", "\\*", "\\[",
+            "<a@b.co>", "> [!NOTE]", "> [!tip]\n", "[!NOTE]", "<http://a.b>", "script", "[ ] ", "[x] ", "\\*", "\\[",
         )
 
         val FRONT_MATTER = listOf("a: b\n", "c:\n", "  - d\n", "e: |\n", "  f\n", "g: 'h'\n", "i: \"\n", "\n", "---\n")

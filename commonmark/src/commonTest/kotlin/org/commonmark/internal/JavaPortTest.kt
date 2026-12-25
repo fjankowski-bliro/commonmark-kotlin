@@ -170,6 +170,51 @@ class JavaPortTest {
         assertRendered("[a]: /1\n[A]: /2\n\n[a]", "<p><a href=\"/1\">a</a></p>\n")
     }
 
+    @Test
+    fun aSingleHardLineBreakIsNotRepeated() {
+        assertRendered("Hello  \n**Bar**\nFoo", "<p>Hello<br />\n<strong>Bar</strong>\nFoo</p>\n")
+    }
+
+    @Test
+    fun codeSpansAfterUnclosedBackticks() {
+        assertRendered("`` `a` `c`", "<p>`` <code>a</code> <code>c</code></p>\n")
+    }
+
+    @Test
+    fun inlineHtmlAfterAFailedAttempt() {
+        assertRendered("a <!- <!-- a -->", "<p>a &lt;!- <!-- a --></p>\n")
+        assertRendered("a <![x]]> <![CDATA[a]]>", "<p>a &lt;![x]]&gt; <![CDATA[a]]></p>\n")
+        assertRendered("a <!1> <!bar baz>", "<p>a &lt;!1&gt; <!bar baz></p>\n")
+        assertRendered("x <?a\n\nx <?b?>", "<p>x &lt;?a</p>\n<p>x <?b?></p>\n")
+    }
+
+    @Test
+    fun listsInterruptLinkDefinitionsLikeParagraphs() {
+        assertRendered("[foo]: /url\n2. a\n\n[foo]", "<p>2. a</p>\n<p><a href=\"/url\">foo</a></p>\n")
+        assertRendered("[foo]: /url\n1. a", "<ol>\n<li>a</li>\n</ol>\n")
+    }
+
+    @Test
+    fun partiallyConsumedTabBelongsToTheHtmlBlock() {
+        assertRendered(">\t<div>", "<blockquote>\n  <div>\n</blockquote>\n")
+    }
+
+    @Test
+    fun markdownWithOtherLineSeparators() {
+        val renderer = MarkdownRenderer.builder().lineSeparator("\r\n").build()
+        assertEquals("# a\r\n\r\nb\r\n", renderer.render(Parser.builder().build().parse("# a\n\nb")))
+    }
+
+    @Test
+    fun ampersandsInAddressesAndTitlesAreKept() {
+        val parser = Parser.builder().build()
+        val markdown = MarkdownRenderer.builder().build().render(parser.parse("[a](</?a&amp;lt;b> \"c&amp;lt;d\")"))
+        assertEquals(
+            "<p><a href=\"/?a&amp;lt;b\" title=\"c&amp;lt;d\">a</a></p>\n",
+            HtmlRenderer.builder().build().render(parser.parse(markdown))
+        )
+    }
+
     private fun assertRendered(markdown: String, expected: String) {
         assertEquals(expected, renderer.render(parser.parse(markdown)))
     }

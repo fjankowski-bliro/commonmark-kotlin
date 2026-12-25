@@ -26,7 +26,7 @@ internal class CoreLinkProcessor : LinkProcessor {
         }
 
         val label = linkInfo.label()
-        val ref = if (!label.isNullOrEmpty()) label else linkInfo.text()
+        val ref = if (!label.isNullOrEmpty()) label else linkInfo.text(scanner)
         val def = context.getDefinition(LinkReferenceDefinition::class, ref)
         if (def != null) {
             // Reference link

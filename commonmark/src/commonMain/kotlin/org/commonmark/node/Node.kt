@@ -19,6 +19,12 @@ abstract class Node {
         private set
     private var mutableSourceSpans: MutableList<SourceSpan>? = null
 
+    /**
+     * Only used while parsing inlines, to limit how deeply they nest: one more than the deepest of the inline nodes that
+     * this node wraps, or 0 for nodes that don't wrap anything.
+     */
+    internal var inlineNestingDepth: Int = 0
+
     abstract fun accept(visitor: Visitor)
 
     protected open fun setParent(parent: Node?) {

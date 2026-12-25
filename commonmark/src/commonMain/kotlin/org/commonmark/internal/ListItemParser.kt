@@ -3,7 +3,6 @@ package org.commonmark.internal
 import org.commonmark.node.Block
 import org.commonmark.node.ListBlock
 import org.commonmark.node.ListItem
-import org.commonmark.node.Paragraph
 import org.commonmark.parser.block.AbstractBlockParser
 import org.commonmark.parser.block.BlockContinue
 import org.commonmark.parser.block.ParserState
@@ -18,7 +17,8 @@ internal class ListItemParser(
 ) : AbstractBlockParser() {
     override val block: ListItem = ListItem()
 
-    private var hadBlankLine = false
+    private var lineBlank = false
+    private var previousLineBlank = false
 
     init {
         block.markerIndent = markerIndent
@@ -29,8 +29,9 @@ internal class ListItemParser(
         get() = true
 
     override fun canContain(childBlock: Block): Boolean {
-        if (hadBlankLine) {
-            // We saw a blank line in this list item, that means the list block is loose.
+        if (previousLineBlank) {
+            // A new block starts after a blank line, and blank lines after an empty list item end the item, so this item
+            // already has a block before the blank line. That means the list block is loose.
             //
             // spec: if any of its constituent list items directly contain two block-level elements with a blank line
             // between them
@@ -43,14 +44,15 @@ internal class ListItemParser(
     }
 
     override fun tryContinue(parserState: ParserState): BlockContinue? {
-        if (parserState.isBlank) {
+        // Only remember whether the previous line was blank, so that blank lines inside a block that continues afterwards
+        // (e.g. a code block) don't affect if the list is tight.
+        previousLineBlank = lineBlank
+        lineBlank = parserState.isBlank
+        if (lineBlank) {
             if (block.firstChild == null) {
                 // Blank line after the empty list item
                 return BlockContinue.none()
             } else {
-                val activeBlock: Block? = parserState.activeBlockParser.block
-                // If the active block is a code block, blank lines in it should not affect if the list is tight.
-                hadBlankLine = activeBlock is Paragraph || activeBlock is ListItem
                 return BlockContinue.atIndex(parserState.nextNonSpaceIndex)
             }
         }

@@ -2,13 +2,15 @@ public final class org/commonmark/ext/front/matter/YamlFrontMatterBlock : org/co
 	public fun <init> ()V
 }
 
-public final class org/commonmark/ext/front/matter/YamlFrontMatterExtension : org/commonmark/parser/Parser$ParserExtension {
+public final class org/commonmark/ext/front/matter/YamlFrontMatterExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension {
 	public static final field Companion Lorg/commonmark/ext/front/matter/YamlFrontMatterExtension$Companion;
 	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
 }
 
 public final class org/commonmark/ext/front/matter/YamlFrontMatterExtension$Companion {
 	public final fun create ()Lorg/commonmark/Extension;
+	public final fun create (Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$Factory;)Lorg/commonmark/Extension;
 }
 
 public final class org/commonmark/ext/front/matter/YamlFrontMatterNode : org/commonmark/node/CustomNode {
@@ -19,9 +21,62 @@ public final class org/commonmark/ext/front/matter/YamlFrontMatterNode : org/com
 	public final fun setValues (Ljava/util/List;)V
 }
 
+public final class org/commonmark/ext/front/matter/YamlFrontMatterRawContent : org/commonmark/node/CustomNode {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getContent ()Ljava/lang/String;
+	public final fun setContent (Ljava/lang/String;)V
+}
+
 public final class org/commonmark/ext/front/matter/YamlFrontMatterVisitor : org/commonmark/node/AbstractVisitor {
+	public static final field Companion Lorg/commonmark/ext/front/matter/YamlFrontMatterVisitor$Companion;
 	public fun <init> ()V
 	public final fun getData ()Ljava/util/LinkedHashMap;
+	public final fun getRawContent ()Ljava/lang/String;
+	public final fun isFrontMatterPresent ()Z
 	public fun visit (Lorg/commonmark/node/CustomNode;)V
+}
+
+public final class org/commonmark/ext/front/matter/YamlFrontMatterVisitor$Companion {
+	public final fun readData (Lorg/commonmark/node/Node;)Ljava/util/Map;
+	public final fun readRawContent (Lorg/commonmark/node/Node;)Ljava/lang/String;
+}
+
+public abstract interface class org/commonmark/ext/front/matter/parser/FrontMatterParser {
+	public abstract fun onEndingSeparator (Lorg/commonmark/ext/front/matter/YamlFrontMatterBlock;Lorg/commonmark/parser/SourceLine;)Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+	public abstract fun onNextLine (Lorg/commonmark/ext/front/matter/YamlFrontMatterBlock;Lorg/commonmark/parser/SourceLine;)V
+}
+
+public abstract interface class org/commonmark/ext/front/matter/parser/FrontMatterParser$Factory {
+	public abstract fun create ()Lorg/commonmark/ext/front/matter/parser/FrontMatterParser;
+}
+
+public final class org/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole : java/lang/Enum {
+	public static final field BLOCK_END Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+	public static final field CONTENT Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+	public static fun values ()[Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+}
+
+public final class org/commonmark/ext/front/matter/parser/RawContentParser : org/commonmark/ext/front/matter/parser/FrontMatterParser {
+	public fun <init> ()V
+	public fun onEndingSeparator (Lorg/commonmark/ext/front/matter/YamlFrontMatterBlock;Lorg/commonmark/parser/SourceLine;)Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+	public fun onNextLine (Lorg/commonmark/ext/front/matter/YamlFrontMatterBlock;Lorg/commonmark/parser/SourceLine;)V
+}
+
+public final class org/commonmark/ext/front/matter/parser/RawContentParser$Factory : org/commonmark/ext/front/matter/parser/FrontMatterParser$Factory {
+	public fun <init> ()V
+	public fun create ()Lorg/commonmark/ext/front/matter/parser/FrontMatterParser;
+}
+
+public final class org/commonmark/ext/front/matter/parser/YamlSubsetParser : org/commonmark/ext/front/matter/parser/FrontMatterParser {
+	public fun <init> ()V
+	public fun onEndingSeparator (Lorg/commonmark/ext/front/matter/YamlFrontMatterBlock;Lorg/commonmark/parser/SourceLine;)Lorg/commonmark/ext/front/matter/parser/FrontMatterParser$SeparatorRole;
+	public fun onNextLine (Lorg/commonmark/ext/front/matter/YamlFrontMatterBlock;Lorg/commonmark/parser/SourceLine;)V
+}
+
+public final class org/commonmark/ext/front/matter/parser/YamlSubsetParser$Factory : org/commonmark/ext/front/matter/parser/FrontMatterParser$Factory {
+	public fun <init> ()V
+	public fun create ()Lorg/commonmark/ext/front/matter/parser/FrontMatterParser;
 }
 

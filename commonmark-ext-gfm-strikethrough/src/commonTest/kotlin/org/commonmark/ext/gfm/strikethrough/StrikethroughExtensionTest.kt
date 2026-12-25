@@ -6,6 +6,9 @@ import org.commonmark.renderer.markdown.MarkdownRenderer
 import org.commonmark.renderer.text.TextContentRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class StrikethroughExtensionTest {
     private val extensions = listOf(StrikethroughExtension.create())
@@ -42,6 +45,24 @@ class StrikethroughExtensionTest {
             "~a~~",
             "\\~a\\~\\~\n"
         )
+    }
+
+    @Test
+    fun longerRunInsideIsText() {
+        assertRendered(
+            "~a b~~~~ c~",
+            "<p><del>a b~~~~ c</del></p>\n",
+            "/a b~~~~ c/",
+            "~a b\\~\\~\\~\\~ c~\n"
+        )
+    }
+
+    @Test
+    fun manyDelimitersAreFast() {
+        val source = "_a b*c~d ".repeat(50_000)
+        val time = measureTime { parser.parse(source) }
+        // Without the limit on the search for openers, it takes much longer than this
+        assertTrue(time < 10.seconds, "Took $time")
     }
 
     private fun assertRendered(markdown: String, html: String, text: String, renderedMarkdown: String) {

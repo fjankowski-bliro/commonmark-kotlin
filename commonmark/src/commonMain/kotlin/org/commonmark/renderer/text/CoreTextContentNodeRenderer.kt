@@ -1,8 +1,5 @@
 package org.commonmark.renderer.text
 
-import org.commonmark.internal.renderer.text.BulletListHolder
-import org.commonmark.internal.renderer.text.ListHolder
-import org.commonmark.internal.renderer.text.OrderedListHolder
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.BlockQuote
 import org.commonmark.node.BulletList
@@ -158,18 +155,25 @@ open class CoreTextContentNodeRenderer(protected val context: TextContentNodeRen
     override fun visit(listItem: ListItem) {
         if (listHolder != null && listHolder is OrderedListHolder) {
             val orderedListHolder = listHolder as OrderedListHolder
-            val indent = if (stripNewlines()) "" else orderedListHolder.indent
-            textContent.write((indent + orderedListHolder.counter + orderedListHolder.delimiter) + " ")
+            val marker = "${orderedListHolder.counter}${orderedListHolder.delimiter} "
+            textContent.write(marker)
+            textContent.pushPrefix(" ".repeat(marker.length))
             visitChildren(listItem)
             textContent.block()
+            textContent.popPrefix()
             orderedListHolder.increaseCounter()
         } else if (listHolder != null && listHolder is BulletListHolder) {
             val bulletListHolder: BulletListHolder = listHolder as BulletListHolder
             if (!stripNewlines()) {
-                textContent.write((bulletListHolder.indent + bulletListHolder.marker) + " ")
+                val marker = "${bulletListHolder.marker} "
+                textContent.write(marker)
+                textContent.pushPrefix(" ".repeat(marker.length))
             }
             visitChildren(listItem)
             textContent.block()
+            if (!stripNewlines()) {
+                textContent.popPrefix()
+            }
         }
     }
 
@@ -250,6 +254,22 @@ open class CoreTextContentNodeRenderer(protected val context: TextContentNodeRen
 
     private fun stripNewlines(): Boolean {
         return context.lineBreakRendering() === LineBreakRendering.STRIP
+    }
+
+    private abstract class ListHolder(val parent: ListHolder?)
+
+    private class BulletListHolder(parent: ListHolder?, list: BulletList) : ListHolder(parent) {
+        val marker: String? = list.marker
+    }
+
+    private class OrderedListHolder(parent: ListHolder?, list: OrderedList) : ListHolder(parent) {
+        val delimiter: String = list.markerDelimiter ?: "."
+        var counter: Int = list.markerStartNumber ?: 1
+            private set
+
+        fun increaseCounter() {
+            counter++
+        }
     }
 
     companion object {

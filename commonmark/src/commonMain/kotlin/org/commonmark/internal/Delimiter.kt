@@ -18,6 +18,9 @@ internal class Delimiter(
     private val originalLength: Int = characters.size
     var next: Delimiter? = null
 
+    /** Increases from one delimiter to the next, also after the ones between them have been removed. */
+    val order: Int = (previous?.order ?: -1) + 1
+
     override fun canOpen(): Boolean {
         return canOpen
     }

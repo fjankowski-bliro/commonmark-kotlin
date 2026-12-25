@@ -2,6 +2,7 @@ package org.commonmark.ext.task.list.items
 
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
+import org.commonmark.renderer.markdown.MarkdownRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,6 +23,13 @@ class TaskListItemsExtensionTest {
     @Test
     fun nonBreakingSpaceIsNoCheckbox() {
         assertRendered("- [\u00A0] a", "<ul>\n<li>[\u00A0] a</li>\n</ul>\n")
+    }
+
+    @Test
+    fun markdownRoundTrip() {
+        val markdown = "- [x] a **b**\n- [ ] c\n  - [x] d\n- e\n\n1. [ ] f\n"
+        val renderer = MarkdownRenderer.builder().extensions(extensions).build()
+        assertEquals(markdown, renderer.render(parser.parse(markdown)))
     }
 
     private fun assertRendered(markdown: String, expected: String) {

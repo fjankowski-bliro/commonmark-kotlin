@@ -6,6 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.fjankowski-bliro:commonmark-ext-autolink>
+final enum class org.commonmark.ext.autolink/AutolinkType : kotlin/Enum<org.commonmark.ext.autolink/AutolinkType> { // org.commonmark.ext.autolink/AutolinkType|null[0]
+    enum entry EMAIL // org.commonmark.ext.autolink/AutolinkType.EMAIL|null[0]
+    enum entry URL // org.commonmark.ext.autolink/AutolinkType.URL|null[0]
+    enum entry WWW // org.commonmark.ext.autolink/AutolinkType.WWW|null[0]
+
+    final val entries // org.commonmark.ext.autolink/AutolinkType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.commonmark.ext.autolink/AutolinkType> // org.commonmark.ext.autolink/AutolinkType.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.commonmark.ext.autolink/AutolinkType // org.commonmark.ext.autolink/AutolinkType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.commonmark.ext.autolink/AutolinkType> // org.commonmark.ext.autolink/AutolinkType.values|values#static(){}[0]
+}
+
 final enum class org.nibor.autolink/LinkType : kotlin/Enum<org.nibor.autolink/LinkType> { // org.nibor.autolink/LinkType|null[0]
     enum entry EMAIL // org.nibor.autolink/LinkType.EMAIL|null[0]
     enum entry URL // org.nibor.autolink/LinkType.URL|null[0]
@@ -37,7 +49,16 @@ abstract interface org.nibor.autolink/Span { // org.nibor.autolink/Span|null[0]
 final class org.commonmark.ext.autolink/AutolinkExtension : org.commonmark.parser/Parser.ParserExtension { // org.commonmark.ext.autolink/AutolinkExtension|null[0]
     final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.autolink/AutolinkExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
 
+    final class Builder { // org.commonmark.ext.autolink/AutolinkExtension.Builder|null[0]
+        constructor <init>() // org.commonmark.ext.autolink/AutolinkExtension.Builder.<init>|<init>(){}[0]
+
+        final fun build(): org.commonmark/Extension // org.commonmark.ext.autolink/AutolinkExtension.Builder.build|build(){}[0]
+        final fun linkTypes(kotlin.collections/Set<org.commonmark.ext.autolink/AutolinkType>): org.commonmark.ext.autolink/AutolinkExtension.Builder // org.commonmark.ext.autolink/AutolinkExtension.Builder.linkTypes|linkTypes(kotlin.collections.Set<org.commonmark.ext.autolink.AutolinkType>){}[0]
+        final fun linkTypes(kotlin/Array<out org.commonmark.ext.autolink/AutolinkType>...): org.commonmark.ext.autolink/AutolinkExtension.Builder // org.commonmark.ext.autolink/AutolinkExtension.Builder.linkTypes|linkTypes(kotlin.Array<out|org.commonmark.ext.autolink.AutolinkType>...){}[0]
+    }
+
     final object Companion { // org.commonmark.ext.autolink/AutolinkExtension.Companion|null[0]
+        final fun builder(): org.commonmark.ext.autolink/AutolinkExtension.Builder // org.commonmark.ext.autolink/AutolinkExtension.Companion.builder|builder(){}[0]
         final fun create(): org.commonmark/Extension // org.commonmark.ext.autolink/AutolinkExtension.Companion.create|create(){}[0]
     }
 }

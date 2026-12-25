@@ -144,6 +144,20 @@ class LatexExtensionTest {
     }
 
     @Test
+    fun textAfterTheEndMarkerAtTheNestingLimit() {
+        val html = HtmlRenderer.builder().extensions(extensions).build()
+        for (quotes in 0..2) {
+            // The formula is the last block that can be opened
+            val parser = Parser.builder().extensions(extensions).maxOpenBlockParsers(quotes + 1).build()
+            val prefix = "> ".repeat(quotes)
+            assertEquals(
+                "<blockquote>\n".repeat(quotes) + "<p>\\[x\\]</p>\n<p>after</p>\n" + "</blockquote>\n".repeat(quotes),
+                html.render(parser.parse("$prefix\\[\n${prefix}x\n$prefix\\] after"))
+            )
+        }
+    }
+
+    @Test
     fun sourceSpansIncludeTheEndMarkerButNotTheTextAfterIt() {
         val parser = Parser.builder().extensions(extensions).includeSourceSpans(IncludeSourceSpans.BLOCKS).build()
         val quote = parser.parse("> $DD\n> x\n> $DD where").firstChild!!

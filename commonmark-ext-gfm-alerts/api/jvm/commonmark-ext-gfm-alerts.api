@@ -1,0 +1,33 @@
+public final class org/commonmark/ext/gfm/alerts/Alert : org/commonmark/node/CustomBlock {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getType ()Ljava/lang/String;
+	public final fun hasBody ()Z
+}
+
+public final class org/commonmark/ext/gfm/alerts/AlertTitle : org/commonmark/node/CustomNode {
+	public fun <init> ()V
+}
+
+public final class org/commonmark/ext/gfm/alerts/AlertsExtension : org/commonmark/parser/Parser$ParserExtension, org/commonmark/renderer/html/HtmlRenderer$HtmlRendererExtension, org/commonmark/renderer/markdown/MarkdownRenderer$MarkdownRendererExtension, org/commonmark/renderer/text/TextContentRenderer$TextContentRendererExtension {
+	public static final field Companion Lorg/commonmark/ext/gfm/alerts/AlertsExtension$Companion;
+	public fun extend (Lorg/commonmark/parser/Parser$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/html/HtmlRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;)V
+	public fun extend (Lorg/commonmark/renderer/text/TextContentRenderer$Builder;)V
+}
+
+public final class org/commonmark/ext/gfm/alerts/AlertsExtension$Builder {
+	public fun <init> ()V
+	public final fun addCustomType (Ljava/lang/String;Ljava/lang/String;)Lorg/commonmark/ext/gfm/alerts/AlertsExtension$Builder;
+	public final fun allowCustomTitles (Z)Lorg/commonmark/ext/gfm/alerts/AlertsExtension$Builder;
+	public final fun allowNestedAlerts (Z)Lorg/commonmark/ext/gfm/alerts/AlertsExtension$Builder;
+	public final fun build ()Lorg/commonmark/Extension;
+	public final fun setAllowedTypes (Ljava/util/Map;)Lorg/commonmark/ext/gfm/alerts/AlertsExtension$Builder;
+}
+
+public final class org/commonmark/ext/gfm/alerts/AlertsExtension$Companion {
+	public final fun builder ()Lorg/commonmark/ext/gfm/alerts/AlertsExtension$Builder;
+	public final fun create ()Lorg/commonmark/Extension;
+	public final fun getSTANDARD_TYPES ()Ljava/util/Map;
+}
+

@@ -15,7 +15,6 @@ import org.commonmark.internal.util.LinkScanner
 import org.commonmark.node.HardLineBreak
 import org.commonmark.node.Node
 import org.commonmark.node.SoftLineBreak
-import org.commonmark.node.SourceSpans
 import org.commonmark.node.Text
 import org.commonmark.parser.InlineParser
 import org.commonmark.parser.InlineParserContext
@@ -30,6 +29,7 @@ import org.commonmark.parser.beta.Scanner
 import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.text.Characters
 import org.commonmark.type.BitSetWrapper
+import kotlin.math.max
 
 internal class InlineParserImpl(
     private val context: InlineParserContext
@@ -39,6 +39,7 @@ internal class InlineParserImpl(
     private val linkProcessors: List<LinkProcessor>
     private val specialCharacters: BitSetWrapper
     private val linkMarkers: BitSetWrapper
+    private val maxInlineNesting = context.maxInlineNesting
 
     private lateinit var inlineParsers: Map<Char, List<InlineContentParser>>
     private lateinit var scanner: Scanner
@@ -136,6 +137,11 @@ internal class InlineParserImpl(
     }
 
     private fun text(sourceLines: SourceLines): Text {
+        val parts = sourceLines.lines.singleOrNull()?.joinedLines.orEmpty()
+        if (parts.size > 1) {
+            val texts = parts.map { text(SourceLines.of(it)) }
+            return texts[0].also { it.append(texts.drop(1), includeSourceSpans) }
+        }
         val text = Text(sourceLines.content)
         text.sourceSpans = sourceLines.sourceSpans
         return text
@@ -356,8 +362,6 @@ internal class InlineParserImpl(
         //   - Collapsed: `[foo][]`    (foo is both the text and label)
         //   - Shortcut:  `[foo]`      (foo is both the text and label)
 
-        val text = scanner.getSource(opener.contentPosition, beforeClose).content
-
         // Starting position is after the closing `]`
         val afterClose = scanner.position
 
@@ -367,7 +371,8 @@ internal class InlineParserImpl(
             return LinkInfoImpl(
                 opener.markerNode,
                 opener.bracketNode,
-                text,
+                opener.contentPosition,
+                beforeClose,
                 null,
                 destinationTitle.destination,
                 destinationTitle.title,
@@ -397,7 +402,8 @@ internal class InlineParserImpl(
         return LinkInfoImpl(
             opener.markerNode,
             opener.bracketNode,
-            text,
+            opener.contentPosition,
+            beforeClose,
             label,
             null,
             null,
@@ -405,7 +411,19 @@ internal class InlineParserImpl(
         )
     }
 
-    private fun wrapBracket(opener: Bracket, wrapperNode: Node, includeMarker: Boolean): Node {
+    private fun wrapBracket(opener: Bracket, wrapperNode: Node, includeMarker: Boolean): Node? {
+        // Wrapping this content would nest it one level deeper. Images can contain images, so without a limit input like
+        // "![".repeat(n) + "x" + "](u)".repeat(n) nests arbitrarily deep, same as for delimiters. Bail out before changing
+        // anything; the caller then treats the brackets as plain text.
+        //
+        // Note that this can under-count by whatever nesting the processDelimiters call below adds to the content
+        // afterwards (e.g. "[*a*](u)" with a limit of 1 still wraps, resulting in depth 2). That's bounded: the depth
+        // recorded at the end of this method is exact by then, so anything wrapping the result sees the true depth, and
+        // the tree can exceed the limit by at most one level.
+        if (opener.contentNestingDepth >= maxInlineNesting) {
+            return null
+        }
+
         // Add all nodes between the opening bracket and now (closing bracket) as child nodes of the link
         var n = opener.bracketNode?.next
         while (n != null) {
@@ -432,6 +450,11 @@ internal class InlineParserImpl(
         }
         opener.bracketNode?.unlink()
         removeLastBracket()
+
+        // Record the depth after removing the bracket, so that it counts towards the content of the enclosing bracket (if
+        // any) instead of this one. Note that processDelimiters above may have nested the content further, which
+        // contentNestingDepth includes by now.
+        recordNestingDepth(wrapperNode, opener.contentNestingDepth + 1)
 
         // Links within links are not allowed. We found this link, so there can be no other link around it.
         if (opener.markerNode == null) {
@@ -464,6 +487,8 @@ internal class InlineParserImpl(
             n = next
         }
 
+        recordNestingDepth(node, nestingDepthOfSiblings(node.firstChild, null) + 1)
+
         // Links within links are not allowed. We found this link, so there can be no other link around it.
         // This makes any syntax like `[foo]` behave the same as built-in links, e.g. footnotes.
         if (opener.markerNode == null || !includeMarker) {
@@ -493,13 +518,21 @@ internal class InlineParserImpl(
     }
 
     private fun removeLastBracket() {
-        lastBracket = lastBracket!!.previous
+        val bracket = lastBracket!!
+        val previous = bracket.previous
+        lastBracket = previous
+        // The content of the bracket is now part of the content of the enclosing one
+        if (previous != null) {
+            previous.contentNestingDepth = max(previous.contentNestingDepth, bracket.contentNestingDepth)
+        }
     }
 
     private fun parseLineBreak(): Node {
         scanner.next()
 
-        return if (trailingSpaces >= 2) {
+        val hard = trailingSpaces >= 2
+        trailingSpaces = 0
+        return if (hard) {
             HardLineBreak()
         } else {
             SoftLineBreak()
@@ -535,8 +568,10 @@ internal class InlineParserImpl(
             content = content.substring(0, end)
         }
 
-        val text = Text(content)
-        text.sourceSpans = source.sourceSpans
+        val text = text(source)
+        if (content.length < source.content.length) {
+            text.trimEnd(content.length)
+        }
         return text
     }
 
@@ -598,7 +633,26 @@ internal class InlineParserImpl(
     }
 
     private fun processDelimiters(stackBottom: Delimiter?) {
-        val openersBottom = hashMapOf<Char, Delimiter?>()
+        if (lastDelimiter === stackBottom) {
+            // Nothing to process. Without this, each link would walk through all the delimiters before it.
+            return
+        }
+
+        // Keep track of the bottom of each kind of opener to have a lower bound on search. This is the order of the
+        // delimiter and not the delimiter itself, because that can be removed and then the search wouldn't stop at it.
+        val openerBottoms = hashMapOf<DelimiterSearchKey, Int>()
+
+        // Some delimiter processors only consume part of a run per call (e.g. 2 characters for StrongEmphasis), so a run
+        // can be matched over and over, each time nesting the node just created one level deeper inside a new one. Input
+        // like "*".repeat(n) + "x" + "*".repeat(n) therefore nests as deep as the input is long, which would overflow the
+        // stack of any recursive consumer of the tree (e.g. a renderer).
+        //
+        // To limit that, a match is only allowed if the node it creates would be nested at most maxInlineNesting levels
+        // deep, which is one more than the deepest of the nodes it wraps (see Node.inlineNestingDepth). Measuring the
+        // content this way rather than tracking the delimiters themselves also covers nesting that builds up without any
+        // delimiter being reused, e.g. "*a ".repeat(n) + " b*".repeat(n), where each level uses a different pair of runs.
+        //
+        // Delimiters that can't be matched are left as plain text by the cleanup at the end of this method.
 
         // find first closer above stackBottom:
         var closer = lastDelimiter
@@ -607,27 +661,46 @@ internal class InlineParserImpl(
         }
         // move forward, looking for closers and handling each
         while (closer != null) {
-            val delimiterChar = closer.delimiterChar
-
-            val delimiterProcessor = delimiterProcessors[delimiterChar]
+            val delimiterProcessor = delimiterProcessors[closer.delimiterChar]
             if (!closer.canClose() || delimiterProcessor == null) {
                 closer = closer.next
                 continue
             }
 
+            // Also distinguish by length of run and whether closer can open. commonmark-java uses the length modulo 3, which
+            // is only enough for emphasis: for strikethrough, `~~~~` has no opener in `~a b~~~~ c~`, but the last `~` does.
+            // Longer runs still share a key, because a search for each length would be slow for runs of many lengths.
+            val length = closer.originalLength()
+            val lengthKey = if (length < 3) length else 3 + length % 3
+            val searchKey = DelimiterSearchKey(closer.delimiterChar, lengthKey, closer.canOpen())
+            val openerBottom = openerBottoms[searchKey] ?: -1
             val openingDelimiterChar = delimiterProcessor.openingCharacter
 
             // Found delimiter closer. Now look back for the first matching opener.
             var usedDelims = 0
             var openerFound = false
-            var potentialOpenerFound = false
+            var createdNode: Node? = null
             var opener = closer.previous
-            while (opener != null && opener !== stackBottom && opener !== openersBottom[delimiterChar]) {
+            // The content only grows as opener moves further back, so extend a running maximum instead of looking at the
+            // whole content again for every candidate, which would be quadratic
+            var contentEnd: Node = closer.closer
+            var contentDepth = 0
+            while (opener != null && opener !== stackBottom && opener.order > openerBottom) {
+                contentDepth = max(contentDepth, nestingDepthOfSiblings(opener.opener.next, contentEnd))
+                contentEnd = opener.opener
+                if (contentDepth >= maxInlineNesting) {
+                    // Because the depth only grows as we move further back, no opener can match anymore
+                    break
+                }
+
                 if (opener.canOpen() && opener.delimiterChar == openingDelimiterChar) {
-                    potentialOpenerFound = true
                     usedDelims = delimiterProcessor.process(opener, closer)
                     if (usedDelims > 0) {
                         openerFound = true
+                        // The node process() just created is conventionally inserted right after the opener's innermost
+                        // remaining character (all built-in and extension DelimiterProcessors follow this); grab it now,
+                        // before the character removal below unlinks that very character.
+                        createdNode = opener.opener.next
                         break
                     }
                 }
@@ -635,20 +708,12 @@ internal class InlineParserImpl(
             }
 
             if (!openerFound) {
-                if (!potentialOpenerFound) {
-                    // Set a lower bound for future searches for openers.
-                    // Only do this when we didn't even have a potential
-                    // opener (one that matches the character and can open).
-                    // If an opener was rejected because of the number of
-                    // delimiters (e.g., because of the "multiple of 3" rule),
-                    // we want to consider it next time because the number
-                    // of delimiters can change as we continue processing.
-                    openersBottom.put(delimiterChar, closer.previous)
-                    if (!closer.canOpen()) {
-                        // We can remove a closer that can't be an opener,
-                        // once we've seen there's no matching opener:
-                        removeDelimiterKeepNode(closer)
-                    }
+                // Set lower bound for future searches for openers
+                openerBottoms[searchKey] = closer.previous?.order ?: -1
+                if (!closer.canOpen()) {
+                    // We can remove a closer that can't be an opener,
+                    // once we've seen there's no matching opener:
+                    removeDelimiterKeepNode(closer)
                 }
                 closer = closer.next
                 continue
@@ -666,6 +731,10 @@ internal class InlineParserImpl(
 
             removeDelimitersBetween(opener, closer)
 
+            if (createdNode != null) {
+                recordNestingDepth(createdNode, contentDepth + 1)
+            }
+
             // No delimiter characters left to process, so we can remove the delimiter and the now empty node.
             if (opener!!.length() == 0) {
                 removeDelimiterAndNodes(opener)
@@ -682,6 +751,30 @@ internal class InlineParserImpl(
         while (lastDelimiter != null && lastDelimiter !== stackBottom) {
             removeDelimiterKeepNode(lastDelimiter!!)
         }
+    }
+
+    /**
+     * Remember how deeply nested a node we just created is, so that anything wrapping it later sees the depth it
+     * contributes: an enclosing delimiter pair looks it up via [nestingDepthOfSiblings], an enclosing bracket via the
+     * running maximum in [Bracket.contentNestingDepth].
+     */
+    private fun recordNestingDepth(node: Node, depth: Int) {
+        node.inlineNestingDepth = depth
+        lastBracket?.let { it.contentNestingDepth = max(it.contentNestingDepth, depth) }
+    }
+
+    /**
+     * The deepest recorded nesting depth among the siblings starting at [first], up to (excluding) [end] (or to the last
+     * sibling if [end] is null). Their descendants don't need to be inspected, each depth already accounts for those.
+     */
+    private fun nestingDepthOfSiblings(first: Node?, end: Node?): Int {
+        var depth = 0
+        var node = first
+        while (node != null && node !== end) {
+            depth = max(depth, node.inlineNestingDepth)
+            node = node.next
+        }
+        return depth
     }
 
     private fun removeDelimitersBetween(opener: Delimiter?, closer: Delimiter) {
@@ -727,66 +820,60 @@ internal class InlineParserImpl(
             return
         }
 
-        mergeTextNodesInclusive(node.firstChild, node.lastChild)
+        // Merge adjacent text nodes among the children of the node and all its descendants. This is not recursive so that
+        // deeply nested content can't overflow the stack.
+        val parents = ArrayDeque<Node>()
+        parents.addLast(node)
+        while (!parents.isEmpty()) {
+            mergeTextNodes(parents.removeLast(), parents)
+        }
     }
 
-    private fun mergeTextNodesInclusive(fromNode: Node?, toNode: Node?) {
+    /**
+     * Merge the adjacent text nodes among the children of [parent], and add the children that have children to [parents].
+     */
+    private fun mergeTextNodes(parent: Node, parents: ArrayDeque<Node>) {
         var first: Text? = null
         var last: Text? = null
-        var length = 0
 
-        var node = fromNode
+        var node = parent.firstChild
         while (node != null) {
             if (node is Text) {
                 val text = node
                 if (first == null) {
                     first = text
                 }
-                length += text.literal.length
                 last = text
             } else {
-                mergeIfNeeded(first, last, length)
+                mergeIfNeeded(first, last)
                 first = null
                 last = null
-                length = 0
 
-                mergeChildTextNodes(node)
-            }
-            if (node === toNode) {
-                break
+                if (node.firstChild != null) {
+                    parents.addLast(node)
+                }
             }
             node = node.next
         }
 
-        mergeIfNeeded(first, last, length)
+        mergeIfNeeded(first, last)
     }
 
-    private fun mergeIfNeeded(first: Text?, last: Text?, textLength: Int) {
+    private fun mergeIfNeeded(first: Text?, last: Text?) {
         if (first != null && last != null && first !== last) {
-            val sb = StringBuilder(textLength)
-            sb.append(first.literal)
-            var sourceSpans: SourceSpans? = null
-            if (includeSourceSpans) {
-                sourceSpans = SourceSpans()
-                sourceSpans.addAll(first.sourceSpans)
-            }
+            val others = mutableListOf<Text>()
             var node = first.next
             val stop = last.next
             while (node !== stop) {
-                sb.append((node as Text).literal)
-                sourceSpans?.addAll(node.sourceSpans)
-
-                val unlink = node
+                others.add(node as Text)
                 node = node.next
-                unlink.unlink()
             }
-            val literal = sb.toString()
-            first.literal = literal
-            if (sourceSpans != null) {
-                first.sourceSpans = sourceSpans.sourceSpans
-            }
+            others.forEach { it.unlink() }
+            first.append(others, includeSourceSpans)
         }
     }
+
+    private data class DelimiterSearchKey(val delimiterChar: Char, val lengthKey: Int, val canOpen: Boolean)
 
     private class DelimiterData(
         val characters: MutableList<Text>,
@@ -802,12 +889,15 @@ internal class InlineParserImpl(
     private class LinkInfoImpl(
         private val marker: Text?,
         private val openingBracket: Text?,
-        private val text: String,
+        private val textStart: Position,
+        private val textEnd: Position,
         private val label: String?,
         private val destination: String?,
         private val title: String?,
         private val afterTextBracket: Position
     ) : LinkInfo {
+        // Only extracted when needed, because doing that for every bracket would be quadratic for nested brackets
+        private var text: String? = null
 
         override fun marker(): Text? {
             return marker
@@ -817,8 +907,8 @@ internal class InlineParserImpl(
             return openingBracket
         }
 
-        override fun text(): String {
-            return text
+        override fun text(scanner: Scanner): String {
+            return text ?: scanner.getSource(textStart, textEnd).content.also { text = it }
         }
 
         override fun label(): String? {

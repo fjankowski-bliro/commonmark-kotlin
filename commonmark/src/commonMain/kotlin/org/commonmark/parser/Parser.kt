@@ -39,6 +39,8 @@ class Parser private constructor(builder: Builder) {
     private val inlineParserFactory: InlineParserFactory = builder.getOrCreateInlineParserFactory()
     private val postProcessors: List<PostProcessor> = builder.postProcessors
     private val includeSourceSpans: IncludeSourceSpans = builder.includeSourceSpans
+    private val maxOpenBlockParsers: Int = builder.maxOpenBlockParsers
+    private val maxInlineNesting: Int = builder.maxInlineNesting
 
     init {
         // Try to construct an inline parser. Invalid configuration might result in an exception, which we want to
@@ -48,6 +50,7 @@ class Parser private constructor(builder: Builder) {
             delimiterProcessors,
             linkProcessors,
             linkMarkers,
+            maxInlineNesting,
             Definitions()
         )
         this.inlineParserFactory.create(context)
@@ -97,7 +100,7 @@ class Parser private constructor(builder: Builder) {
     private fun createDocumentParser(): DocumentParser {
         return DocumentParser(
             blockParserFactories, inlineParserFactory, inlineContentParserFactories,
-            delimiterProcessors, linkProcessors, linkMarkers, includeSourceSpans
+            delimiterProcessors, linkProcessors, linkMarkers, includeSourceSpans, maxOpenBlockParsers, maxInlineNesting
         )
     }
 
@@ -124,6 +127,8 @@ class Parser private constructor(builder: Builder) {
             DocumentParser.defaultBlockParserTypes
         internal var inlineParserFactory: InlineParserFactory? = null
         internal var includeSourceSpans: IncludeSourceSpans = IncludeSourceSpans.NONE
+        internal var maxOpenBlockParsers: Int = 100
+        internal var maxInlineNesting: Int = 100
 
         /**
          * @return the configured [Parser]
@@ -193,6 +198,51 @@ class Parser private constructor(builder: Builder) {
          */
         fun includeSourceSpans(includeSourceSpans: IncludeSourceSpans): Builder {
             this.includeSourceSpans = includeSourceSpans
+            return this
+        }
+
+        /**
+         * Limit how many block parsers may be open at once while parsing.
+         *
+         * Once the limit is reached, additional block starts are treated as plain text instead of creating deeper nested
+         * block structure. The document root parser is not counted.
+         *
+         * The default is 100; use [Int.MAX_VALUE] for no limit.
+         *
+         * @param maxOpenBlockParsers maximum number of open non-document block parsers, must be zero or greater
+         * @return `this`
+         */
+        fun maxOpenBlockParsers(maxOpenBlockParsers: Int): Builder {
+            require(maxOpenBlockParsers >= 0) { "maxOpenBlockParsers must be >= 0" }
+            this.maxOpenBlockParsers = maxOpenBlockParsers
+            return this
+        }
+
+        /**
+         * Limit how deeply inline nodes may nest inside each other while parsing, to protect against malicious input.
+         * This covers emphasis-like delimiters (e.g. `*` or the ins extension's `+`) as well as images, both of which can
+         * nest arbitrarily deep for a small amount of input:
+         *
+         *  * Some delimiter processors only consume part of a run of delimiters at a time (e.g. two `*` characters for
+         *    [org.commonmark.node.StrongEmphasis]), so a run of delimiters around a single character can nest one level
+         *    deeper for each pair that's consumed, as in `"*".repeat(n) + "x" + "*".repeat(n)`.
+         *  * Images can contain images, as in `"![".repeat(n) + "x" + "](u)".repeat(n)`.
+         *
+         * Once the limit is reached, the delimiters or brackets that would nest another level are treated as plain text
+         * instead. Note that the limit applies to the nesting of the resulting nodes, no matter which of the above (or
+         * which combination of them) produced it.
+         *
+         * Deeply nested inline nodes are a problem for any code that walks the resulting tree recursively, such as the
+         * renderers in this library, which would otherwise overflow the stack.
+         *
+         * The default is 100; use [Int.MAX_VALUE] for no limit.
+         *
+         * @param maxInlineNesting maximum nesting depth of inline nodes, must be zero or greater
+         * @return `this`
+         */
+        fun maxInlineNesting(maxInlineNesting: Int): Builder {
+            require(maxInlineNesting >= 0) { "maxInlineNesting must be >= 0" }
+            this.maxInlineNesting = maxInlineNesting
             return this
         }
 

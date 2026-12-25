@@ -22,7 +22,7 @@ internal object Html5Entities {
 
             try {
                 val codePoint = value.toInt(base)
-                if (codePoint == 0) {
+                if (codePoint == 0 || codePoint in Char.MIN_SURROGATE.code..Char.MAX_SURROGATE.code) {
                     return "\uFFFD"
                 }
                 return codePoint.toChars().concatToString()

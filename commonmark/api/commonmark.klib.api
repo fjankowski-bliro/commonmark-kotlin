@@ -84,7 +84,7 @@ abstract interface org.commonmark.parser.beta/LinkInfo { // org.commonmark.parse
     abstract fun label(): kotlin/String? // org.commonmark.parser.beta/LinkInfo.label|label(){}[0]
     abstract fun marker(): org.commonmark.node/Text? // org.commonmark.parser.beta/LinkInfo.marker|marker(){}[0]
     abstract fun openingBracket(): org.commonmark.node/Text? // org.commonmark.parser.beta/LinkInfo.openingBracket|openingBracket(){}[0]
-    abstract fun text(): kotlin/String // org.commonmark.parser.beta/LinkInfo.text|text(){}[0]
+    abstract fun text(org.commonmark.parser.beta/Scanner): kotlin/String // org.commonmark.parser.beta/LinkInfo.text|text(org.commonmark.parser.beta.Scanner){}[0]
     abstract fun title(): kotlin/String? // org.commonmark.parser.beta/LinkInfo.title|title(){}[0]
 }
 
@@ -192,6 +192,8 @@ abstract interface org.commonmark.parser/InlineParserContext { // org.commonmark
         abstract fun <get-customLinkMarkers>(): kotlin.collections/Set<kotlin/Char> // org.commonmark.parser/InlineParserContext.customLinkMarkers.<get-customLinkMarkers>|<get-customLinkMarkers>(){}[0]
     abstract val customLinkProcessors // org.commonmark.parser/InlineParserContext.customLinkProcessors|{}customLinkProcessors[0]
         abstract fun <get-customLinkProcessors>(): kotlin.collections/List<org.commonmark.parser.beta/LinkProcessor> // org.commonmark.parser/InlineParserContext.customLinkProcessors.<get-customLinkProcessors>|<get-customLinkProcessors>(){}[0]
+    abstract val maxInlineNesting // org.commonmark.parser/InlineParserContext.maxInlineNesting|{}maxInlineNesting[0]
+        abstract fun <get-maxInlineNesting>(): kotlin/Int // org.commonmark.parser/InlineParserContext.maxInlineNesting.<get-maxInlineNesting>|<get-maxInlineNesting>(){}[0]
 
     abstract fun <#A1: kotlin/Any> getDefinition(kotlin.reflect/KClass<#A1>, kotlin/String): #A1? // org.commonmark.parser/InlineParserContext.getDefinition|getDefinition(kotlin.reflect.KClass<0:0>;kotlin.String){0§<kotlin.Any>}[0]
     abstract fun getLinkReferenceDefinition(kotlin/String): org.commonmark.node/LinkReferenceDefinition? // org.commonmark.parser/InlineParserContext.getLinkReferenceDefinition|getLinkReferenceDefinition(kotlin.String){}[0]
@@ -682,6 +684,7 @@ final class org.commonmark.node/Text : org.commonmark.node/Node { // org.commonm
         final fun <set-literal>(kotlin/String) // org.commonmark.node/Text.literal.<set-literal>|<set-literal>(kotlin.String){}[0]
 
     final fun accept(org.commonmark.node/Visitor) // org.commonmark.node/Text.accept|accept(org.commonmark.node.Visitor){}[0]
+    final fun subText(kotlin/Int, kotlin/Int): org.commonmark.node/Text // org.commonmark.node/Text.subText|subText(kotlin.Int;kotlin.Int){}[0]
 }
 
 final class org.commonmark.node/ThematicBreak : org.commonmark.node/Block { // org.commonmark.node/ThematicBreak|null[0]
@@ -694,11 +697,15 @@ final class org.commonmark.node/ThematicBreak : org.commonmark.node/Block { // o
     final fun accept(org.commonmark.node/Visitor) // org.commonmark.node/ThematicBreak.accept|accept(org.commonmark.node.Visitor){}[0]
 }
 
-final class org.commonmark.parser.beta/Position { // org.commonmark.parser.beta/Position|null[0]
+final class org.commonmark.parser.beta/Position : kotlin/Comparable<org.commonmark.parser.beta/Position> { // org.commonmark.parser.beta/Position|null[0]
     final val index // org.commonmark.parser.beta/Position.index|{}index[0]
         final fun <get-index>(): kotlin/Int // org.commonmark.parser.beta/Position.index.<get-index>|<get-index>(){}[0]
     final val lineIndex // org.commonmark.parser.beta/Position.lineIndex|{}lineIndex[0]
         final fun <get-lineIndex>(): kotlin/Int // org.commonmark.parser.beta/Position.lineIndex.<get-lineIndex>|<get-lineIndex>(){}[0]
+
+    final fun compareTo(org.commonmark.parser.beta/Position): kotlin/Int // org.commonmark.parser.beta/Position.compareTo|compareTo(org.commonmark.parser.beta.Position){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.commonmark.parser.beta/Position.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.commonmark.parser.beta/Position.hashCode|hashCode(){}[0]
 }
 
 final class org.commonmark.parser.beta/Scanner { // org.commonmark.parser.beta/Scanner|null[0]
@@ -708,6 +715,8 @@ final class org.commonmark.parser.beta/Scanner { // org.commonmark.parser.beta/S
 
     final fun find(kotlin/Char): kotlin/Int // org.commonmark.parser.beta/Scanner.find|find(kotlin.Char){}[0]
     final fun find(org.commonmark.text/CharMatcher): kotlin/Int // org.commonmark.parser.beta/Scanner.find|find(org.commonmark.text.CharMatcher){}[0]
+    final fun findPrev(kotlin/Char, org.commonmark.parser.beta/Position): kotlin/Int // org.commonmark.parser.beta/Scanner.findPrev|findPrev(kotlin.Char;org.commonmark.parser.beta.Position){}[0]
+    final fun findPrev(org.commonmark.text/CharMatcher, org.commonmark.parser.beta/Position): kotlin/Int // org.commonmark.parser.beta/Scanner.findPrev|findPrev(org.commonmark.text.CharMatcher;org.commonmark.parser.beta.Position){}[0]
     final fun getSource(org.commonmark.parser.beta/Position, org.commonmark.parser.beta/Position): org.commonmark.parser/SourceLines // org.commonmark.parser.beta/Scanner.getSource|getSource(org.commonmark.parser.beta.Position;org.commonmark.parser.beta.Position){}[0]
     final fun hasNext(): kotlin/Boolean // org.commonmark.parser.beta/Scanner.hasNext|hasNext(){}[0]
     final fun match(org.commonmark.text/CharMatcher): kotlin/Int // org.commonmark.parser.beta/Scanner.match|match(org.commonmark.text.CharMatcher){}[0]
@@ -749,6 +758,8 @@ final class org.commonmark.parser/Parser { // org.commonmark.parser/Parser|null[
         final fun inlineParserFactory(org.commonmark.parser/InlineParserFactory?): org.commonmark.parser/Parser.Builder // org.commonmark.parser/Parser.Builder.inlineParserFactory|inlineParserFactory(org.commonmark.parser.InlineParserFactory?){}[0]
         final fun linkMarker(kotlin/Char): org.commonmark.parser/Parser.Builder // org.commonmark.parser/Parser.Builder.linkMarker|linkMarker(kotlin.Char){}[0]
         final fun linkProcessor(org.commonmark.parser.beta/LinkProcessor): org.commonmark.parser/Parser.Builder // org.commonmark.parser/Parser.Builder.linkProcessor|linkProcessor(org.commonmark.parser.beta.LinkProcessor){}[0]
+        final fun maxInlineNesting(kotlin/Int): org.commonmark.parser/Parser.Builder // org.commonmark.parser/Parser.Builder.maxInlineNesting|maxInlineNesting(kotlin.Int){}[0]
+        final fun maxOpenBlockParsers(kotlin/Int): org.commonmark.parser/Parser.Builder // org.commonmark.parser/Parser.Builder.maxOpenBlockParsers|maxOpenBlockParsers(kotlin.Int){}[0]
         final fun postProcessor(org.commonmark.parser/PostProcessor): org.commonmark.parser/Parser.Builder // org.commonmark.parser/Parser.Builder.postProcessor|postProcessor(org.commonmark.parser.PostProcessor){}[0]
     }
 
@@ -766,6 +777,7 @@ final class org.commonmark.parser/SourceLine { // org.commonmark.parser/SourceLi
     final fun substring(kotlin/Int, kotlin/Int): org.commonmark.parser/SourceLine // org.commonmark.parser/SourceLine.substring|substring(kotlin.Int;kotlin.Int){}[0]
 
     final object Companion { // org.commonmark.parser/SourceLine.Companion|null[0]
+        final fun join(kotlin.collections/List<org.commonmark.parser/SourceLine>): org.commonmark.parser/SourceLine // org.commonmark.parser/SourceLine.Companion.join|join(kotlin.collections.List<org.commonmark.parser.SourceLine>){}[0]
         final fun of(kotlin/CharSequence, org.commonmark.node/SourceSpan?): org.commonmark.parser/SourceLine // org.commonmark.parser/SourceLine.Companion.of|of(kotlin.CharSequence;org.commonmark.node.SourceSpan?){}[0]
     }
 }
@@ -852,6 +864,7 @@ final class org.commonmark.renderer.markdown/MarkdownRenderer : org.commonmark.r
 
         final fun build(): org.commonmark.renderer.markdown/MarkdownRenderer // org.commonmark.renderer.markdown/MarkdownRenderer.Builder.build|build(){}[0]
         final fun extensions(kotlin.collections/Iterable<org.commonmark/Extension>): org.commonmark.renderer.markdown/MarkdownRenderer.Builder // org.commonmark.renderer.markdown/MarkdownRenderer.Builder.extensions|extensions(kotlin.collections.Iterable<org.commonmark.Extension>){}[0]
+        final fun lineSeparator(kotlin/String): org.commonmark.renderer.markdown/MarkdownRenderer.Builder // org.commonmark.renderer.markdown/MarkdownRenderer.Builder.lineSeparator|lineSeparator(kotlin.String){}[0]
         final fun nodeRendererFactory(org.commonmark.renderer.markdown/MarkdownNodeRendererFactory): org.commonmark.renderer.markdown/MarkdownRenderer.Builder // org.commonmark.renderer.markdown/MarkdownRenderer.Builder.nodeRendererFactory|nodeRendererFactory(org.commonmark.renderer.markdown.MarkdownNodeRendererFactory){}[0]
     }
 
@@ -862,6 +875,7 @@ final class org.commonmark.renderer.markdown/MarkdownRenderer : org.commonmark.r
 
 final class org.commonmark.renderer.markdown/MarkdownWriter { // org.commonmark.renderer.markdown/MarkdownWriter|null[0]
     constructor <init>(kotlin.text/Appendable) // org.commonmark.renderer.markdown/MarkdownWriter.<init>|<init>(kotlin.text.Appendable){}[0]
+    constructor <init>(kotlin.text/Appendable, kotlin/String) // org.commonmark.renderer.markdown/MarkdownWriter.<init>|<init>(kotlin.text.Appendable;kotlin.String){}[0]
 
     final var isAtLineStart // org.commonmark.renderer.markdown/MarkdownWriter.isAtLineStart|{}isAtLineStart[0]
         final fun <get-isAtLineStart>(): kotlin/Boolean // org.commonmark.renderer.markdown/MarkdownWriter.isAtLineStart.<get-isAtLineStart>|<get-isAtLineStart>(){}[0]
@@ -912,12 +926,15 @@ final class org.commonmark.renderer.text/TextContentWriter { // org.commonmark.r
     final fun block() // org.commonmark.renderer.text/TextContentWriter.block|block(){}[0]
     final fun colon() // org.commonmark.renderer.text/TextContentWriter.colon|colon(){}[0]
     final fun line() // org.commonmark.renderer.text/TextContentWriter.line|line(){}[0]
+    final fun popPrefix() // org.commonmark.renderer.text/TextContentWriter.popPrefix|popPrefix(){}[0]
     final fun popTight() // org.commonmark.renderer.text/TextContentWriter.popTight|popTight(){}[0]
+    final fun pushPrefix(kotlin/String) // org.commonmark.renderer.text/TextContentWriter.pushPrefix|pushPrefix(kotlin.String){}[0]
     final fun pushTight(kotlin/Boolean) // org.commonmark.renderer.text/TextContentWriter.pushTight|pushTight(kotlin.Boolean){}[0]
     final fun resetBlock() // org.commonmark.renderer.text/TextContentWriter.resetBlock|resetBlock(){}[0]
     final fun whitespace() // org.commonmark.renderer.text/TextContentWriter.whitespace|whitespace(){}[0]
     final fun write(kotlin/Char) // org.commonmark.renderer.text/TextContentWriter.write|write(kotlin.Char){}[0]
     final fun write(kotlin/String) // org.commonmark.renderer.text/TextContentWriter.write|write(kotlin.String){}[0]
+    final fun writePrefix(kotlin/String) // org.commonmark.renderer.text/TextContentWriter.writePrefix|writePrefix(kotlin.String){}[0]
     final fun writeStripped(kotlin/String) // org.commonmark.renderer.text/TextContentWriter.writeStripped|writeStripped(kotlin.String){}[0]
 }
 

@@ -33,6 +33,11 @@ interface InlineParserContext {
     val customLinkMarkers: Set<Char>
 
     /**
+     * @return the limit configured with [Parser.Builder.maxInlineNesting]
+     */
+    val maxInlineNesting: Int
+
+    /**
      * Look up a [LinkReferenceDefinition] for a given label.
      *
      *

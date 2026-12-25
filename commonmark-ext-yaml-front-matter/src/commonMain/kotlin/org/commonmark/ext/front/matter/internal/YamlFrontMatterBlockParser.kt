@@ -1,71 +1,28 @@
 package org.commonmark.ext.front.matter.internal
 
 import org.commonmark.ext.front.matter.YamlFrontMatterBlock
-import org.commonmark.ext.front.matter.YamlFrontMatterNode
+import org.commonmark.ext.front.matter.parser.FrontMatterParser
 import org.commonmark.node.Document
-import org.commonmark.parser.InlineParser
-import org.commonmark.parser.SourceLine
 import org.commonmark.parser.block.*
 
-internal class YamlFrontMatterBlockParser : AbstractBlockParser() {
-    private var inLiteral = false
-    private var currentKey: String? = null
-    private var currentValues: ArrayList<String> = ArrayList()
+internal class YamlFrontMatterBlockParser(private val frontMatterParser: FrontMatterParser) : AbstractBlockParser() {
     override val block: YamlFrontMatterBlock = YamlFrontMatterBlock()
 
-    override fun addLine(line: SourceLine) {
-    }
-
     override fun tryContinue(parserState: ParserState): BlockContinue {
-        val line = parserState.line.content
+        val line = parserState.line
 
-        if (REGEX_END.matches(line)) {
-            currentKey?.let { block.appendChild(YamlFrontMatterNode(it, currentValues)) }
-            return BlockContinue.finished()
+        if (REGEX_END.matches(line.content)) {
+            return when (frontMatterParser.onEndingSeparator(block, line)) {
+                FrontMatterParser.SeparatorRole.BLOCK_END -> BlockContinue.finished()
+                FrontMatterParser.SeparatorRole.CONTENT -> BlockContinue.atIndex(parserState.index)
+            }
         }
 
-        val metadataMatch = REGEX_METADATA.matchEntire(line)
-        if (metadataMatch != null) {
-            currentKey?.let { block.appendChild(YamlFrontMatterNode(it, currentValues)) }
-
-            inLiteral = false
-            currentKey = metadataMatch.groupValues[1]
-            currentValues = ArrayList()
-            val value = metadataMatch.groupValues[2]
-            if ("|" == value) {
-                inLiteral = true
-            } else if ("" != value) {
-                currentValues.add(parseString(value))
-            }
-
-            return BlockContinue.atIndex(parserState.index)
-        } else {
-            if (inLiteral) {
-                val literalMatch = REGEX_METADATA_LITERAL.matchEntire(line)
-                if (literalMatch != null) {
-                    val literalValue = literalMatch.groupValues[1].trim { it <= ' ' }
-                    if (currentValues.size == 1) {
-                        currentValues[0] = currentValues[0] + "\n" + literalValue
-                    } else {
-                        currentValues.add(literalValue)
-                    }
-                }
-            } else {
-                val listMatch = REGEX_METADATA_LIST.matchEntire(line)
-                if (listMatch != null) {
-                    val value = listMatch.groupValues[1]
-                    currentValues.add(parseString(value))
-                }
-            }
-
-            return BlockContinue.atIndex(parserState.index)
-        }
+        frontMatterParser.onNextLine(block, line)
+        return BlockContinue.atIndex(parserState.index)
     }
 
-    override fun parseInlines(inlineParser: InlineParser) {
-    }
-
-    class Factory : AbstractBlockParserFactory() {
+    class Factory(private val frontMatterParserFactory: FrontMatterParser.Factory) : AbstractBlockParserFactory() {
         override fun tryStart(
             state: ParserState,
             matchedBlockParser: MatchedBlockParser
@@ -76,7 +33,7 @@ internal class YamlFrontMatterBlockParser : AbstractBlockParser() {
             if (parentParser.block is Document && parentParser.block.firstChild == null &&
                 REGEX_BEGIN.matchEntire(line) != null
             ) {
-                return BlockStart.of(arrayOf(YamlFrontMatterBlockParser()))
+                return BlockStart.of(arrayOf(YamlFrontMatterBlockParser(frontMatterParserFactory.create())))
                     .atIndex(state.nextNonSpaceIndex)
             }
 
@@ -89,27 +46,7 @@ internal class YamlFrontMatterBlockParser : AbstractBlockParser() {
         private const val WS = "[ \\t\\n\\u000B\\f\\r]"
         private const val ANY = "[^\\n\\r\\u0085\\u2028\\u2029]"
 
-        private val REGEX_METADATA = Regex("^ {0,3}([A-Za-z0-9._-]+):$WS*($ANY*)")
-        private val REGEX_METADATA_LIST = Regex("^ +-$WS*($ANY*)")
-        private val REGEX_METADATA_LITERAL = Regex("^$WS*($ANY*)")
         private val REGEX_BEGIN = Regex("^-{3}($WS$ANY*)?")
         private val REGEX_END = Regex("^(-{3}|\\.{3})($WS$ANY*)?")
-
-        private fun parseString(s: String): String {
-            // Limited parsing of https://yaml.org/spec/1.2.2/#73-flow-scalar-styles
-            // We assume input is well-formed and otherwise treat it as a plain string. In a real
-            // parser, e.g. `'foo` would be invalid because it's missing a trailing `'`.
-            if (s.startsWith("'") && s.endsWith("'")) {
-                val inner = s.substring(1, s.length - 1)
-                return inner.replace("''", "'")
-            } else if (s.startsWith("\"") && s.endsWith("\"")) {
-                val inner = s.substring(1, s.length - 1)
-                // Only support escaped `\` and `"`, nothing else.
-                return inner.replace("\\\"", "\"")
-                    .replace("\\\\", "\\")
-            } else {
-                return s
-            }
-        }
     }
 }

@@ -1,0 +1,45 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fjankowski-bliro:commonmark-ext-gfm-alerts>
+final class org.commonmark.ext.gfm.alerts/Alert : org.commonmark.node/CustomBlock { // org.commonmark.ext.gfm.alerts/Alert|null[0]
+    constructor <init>(kotlin/String) // org.commonmark.ext.gfm.alerts/Alert.<init>|<init>(kotlin.String){}[0]
+
+    final val type // org.commonmark.ext.gfm.alerts/Alert.type|{}type[0]
+        final fun <get-type>(): kotlin/String // org.commonmark.ext.gfm.alerts/Alert.type.<get-type>|<get-type>(){}[0]
+
+    final fun hasBody(): kotlin/Boolean // org.commonmark.ext.gfm.alerts/Alert.hasBody|hasBody(){}[0]
+}
+
+final class org.commonmark.ext.gfm.alerts/AlertTitle : org.commonmark.node/CustomNode { // org.commonmark.ext.gfm.alerts/AlertTitle|null[0]
+    constructor <init>() // org.commonmark.ext.gfm.alerts/AlertTitle.<init>|<init>(){}[0]
+}
+
+final class org.commonmark.ext.gfm.alerts/AlertsExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension, org.commonmark.renderer.text/TextContentRenderer.TextContentRendererExtension { // org.commonmark.ext.gfm.alerts/AlertsExtension|null[0]
+    final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.gfm.alerts/AlertsExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
+    final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.gfm.alerts/AlertsExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.gfm.alerts/AlertsExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.text/TextContentRenderer.Builder) // org.commonmark.ext.gfm.alerts/AlertsExtension.extend|extend(org.commonmark.renderer.text.TextContentRenderer.Builder){}[0]
+
+    final class Builder { // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder|null[0]
+        constructor <init>() // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder.<init>|<init>(){}[0]
+
+        final fun addCustomType(kotlin/String, kotlin/String): org.commonmark.ext.gfm.alerts/AlertsExtension.Builder // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder.addCustomType|addCustomType(kotlin.String;kotlin.String){}[0]
+        final fun allowCustomTitles(kotlin/Boolean): org.commonmark.ext.gfm.alerts/AlertsExtension.Builder // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder.allowCustomTitles|allowCustomTitles(kotlin.Boolean){}[0]
+        final fun allowNestedAlerts(kotlin/Boolean): org.commonmark.ext.gfm.alerts/AlertsExtension.Builder // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder.allowNestedAlerts|allowNestedAlerts(kotlin.Boolean){}[0]
+        final fun build(): org.commonmark/Extension // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder.build|build(){}[0]
+        final fun setAllowedTypes(kotlin.collections/Map<kotlin/String, kotlin/String>): org.commonmark.ext.gfm.alerts/AlertsExtension.Builder // org.commonmark.ext.gfm.alerts/AlertsExtension.Builder.setAllowedTypes|setAllowedTypes(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    }
+
+    final object Companion { // org.commonmark.ext.gfm.alerts/AlertsExtension.Companion|null[0]
+        final val STANDARD_TYPES // org.commonmark.ext.gfm.alerts/AlertsExtension.Companion.STANDARD_TYPES|{}STANDARD_TYPES[0]
+            final fun <get-STANDARD_TYPES>(): kotlin.collections/Map<kotlin/String, kotlin/String> // org.commonmark.ext.gfm.alerts/AlertsExtension.Companion.STANDARD_TYPES.<get-STANDARD_TYPES>|<get-STANDARD_TYPES>(){}[0]
+
+        final fun builder(): org.commonmark.ext.gfm.alerts/AlertsExtension.Builder // org.commonmark.ext.gfm.alerts/AlertsExtension.Companion.builder|builder(){}[0]
+        final fun create(): org.commonmark/Extension // org.commonmark.ext.gfm.alerts/AlertsExtension.Companion.create|create(){}[0]
+    }
+}

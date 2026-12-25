@@ -7,7 +7,7 @@ import org.commonmark.renderer.text.TextContentRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Rendering of nested blocks to Markdown and text. The expected results are from commonmark-java 0.26.0. */
+/** Rendering of nested blocks to Markdown and text. The expected results are from commonmark-java 0.33.0. */
 class NestedBlockRenderingTest {
     @Test
     fun nestedTightLists() {
@@ -29,14 +29,14 @@ class NestedBlockRenderingTest {
             stripped = "a b 1. c 2. d e f",
             compact = "- a\n" +
                 "- b\n" +
-                "   1. c\n" +
-                "   2. d\n" +
+                "  1. c\n" +
+                "  2. d\n" +
                 "- e\n" +
                 "f",
             separate = "- a\n" +
                 "- b\n" +
-                "   1. c\n" +
-                "   2. d\n" +
+                "  1. c\n" +
+                "  2. d\n" +
                 "- e\n" +
                 "\n" +
                 "f"
@@ -64,7 +64,7 @@ class NestedBlockRenderingTest {
                 "   - c\n" +
                 "2. d",
             separate = "1. a\n" +
-                "\n" +
+                "   \n" +
                 "   - b\n" +
                 "   - c\n" +
                 "\n" +
@@ -126,14 +126,14 @@ class NestedBlockRenderingTest {
             stripped = "code item nested code «quoted code» end",
             compact = "code\n" +
                 "- item\n" +
-                "nested code\n" +
+                "  nested code\n" +
                 "«quoted code»\n" +
                 "end",
             separate = "code\n" +
                 "\n" +
                 "- item\n" +
-                "\n" +
-                "nested code\n" +
+                "  \n" +
+                "  nested code\n" +
                 "\n" +
                 "«quoted code»\n" +
                 "\n" +

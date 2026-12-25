@@ -282,6 +282,7 @@ public final class org/commonmark/node/Text : org/commonmark/node/Node {
 	public fun accept (Lorg/commonmark/node/Visitor;)V
 	public final fun getLiteral ()Ljava/lang/String;
 	public final fun setLiteral (Ljava/lang/String;)V
+	public final fun subText (II)Lorg/commonmark/node/Text;
 }
 
 public final class org/commonmark/node/ThematicBreak : org/commonmark/node/Block {
@@ -337,6 +338,7 @@ public abstract interface class org/commonmark/parser/InlineParserContext {
 	public abstract fun getCustomLinkProcessors ()Ljava/util/List;
 	public abstract fun getDefinition (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/lang/Object;
 	public abstract fun getLinkReferenceDefinition (Ljava/lang/String;)Lorg/commonmark/node/LinkReferenceDefinition;
+	public abstract fun getMaxInlineNesting ()I
 }
 
 public abstract interface class org/commonmark/parser/InlineParserFactory {
@@ -361,6 +363,8 @@ public final class org/commonmark/parser/Parser$Builder {
 	public final fun inlineParserFactory (Lorg/commonmark/parser/InlineParserFactory;)Lorg/commonmark/parser/Parser$Builder;
 	public final fun linkMarker (C)Lorg/commonmark/parser/Parser$Builder;
 	public final fun linkProcessor (Lorg/commonmark/parser/beta/LinkProcessor;)Lorg/commonmark/parser/Parser$Builder;
+	public final fun maxInlineNesting (I)Lorg/commonmark/parser/Parser$Builder;
+	public final fun maxOpenBlockParsers (I)Lorg/commonmark/parser/Parser$Builder;
 	public final fun postProcessor (Lorg/commonmark/parser/PostProcessor;)Lorg/commonmark/parser/Parser$Builder;
 }
 
@@ -384,6 +388,7 @@ public final class org/commonmark/parser/SourceLine {
 }
 
 public final class org/commonmark/parser/SourceLine$Companion {
+	public final fun join (Ljava/util/List;)Lorg/commonmark/parser/SourceLine;
 	public final fun of (Ljava/lang/CharSequence;Lorg/commonmark/node/SourceSpan;)Lorg/commonmark/parser/SourceLine;
 }
 
@@ -422,7 +427,7 @@ public abstract interface class org/commonmark/parser/beta/LinkInfo {
 	public abstract fun label ()Ljava/lang/String;
 	public abstract fun marker ()Lorg/commonmark/node/Text;
 	public abstract fun openingBracket ()Lorg/commonmark/node/Text;
-	public abstract fun text ()Ljava/lang/String;
+	public abstract fun text (Lorg/commonmark/parser/beta/Scanner;)Ljava/lang/String;
 	public abstract fun title ()Ljava/lang/String;
 }
 
@@ -450,9 +455,13 @@ public final class org/commonmark/parser/beta/ParsedInline$Companion {
 	public final fun of (Lorg/commonmark/node/Node;Lorg/commonmark/parser/beta/Position;)Lorg/commonmark/parser/beta/ParsedInline;
 }
 
-public final class org/commonmark/parser/beta/Position {
+public final class org/commonmark/parser/beta/Position : java/lang/Comparable {
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo (Lorg/commonmark/parser/beta/Position;)I
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getIndex ()I
 	public final fun getLineIndex ()I
+	public fun hashCode ()I
 }
 
 public final class org/commonmark/parser/beta/Scanner {
@@ -460,6 +469,8 @@ public final class org/commonmark/parser/beta/Scanner {
 	public static final field END C
 	public final fun find (C)I
 	public final fun find (Lorg/commonmark/text/CharMatcher;)I
+	public final fun findPrev (CLorg/commonmark/parser/beta/Position;)I
+	public final fun findPrev (Lorg/commonmark/text/CharMatcher;Lorg/commonmark/parser/beta/Position;)I
 	public final fun getPosition ()Lorg/commonmark/parser/beta/Position;
 	public final fun getSource (Lorg/commonmark/parser/beta/Position;Lorg/commonmark/parser/beta/Position;)Lorg/commonmark/parser/SourceLines;
 	public final fun hasNext ()Z
@@ -755,6 +766,7 @@ public final class org/commonmark/renderer/markdown/MarkdownRenderer$Builder {
 	public fun <init> ()V
 	public final fun build ()Lorg/commonmark/renderer/markdown/MarkdownRenderer;
 	public final fun extensions (Ljava/lang/Iterable;)Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;
+	public final fun lineSeparator (Ljava/lang/String;)Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;
 	public final fun nodeRendererFactory (Lorg/commonmark/renderer/markdown/MarkdownNodeRendererFactory;)Lorg/commonmark/renderer/markdown/MarkdownRenderer$Builder;
 }
 
@@ -768,6 +780,7 @@ public abstract interface class org/commonmark/renderer/markdown/MarkdownRendere
 
 public final class org/commonmark/renderer/markdown/MarkdownWriter {
 	public fun <init> (Ljava/lang/Appendable;)V
+	public fun <init> (Ljava/lang/Appendable;Ljava/lang/String;)V
 	public final fun block ()V
 	public final fun getLastChar ()C
 	public final fun isAtLineStart ()Z
@@ -865,12 +878,15 @@ public final class org/commonmark/renderer/text/TextContentWriter {
 	public final fun block ()V
 	public final fun colon ()V
 	public final fun line ()V
+	public final fun popPrefix ()V
 	public final fun popTight ()V
+	public final fun pushPrefix (Ljava/lang/String;)V
 	public final fun pushTight (Z)V
 	public final fun resetBlock ()V
 	public final fun whitespace ()V
 	public final fun write (C)V
 	public final fun write (Ljava/lang/String;)V
+	public final fun writePrefix (Ljava/lang/String;)V
 	public final fun writeStripped (Ljava/lang/String;)V
 }
 
