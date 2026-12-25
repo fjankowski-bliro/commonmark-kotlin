@@ -15,7 +15,6 @@ import org.commonmark.internal.util.LinkScanner
 import org.commonmark.node.HardLineBreak
 import org.commonmark.node.Node
 import org.commonmark.node.SoftLineBreak
-import org.commonmark.node.SourceSpans
 import org.commonmark.node.Text
 import org.commonmark.parser.InlineParser
 import org.commonmark.parser.InlineParserContext
@@ -566,6 +565,9 @@ internal class InlineParserImpl(
 
         val text = Text(content)
         text.sourceSpans = source.sourceSpans
+        if (includeSourceSpans && content.length < source.content.length) {
+            text.setTrimmed()
+        }
         return text
     }
 
@@ -829,7 +831,6 @@ internal class InlineParserImpl(
     private fun mergeTextNodes(parent: Node, parents: ArrayDeque<Node>) {
         var first: Text? = null
         var last: Text? = null
-        var length = 0
 
         var node = parent.firstChild
         while (node != null) {
@@ -838,13 +839,11 @@ internal class InlineParserImpl(
                 if (first == null) {
                     first = text
                 }
-                length += text.literal.length
                 last = text
             } else {
-                mergeIfNeeded(first, last, length)
+                mergeIfNeeded(first, last)
                 first = null
                 last = null
-                length = 0
 
                 if (node.firstChild != null) {
                     parents.addLast(node)
@@ -853,33 +852,20 @@ internal class InlineParserImpl(
             node = node.next
         }
 
-        mergeIfNeeded(first, last, length)
+        mergeIfNeeded(first, last)
     }
 
-    private fun mergeIfNeeded(first: Text?, last: Text?, textLength: Int) {
+    private fun mergeIfNeeded(first: Text?, last: Text?) {
         if (first != null && last != null && first !== last) {
-            val sb = StringBuilder(textLength)
-            sb.append(first.literal)
-            var sourceSpans: SourceSpans? = null
-            if (includeSourceSpans) {
-                sourceSpans = SourceSpans()
-                sourceSpans.addAll(first.sourceSpans)
-            }
+            val others = mutableListOf<Text>()
             var node = first.next
             val stop = last.next
             while (node !== stop) {
-                sb.append((node as Text).literal)
-                sourceSpans?.addAll(node.sourceSpans)
-
-                val unlink = node
+                others.add(node as Text)
                 node = node.next
-                unlink.unlink()
             }
-            val literal = sb.toString()
-            first.literal = literal
-            if (sourceSpans != null) {
-                first.sourceSpans = sourceSpans.sourceSpans
-            }
+            others.forEach { it.unlink() }
+            first.append(others, includeSourceSpans)
         }
     }
 

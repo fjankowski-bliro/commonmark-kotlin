@@ -34,7 +34,9 @@ internal class TaskListItemPostProcessor : PostProcessor {
                         // Parse the node using the input after the task marker (in other words, group 2 from the matcher).
                         // (Note that the String has been trimmed, so we should add a space between the
                         // TaskListItemMarker and the text that follows it when we come to render it).
-                        textNode.literal = matchResult.groupValues[2]
+                        val length = textNode.literal.length
+                        textNode.insertAfter(textNode.subText(length - matchResult.groupValues[2].length, length))
+                        textNode.unlink()
                     }
                 }
             }

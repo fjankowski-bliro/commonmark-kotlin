@@ -4,7 +4,6 @@ import org.commonmark.ext.autolink.AutolinkType
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.Link
 import org.commonmark.node.Node
-import org.commonmark.node.SourceSpan
 import org.commonmark.node.Text
 import org.commonmark.parser.PostProcessor
 import org.nibor.autolink.LinkExtractor
@@ -33,8 +32,6 @@ internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcess
         val literal = originalTextNode.literal
 
         var lastNode: Node = originalTextNode
-        val sourceSpans: List<SourceSpan> = originalTextNode.sourceSpans
-        val sourceSpan = if (sourceSpans.size == 1) sourceSpans[0] else null
 
         val spans = linkExtractor.extractSpans(literal).iterator()
         while (spans.hasNext()) {
@@ -45,12 +42,7 @@ internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcess
                 return
             }
 
-            val textNode: Text =
-                createTextNode(
-                    literal,
-                    span,
-                    sourceSpan
-                )
+            val textNode = originalTextNode.subText(span.beginIndex, span.endIndex)
             if (span is LinkSpan) {
                 val destination: String? =
                     getDestination(span, textNode.literal)
@@ -85,21 +77,6 @@ internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcess
     }
 
     companion object {
-        private fun createTextNode(
-            literal: String,
-            span: Span,
-            sourceSpan: SourceSpan?
-        ): Text {
-            val beginIndex: Int = span.beginIndex
-            val endIndex: Int = span.endIndex
-            val text = literal.substring(beginIndex, endIndex)
-            val textNode = Text(text)
-            if (sourceSpan != null) {
-                textNode.addSourceSpan(sourceSpan.subSpan(beginIndex, endIndex))
-            }
-            return textNode
-        }
-
         private fun getDestination(linkSpan: LinkSpan, linkText: String?): String? {
             return when (linkSpan.type) {
                 LinkType.EMAIL -> "mailto:$linkText"

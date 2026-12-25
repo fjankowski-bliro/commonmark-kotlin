@@ -684,6 +684,7 @@ final class org.commonmark.node/Text : org.commonmark.node/Node { // org.commonm
         final fun <set-literal>(kotlin/String) // org.commonmark.node/Text.literal.<set-literal>|<set-literal>(kotlin.String){}[0]
 
     final fun accept(org.commonmark.node/Visitor) // org.commonmark.node/Text.accept|accept(org.commonmark.node.Visitor){}[0]
+    final fun subText(kotlin/Int, kotlin/Int): org.commonmark.node/Text // org.commonmark.node/Text.subText|subText(kotlin.Int;kotlin.Int){}[0]
 }
 
 final class org.commonmark.node/ThematicBreak : org.commonmark.node/Block { // org.commonmark.node/ThematicBreak|null[0]

@@ -282,6 +282,7 @@ public final class org/commonmark/node/Text : org/commonmark/node/Node {
 	public fun accept (Lorg/commonmark/node/Visitor;)V
 	public final fun getLiteral ()Ljava/lang/String;
 	public final fun setLiteral (Ljava/lang/String;)V
+	public final fun subText (II)Lorg/commonmark/node/Text;
 }
 
 public final class org/commonmark/node/ThematicBreak : org/commonmark/node/Block {
