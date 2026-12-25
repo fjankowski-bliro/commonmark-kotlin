@@ -3,7 +3,8 @@ package org.commonmark.parser.beta
 /**
  * Parser for a type of inline content. Registered via a [InlineContentParserFactory] and created by its
  * [create][InlineContentParserFactory.create] method. The lifetime of this is tied to each inline content
- * snippet that is parsed, as a new instance is created for each.
+ * snippet that is parsed, as a new instance is created for each one that
+ * contains a trigger character.
  */
 interface InlineContentParser {
     /**

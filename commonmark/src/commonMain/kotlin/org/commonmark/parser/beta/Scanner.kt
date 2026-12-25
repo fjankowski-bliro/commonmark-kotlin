@@ -1,6 +1,5 @@
 package org.commonmark.parser.beta
 
-import org.commonmark.node.SourceSpan
 import org.commonmark.parser.SourceLine
 import org.commonmark.parser.SourceLines
 import org.commonmark.text.Characters
@@ -42,7 +41,7 @@ class Scanner internal constructor(
      * The line currently being processed, or `""` if past the last line (or if there are no lines).
      * An empty string is used instead of `null` to avoid null checks.
      */
-    private var line: SourceLine = SourceLine.of("", null)
+    private var line: SourceLine = EMPTY_LINE
 
     /**
      * The length of the line currently being processed.
@@ -160,7 +159,7 @@ class Scanner internal constructor(
             if (lineIndex < lines.size) {
                 setLine(lines[lineIndex])
             } else {
-                setLine(SourceLine.of("", null))
+                setLine(EMPTY_LINE)
             }
             index = 0
         }
@@ -175,7 +174,7 @@ class Scanner internal constructor(
         } else if (lineIndex > 0) {
             lineIndex--
             // After the end of the input, the line index can be past the last line
-            setLine(if (lineIndex < lines.size) lines[lineIndex] else SourceLine.of("", null))
+            setLine(if (lineIndex < lines.size) lines[lineIndex] else EMPTY_LINE)
             index = lineLength
         }
     }
@@ -455,6 +454,8 @@ class Scanner internal constructor(
      * Companion object of the scanner, providing helper methods and constants.
      */
     companion object {
+        private val EMPTY_LINE = SourceLine.of("", null)
+
         /**
          * Constant for the end character in the scanner. Its value is the Unicode null character '\u0000'.
          *

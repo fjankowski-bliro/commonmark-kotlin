@@ -4,6 +4,8 @@ import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class FootnotesExtensionTest {
     private val extensions = listOf(FootnotesExtension.create())
@@ -18,6 +20,20 @@ class FootnotesExtensionTest {
             "<p>[a <sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>](/b)</p>",
             html.lines().first()
         )
+    }
+
+    @Test
+    fun bracketsInLabels() {
+        fun reference(label: String) =
+            renderer.render(parser.parse("$label\n\n[^a\\[b]: x\n[^c]: y\n[^a\\[&#93;]: z")).lines().first().contains("footnote-ref")
+
+        assertTrue(reference("[^a\\[b]"))
+        assertTrue(reference("[^a\\[&#93;]"))
+        assertTrue(reference("[^a\\[&#93;][d]"))
+        assertTrue(reference("[[^c]][d]"))
+        assertTrue(reference("[^[^c]][d]"))
+        assertFalse(reference("[^c\\]]"))
+        assertFalse(reference("[^[c]]"))
     }
 
     @Test

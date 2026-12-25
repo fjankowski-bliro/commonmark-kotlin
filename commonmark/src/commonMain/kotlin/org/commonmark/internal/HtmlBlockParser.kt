@@ -52,6 +52,7 @@ internal class HtmlBlockParser private constructor(private val closingPattern: R
             val line: CharSequence = state.line.content
 
             if (state.indent < 4 && line[nextNonSpace] == '<') {
+                val content = line.subSequence(nextNonSpace, line.length)
                 for (blockType in 1..7) {
                     // Type 7 cannot interrupt a paragraph (not even a lazy one)
                     if (blockType == 7 && (matchedBlockParser.matchedBlockParser.block is Paragraph ||
@@ -61,9 +62,8 @@ internal class HtmlBlockParser private constructor(private val closingPattern: R
                     }
                     val opener = BLOCK_PATTERNS[blockType][0]
                     val closer = BLOCK_PATTERNS[blockType][1]
-                    val matches =
-                        opener?.containsMatchIn(line.subSequence(nextNonSpace, line.length)) == true
-                    if (matches) {
+                    // Not containsMatchIn: Kotlin/Native would try to match at every index, despite the "^"
+                    if (opener?.matchesAt(content, 0) == true) {
                         return BlockStart.of(arrayOf(HtmlBlockParser(closer))).atIndex(state.index)
                     }
                 }

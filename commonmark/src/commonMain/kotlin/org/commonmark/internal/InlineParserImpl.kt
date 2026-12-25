@@ -41,7 +41,11 @@ internal class InlineParserImpl(
     private val linkMarkers: BitSetWrapper
     private val maxInlineNesting = context.maxInlineNesting
 
-    private lateinit var inlineParsers: Map<Char, List<InlineContentParser>>
+    /** For each trigger character, the indexes of its factories (and of their parsers in [inlineParsers]). */
+    private val inlineParserIndexes: Map<Char, List<Int>>
+
+    // Parsers can have state for the current block, so they are created again for each one, but only when needed
+    private val inlineParsers: Array<InlineContentParser?>
     private lateinit var scanner: Scanner
     private var includeSourceSpans = false
     private var trailingSpaces = 0
@@ -60,6 +64,8 @@ internal class InlineParserImpl(
     init {
         this.inlineContentParserFactories =
             calculateInlineContentParserFactories(context.customInlineContentParserFactories)
+        this.inlineParserIndexes = calculateInlineParserIndexes()
+        this.inlineParsers = arrayOfNulls(inlineContentParserFactories.size)
         this.delimiterProcessors = calculateDelimiterProcessors(context.customDelimiterProcessors)
         this.linkProcessors = calculateLinkProcessors(context.customLinkProcessors)
         this.linkMarkers = calculateLinkMarkers(context.customLinkMarkers)
@@ -92,12 +98,11 @@ internal class InlineParserImpl(
         return list
     }
 
-    private fun createInlineContentParsers(): Map<Char, List<InlineContentParser>> {
-        val map = hashMapOf<Char, MutableList<InlineContentParser>>()
-        for (factory in inlineContentParserFactories) {
-            val parser = factory.create()
+    private fun calculateInlineParserIndexes(): Map<Char, List<Int>> {
+        val map = hashMapOf<Char, MutableList<Int>>()
+        inlineContentParserFactories.forEachIndexed { index, factory ->
             for (c in factory.triggerCharacters) {
-                map.getOrPut(c) { ArrayList() }.add(parser)
+                map.getOrPut(c) { ArrayList() }.add(index)
             }
         }
         return map
@@ -111,17 +116,14 @@ internal class InlineParserImpl(
      * Parse content in the block into inline children, appending them to the block node.
      */
     override fun parse(lines: SourceLines, block: Node) {
+        // Short table rows are filled up with empty cells, so there can be many of them
+        if (lines.lines.singleOrNull()?.content?.isEmpty() == true) {
+            return
+        }
         reset(lines)
 
-        while (true) {
-            val nodes = parseInline()
-            if (nodes == null) {
-                break
-            }
-            for (node in nodes) {
-                block.appendChild(node)
-            }
-        }
+        @Suppress("ControlFlowWithEmptyBody")
+        while (parseInline(block));
 
         processDelimiters(null)
         mergeChildTextNodes(block)
@@ -133,40 +135,50 @@ internal class InlineParserImpl(
         this.trailingSpaces = 0
         this.lastDelimiter = null
         this.lastBracket = null
-        this.inlineParsers = createInlineContentParsers()
+        this.inlineParsers.fill(null)
     }
 
     private fun text(sourceLines: SourceLines): Text {
-        val parts = sourceLines.lines.singleOrNull()?.joinedLines.orEmpty()
+        val parts = sourceLines.lines.singleOrNull()?.takeIf { it.isJoined }?.joinedLines.orEmpty()
         if (parts.size > 1) {
             val texts = parts.map { text(SourceLines.of(it)) }
             return texts[0].also { it.append(texts.drop(1), includeSourceSpans) }
         }
         val text = Text(sourceLines.content)
-        text.sourceSpans = sourceLines.sourceSpans
+        if (includeSourceSpans) {
+            text.sourceSpans = sourceLines.sourceSpans
+        }
         return text
     }
 
     /**
-     * Parse the next inline element in the subject, advancing our position.
-     * On success, return the new inline node.
-     * On failure, return null.
+     * Parse the next inline element in the subject, advancing our position, and append it to the block.
+     *
+     * @return false at the end of the input
      */
-    private fun parseInline(): List<Node>? {
+    private fun parseInline(block: Node): Boolean {
         val c = scanner.peek()
 
         when (c) {
-            '[' -> return listOf(parseOpenBracket())
-            ']' -> return listOf(parseCloseBracket())
-            '\n' -> return listOf(parseLineBreak())
-            Scanner.END -> return null
+            '[' -> {
+                block.appendChild(parseOpenBracket())
+                return true
+            }
+            ']' -> {
+                block.appendChild(parseCloseBracket())
+                return true
+            }
+            '\n' -> {
+                block.appendChild(parseLineBreak())
+                return true
+            }
+            Scanner.END -> return false
         }
 
         if (linkMarkers[c.code]) {
             val markerPosition = scanner.position
-            val nodes = parseLinkMarker()
-            if (nodes != null) {
-                return nodes
+            if (parseLinkMarker(block)) {
+                return true
             }
             // Reset and try other things (e.g., inline parsers below)
             scanner.position = markerPosition
@@ -174,13 +186,16 @@ internal class InlineParserImpl(
 
         // No inline parser, delimiter or another special handling.
         if (!specialCharacters[c.code]) {
-            return listOf(parseText())
+            block.appendChild(parseText())
+            return true
         }
 
-        val inlineParsers = this.inlineParsers[c]
-        if (inlineParsers != null) {
+        val parserIndexes = inlineParserIndexes[c]
+        if (parserIndexes != null) {
             val position = scanner.position
-            for (inlineParser in inlineParsers) {
+            for (i in parserIndexes) {
+                val inlineParser = inlineParsers[i]
+                    ?: inlineContentParserFactories[i].create().also { inlineParsers[i] = it }
                 val parsedInline = inlineParser.tryParse(this)
                 if (parsedInline is ParsedInlineImpl) {
                     val parsedInlineImpl = parsedInline
@@ -192,7 +207,8 @@ internal class InlineParserImpl(
                                 scanner.position
                             ).sourceSpans
                     }
-                    return listOf(node)
+                    block.appendChild(node)
+                    return true
                 } else {
                     // Reset position
                     scanner.position = position
@@ -204,12 +220,14 @@ internal class InlineParserImpl(
         if (delimiterProcessor != null) {
             val nodes = parseDelimiters(delimiterProcessor, c)
             if (nodes != null) {
-                return nodes
+                nodes.forEach { block.appendChild(it) }
+                return true
             }
         }
 
         // If we get here, even for a special/delimiter character, we will just treat it as text.
-        return listOf(parseText())
+        block.appendChild(parseText())
+        return true
     }
 
     /**
@@ -256,9 +274,9 @@ internal class InlineParserImpl(
 
     /**
      * If next character is `[`, add a bracket to the stack.
-     * Otherwise, return null.
+     * Otherwise, return false.
      */
-    private fun parseLinkMarker(): List<Node>? {
+    private fun parseLinkMarker(block: Node): Boolean {
         val markerPosition = scanner.position
         scanner.next()
         val bracketPosition = scanner.position
@@ -279,9 +297,11 @@ internal class InlineParserImpl(
                     lastDelimiter
                 )
             )
-            return listOf(bangNode, bracketNode)
+            block.appendChild(bangNode)
+            block.appendChild(bracketNode)
+            return true
         } else {
-            return null
+            return false
         }
     }
 
@@ -393,7 +413,9 @@ internal class InlineParserImpl(
             scanner.position = afterClose
         }
         val textIsReference = label == null || label.isEmpty()
-        if (opener.bracketAfter && textIsReference && opener.markerNode == null) {
+        if (opener.bracketAfter && textIsReference &&
+            (opener.markerNode == null || opener.markerNode.literal == "!")
+        ) {
             // In case of shortcut or collapsed links, the text is used as the reference. But the reference is not allowed to
             // contain an unescaped bracket, so if that's the case, we don't need to continue. This is an optimization.
             return null
@@ -500,7 +522,9 @@ internal class InlineParserImpl(
 
     private fun disallowPreviousLinks() {
         var bracket = lastBracket
-        while (bracket != null) {
+        // Stop at brackets seen by an earlier link. Without that, each link would walk through all the brackets before it.
+        while (bracket != null && !bracket.linkInside) {
+            bracket.linkInside = true
             if (bracket.markerNode == null) {
                 // Disallow link opener. It will still get matched, but will not result in a link.
                 bracket.allowed = false
@@ -554,23 +578,18 @@ internal class InlineParserImpl(
             scanner.next()
         }
 
-        val source = scanner.getSource(start, scanner.position)
-        var content = source.content
+        val text = text(scanner.getSource(start, scanner.position))
+        val content = text.literal
 
         if (c == '\n') {
             // We parsed until the end of the line. Trim any trailing spaces and remember them (for hard line breaks).
             val end = Characters.skipBackwards(' ', content, content.length - 1, 0) + 1
             trailingSpaces = content.length - end
-            content = content.substring(0, end)
+            text.trimEnd(end)
         } else if (c == Scanner.END) {
             // For the last line, both tabs and spaces are trimmed for some reason (checked with commonmark.js).
             val end = Characters.skipSpaceTabBackwards(content, content.length - 1, 0) + 1
-            content = content.substring(0, end)
-        }
-
-        val text = text(source)
-        if (content.length < source.content.length) {
-            text.trimEnd(content.length)
+            text.trimEnd(end)
         }
         return text
     }

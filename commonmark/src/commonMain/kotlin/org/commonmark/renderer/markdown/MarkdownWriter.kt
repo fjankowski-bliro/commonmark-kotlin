@@ -257,6 +257,9 @@ class MarkdownWriter(private val buffer: Appendable, private val lineSeparator: 
     }
 
     private fun rawNeedsEscaping(c: Char): Boolean {
+        if (rawEscapes.isEmpty()) {
+            return false
+        }
         for (rawEscape in rawEscapes) {
             if (rawEscape.matches(c)) {
                 return true

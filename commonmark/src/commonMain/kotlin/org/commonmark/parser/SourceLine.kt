@@ -12,6 +12,9 @@ class SourceLine private constructor(
     val sourceSpan: SourceSpan?,
     private val parts: List<Part>? = null
 ) {
+    internal val isJoined: Boolean
+        get() = parts != null
+
     /** The lines that this one was joined from, or only this one. */
     internal val joinedLines: List<SourceLine>
         get() = parts?.map { it.line } ?: listOf(this)

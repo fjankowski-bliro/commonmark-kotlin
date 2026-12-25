@@ -12,7 +12,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(project(":commonmark"))
-                implementation(libs.kotlin.stdlib)
             }
         }
         commonTest {
@@ -21,8 +20,4 @@ kotlin {
             }
         }
     }
-}
-
-mavenPublishing {
-    coordinates(group.toString(), "commonmark-ext-footnotes", version.toString())
 }

@@ -56,13 +56,18 @@ class Text(literal: String) : Node() {
 
     /** Drop spaces at the end of the literal, but keep them in the source spans. */
     internal fun trimEnd(length: Int) {
+        if (length == literal.length) {
+            return
+        }
+        if (sourceSpans.isEmpty()) {
+            literal = literal.substring(0, length)
+            return
+        }
         val parts = getParts().takeWhile { it.beginIndex == 0 || it.beginIndex < length }
         literal = literal.substring(0, length)
-        if (sourceSpans.isNotEmpty()) {
-            val last = parts.last()
-            this.parts = parts.dropLast(1) + Part(last.beginIndex, length, last.sourceSpans, isTrimmed = last.isExact)
-            partsSourceSpans = sourceSpans.toList()
-        }
+        val last = parts.last()
+        this.parts = parts.dropLast(1) + Part(last.beginIndex, length, last.sourceSpans, isTrimmed = last.isExact)
+        partsSourceSpans = sourceSpans.toList()
     }
 
     /** Append the literals and source spans of the other nodes. */

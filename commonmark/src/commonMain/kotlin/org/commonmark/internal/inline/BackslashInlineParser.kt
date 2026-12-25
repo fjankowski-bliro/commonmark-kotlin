@@ -1,12 +1,12 @@
 package org.commonmark.internal.inline
 
-import org.commonmark.internal.util.Escaping
 import org.commonmark.node.HardLineBreak
 import org.commonmark.node.Text
 import org.commonmark.parser.beta.InlineContentParser
 import org.commonmark.parser.beta.InlineContentParserFactory
 import org.commonmark.parser.beta.InlineParserState
 import org.commonmark.parser.beta.ParsedInline
+import org.commonmark.text.AsciiMatcher
 
 /**
  * Parse a backslash-escaped special character, adding either the escaped  character, a hard line break
@@ -22,7 +22,7 @@ internal class BackslashInlineParser : InlineContentParser {
         if (next == '\n') {
             scanner.next()
             return ParsedInline.of(HardLineBreak(), scanner.position)
-        } else if (ESCAPABLE.matches(next.toString())) {
+        } else if (ESCAPABLE.matches(next)) {
             scanner.next()
             return ParsedInline.of(Text(next.toString()), scanner.position)
         } else {
@@ -40,6 +40,6 @@ internal class BackslashInlineParser : InlineContentParser {
     }
 
     companion object {
-        private val ESCAPABLE = Regex('^' + Escaping.ESCAPABLE)
+        private val ESCAPABLE = AsciiMatcher.builder().anyOf("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~").build()
     }
 }

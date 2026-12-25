@@ -4,6 +4,7 @@ import org.commonmark.ext.footnotes.FootnoteDefinition
 import org.commonmark.ext.footnotes.FootnoteReference
 import org.commonmark.ext.footnotes.InlineFootnote
 import org.commonmark.node.LinkReferenceDefinition
+import org.commonmark.node.Text
 import org.commonmark.parser.InlineParserContext
 import org.commonmark.parser.beta.LinkInfo
 import org.commonmark.parser.beta.LinkProcessor
@@ -30,6 +31,10 @@ internal class FootnoteLinkProcessor : LinkProcessor {
 
         if (linkInfo.destination() != null) {
             // If it's an inline link, it can't be a footnote reference
+            return LinkResult.none()
+        }
+
+        if (hasManyNestedBrackets(linkInfo.openingBracket())) {
             return LinkResult.none()
         }
 
@@ -60,5 +65,27 @@ internal class FootnoteLinkProcessor : LinkProcessor {
         val position = linkInfo.afterTextBracket()
         // If the marker is `![`, we don't want to include the `!`, so start from bracket
         return LinkResult.replaceWith(FootnoteReference(label), position)
+    }
+
+    /**
+     * Whether the text has nested brackets and is too long to look at. A footnote label can't contain `]`, and extracting
+     * the text of all brackets to find that out would be quadratic if they are deeply nested.
+     *
+     * A few nodes are not enough to tell, because a `]` node can also come from an entity, which a label can contain.
+     */
+    private fun hasManyNestedBrackets(openingBracket: Text?): Boolean {
+        var node = openingBracket?.parent?.lastChild
+        var nodesFromBracket = 0
+        // From the end, because that's where the `]` of a nested bracket is
+        while (node != null && node !== openingBracket) {
+            if (nodesFromBracket > 0 || (node is Text && node.literal == "]")) {
+                nodesFromBracket++
+            }
+            if (nodesFromBracket > 100) {
+                return true
+            }
+            node = node.previous
+        }
+        return false
     }
 }

@@ -42,6 +42,11 @@ internal class Bracket private constructor(
     var allowed: Boolean = true
 
     /**
+     * Whether a link was found within this bracket, so that link openers from here on back are already disallowed.
+     */
+    var linkInside: Boolean = false
+
+    /**
      * Whether there is an unescaped bracket (opening or closing) after this opening bracket in the text parsed so far.
      */
     var bracketAfter: Boolean = false

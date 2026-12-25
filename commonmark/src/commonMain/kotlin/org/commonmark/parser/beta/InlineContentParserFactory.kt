@@ -15,8 +15,9 @@ interface InlineContentParserFactory {
     val triggerCharacters: Set<Char>
 
     /**
-     * Create an [InlineContentParser] that will do the parsing. Create is called once per text snippet of inline
-     * content inside block structures, and then called each time a trigger character is encountered.
+     * Create an [InlineContentParser] that will do the parsing. Create is called at most once per text snippet of
+     * inline content inside block structures: when the first trigger character is encountered. The same parser is then
+     * used for the other trigger characters in that snippet.
      */
     fun create(): InlineContentParser
 }

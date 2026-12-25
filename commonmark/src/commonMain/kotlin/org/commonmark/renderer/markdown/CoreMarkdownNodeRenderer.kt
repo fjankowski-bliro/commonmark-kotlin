@@ -168,12 +168,12 @@ open class CoreMarkdownNodeRenderer(
 
         val closingFenceLength = fencedCodeBlock.closingFenceLength ?: openingFenceLength
 
-        val openingFence = repeat(fenceChar, openingFenceLength)
-        val closingFence = repeat(fenceChar, closingFenceLength)
+        val openingFence = fenceChar.repeat(openingFenceLength)
+        val closingFence = fenceChar.repeat(closingFenceLength)
         val indent: Int = fencedCodeBlock.fenceIndent
 
         if (indent > 0) {
-            val indentPrefix = repeat(" ", indent)
+            val indentPrefix = " ".repeat(indent)
             writer.writePrefix(indentPrefix)
             writer.pushPrefix(indentPrefix)
         }
@@ -247,18 +247,12 @@ open class CoreMarkdownNodeRenderer(
         when (listHolder) {
             is BulletListHolder -> {
                 val bulletListHolder = listHolder as BulletListHolder
-                marker = repeat(
-                    " ",
-                    markerIndent
-                ) + bulletListHolder.marker
+                marker = " ".repeat(markerIndent) + bulletListHolder.marker
             }
 
             is OrderedListHolder -> {
                 val orderedListHolder = listHolder as OrderedListHolder
-                marker = repeat(
-                    " ",
-                    markerIndent
-                ) + orderedListHolder.number + orderedListHolder.delimiter
+                marker = " ".repeat(markerIndent) + orderedListHolder.number + orderedListHolder.delimiter
                 orderedListHolder.number++
             }
 
@@ -268,18 +262,10 @@ open class CoreMarkdownNodeRenderer(
         }
         val contentIndent = listItem.contentIndent
         val spaces =
-            if (contentIndent != null) repeat(
-                " ",
-                max(contentIndent - marker.length, 1)
-            ) else " "
+            if (contentIndent != null) " ".repeat(max(contentIndent - marker.length, 1)) else " "
         writer.writePrefix(marker)
         writer.writePrefix(spaces)
-        writer.pushPrefix(
-            repeat(
-                " ",
-                marker.length + spaces.length
-            )
-        )
+        writer.pushPrefix(" ".repeat(marker.length + spaces.length))
 
         if (listItem.firstChild == null) {
             // Empty list item
@@ -515,15 +501,6 @@ open class CoreMarkdownNodeRenderer(
                 }
             }
             return false
-        }
-
-        // Keep for Android compat (String.repeat only available on Android 12 and later)
-        private fun repeat(s: String, count: Int): String {
-            val sb = StringBuilder(s.length * count)
-            repeat(count) {
-                sb.append(s)
-            }
-            return sb.toString()
         }
 
         private fun getLines(literal: String): List<String> {

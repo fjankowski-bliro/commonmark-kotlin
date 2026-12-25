@@ -24,17 +24,6 @@ class OrderedList : ListBlock() {
         visitor.visit(this)
     }
 
-//    /**
-//     * @return the start number used in the marker, e.g. `1`, if available, or null otherwise
-//     */
-//    fun getMarkerStartNumber(): Int? {
-//        return markerStartNumber
-//    }
-//
-//    fun setMarkerStartNumber(markerStartNumber: Int?) {
-//        this.markerStartNumber = markerStartNumber
-//    }
-
     @get:Deprecated("use {@link #getMarkerStartNumber()} instead")
     @set:Deprecated("use {@link #setMarkerStartNumber} instead")
     var startNumber: Int

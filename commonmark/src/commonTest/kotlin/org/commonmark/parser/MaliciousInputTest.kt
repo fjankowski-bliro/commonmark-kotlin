@@ -35,6 +35,19 @@ class MaliciousInputTest {
     }
 
     @Test
+    fun linksAfterOpeningBrackets() {
+        for (opener in listOf("[", "![")) {
+            val openers = opener.repeat(60_000)
+            assertRendered(openers + "[a](b)".repeat(60_000), "<p>$openers${"<a href=\"b\">a</a>".repeat(60_000)}</p>\n")
+        }
+    }
+
+    @Test
+    fun nestedImagesWithoutADestination() {
+        assertText("![".repeat(60_000) + "a" + "]".repeat(60_000))
+    }
+
+    @Test
     fun delimiterRunsOfDifferentLengths() {
         var calls = 0
         val processor = object : DelimiterProcessor {

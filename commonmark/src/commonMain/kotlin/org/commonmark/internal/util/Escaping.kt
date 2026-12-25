@@ -6,8 +6,6 @@ internal object Escaping {
 
     const val ENTITY: String = "&(?:#[xX][a-fA-F0-9]{1,6}|#[0-9]{1,7}|[a-zA-Z][a-zA-Z0-9]{1,31});"
 
-    private val BACKSLASH_OR_AMP = Regex("[\\\\&]")
-
     private val ENTITY_OR_ESCAPED_CHAR = Regex("\\\\$ESCAPABLE|$ENTITY")
 
     // From RFC 3986 (see "reserved", "unreserved") except don't escape '[' or ']' to be compatible with JS encodeURI
@@ -53,34 +51,31 @@ internal object Escaping {
     fun escapeHtml(input: String): String {
         // Avoid building a new string in the majority of cases (nothing to escape)
         var sb: StringBuilder? = null
+        var start = 0
 
-        loop@ for (i in 0..<input.length) {
-            val c = input[i]
-            val replacement = when (c) {
+        for (i in input.indices) {
+            val replacement = when (input[i]) {
                 '&' -> "&amp;"
                 '<' -> "&lt;"
                 '>' -> "&gt;"
                 '\"' -> "&quot;"
-                else -> {
-                    sb?.append(c)
-                    continue@loop
-                }
+                else -> continue
             }
             if (sb == null) {
-                sb = StringBuilder()
-                sb.append(input, 0, i)
+                sb = StringBuilder(input.length + 16)
             }
-            sb.append(replacement)
+            sb.append(input, start, i).append(replacement)
+            start = i + 1
         }
 
-        return sb?.toString() ?: input
+        return sb?.append(input, start, input.length)?.toString() ?: input
     }
 
     /**
      * Replace entities and backslash escapes with literal characters.
      */
     fun unescapeString(s: String): String {
-        return if (BACKSLASH_OR_AMP.containsMatchIn(s)) {
+        return if ('\\' in s || '&' in s) {
             replaceAll(ENTITY_OR_ESCAPED_CHAR, s, UNESCAPE_REPLACER)
         } else {
             s
@@ -106,18 +101,15 @@ internal object Escaping {
     }
 
     private fun replaceAll(regex: Regex, s: String, replacer: Replacer): String {
-        val matches = regex.findAll(s)
-
-        if (!matches.any()) {
-            return s
-        }
+        var match: MatchResult? = regex.find(s) ?: return s
         val sb = StringBuilder(s.length + 16)
         var lastEnd = 0
 
-        for (match in matches) {
+        while (match != null) {
             sb.append(s, lastEnd, match.range.first)
             replacer.replace(match.value, sb)
             lastEnd = match.range.last + 1
+            match = match.next()
         }
 
         if (lastEnd != s.length) {
