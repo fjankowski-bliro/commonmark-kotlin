@@ -115,6 +115,8 @@ class MarkdownStreamTest {
                         BlockStart.of(arrayOf(LeafParser(if (atRoot) Heading(4) else ThematicBreak()))).atIndex(2)
                     line == "@x" ->
                         BlockStart.of(arrayOf(LeafParser(HtmlBlock()))).atIndex(if (atRoot) 1 else 0)
+                    line == "@y" ->
+                        BlockStart.of(arrayOf(LeafParser(HtmlBlock()))).atColumn(if (atRoot) 1 else 0)
                     line == "^^" && state.activeBlockParser.block is Paragraph ->
                         BlockStart.of(arrayOf(LeafParser(Heading(6)))).atIndex(2).replaceParagraphLines(1)
                     line == "%%" ->
@@ -123,7 +125,7 @@ class MarkdownStreamTest {
                 }
             }
         }
-        val texts = arrayOf("a\nb\n^^\nc\n%%\nd\n\n%%\n%%\n", "- a\n@@\n\nb\n", "- a\n@x\n\nb\n")
+        val texts = arrayOf("a\nb\n^^\nc\n%%\nd\n\n%%\n%%\n", "- a\n@@\n\nb\n", "- a\n@x\n\nb\n", "- a\n@y\n\nb\n")
         check(*texts, parsers = listOf(parser { customBlockParserFactory(factory) }))
     }
 
