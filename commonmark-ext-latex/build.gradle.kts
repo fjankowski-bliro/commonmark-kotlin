@@ -15,10 +15,5 @@ kotlin {
                 implementation(project(":commonmark"))
             }
         }
-        commonTest {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
-        }
     }
 }

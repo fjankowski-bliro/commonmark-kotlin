@@ -29,13 +29,7 @@ internal class IndentedCodeBlockParser : AbstractBlockParser() {
     }
 
     override fun closeBlock() {
-        var lastNonBlank = lines.size - 1
-        while (lastNonBlank >= 0) {
-            if (!Characters.isBlank(lines[lastNonBlank])) {
-                break
-            }
-            lastNonBlank--
-        }
+        val lastNonBlank = lines.indexOfLast { !Characters.isBlank(it) }
 
         val sb = StringBuilder()
         for (i in 0..<lastNonBlank + 1) {

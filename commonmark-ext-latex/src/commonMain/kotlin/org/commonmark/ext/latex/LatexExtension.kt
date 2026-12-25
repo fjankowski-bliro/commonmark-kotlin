@@ -4,14 +4,10 @@ import org.commonmark.ext.latex.block.LatexBlockParserFactory
 import org.commonmark.ext.latex.block.LatexBlockTextRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownNodeRendererFactory
 import org.commonmark.renderer.markdown.MarkdownRenderer
-import org.commonmark.renderer.text.TextContentNodeRendererContext
-import org.commonmark.renderer.text.TextContentNodeRendererFactory
 import org.commonmark.renderer.text.TextContentRenderer
 
 /**
@@ -31,25 +27,13 @@ class LatexExtension : Parser.ParserExtension, TextContentRenderer.TextContentRe
     }
 
     override fun extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return LatexTextNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { LatexTextNodeRenderer(it) }
 
-        rendererBuilder.nodeRendererFactory(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return LatexBlockTextRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { LatexBlockTextRenderer(it) }
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return LatexHtmlNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { LatexHtmlNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {

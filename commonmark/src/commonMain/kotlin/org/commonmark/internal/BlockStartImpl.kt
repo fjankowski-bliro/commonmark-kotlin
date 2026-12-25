@@ -3,7 +3,7 @@ package org.commonmark.internal
 import org.commonmark.parser.block.BlockParser
 import org.commonmark.parser.block.BlockStart
 
-internal class BlockStartImpl(private val blockParsers: Array<BlockParser>) : BlockStart() {
+internal class BlockStartImpl(val blockParsers: Array<BlockParser>) : BlockStart() {
     var newIndex: Int = -1
         private set
     var newColumn: Int = -1
@@ -12,8 +12,6 @@ internal class BlockStartImpl(private val blockParsers: Array<BlockParser>) : Bl
         private set
     var replaceParagraphLines: Int = 0
         private set
-
-    fun getBlockParsers() = blockParsers
 
     override fun atIndex(newIndex: Int): BlockStart {
         this.newIndex = newIndex

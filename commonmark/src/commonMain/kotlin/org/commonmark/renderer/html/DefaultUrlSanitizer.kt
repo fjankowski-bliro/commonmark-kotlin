@@ -16,18 +16,18 @@ class DefaultUrlSanitizer @JvmOverloads constructor(
         "data"
     )
 ) : UrlSanitizer {
-    private val protocols: Set<String?> = HashSet(protocols)
+    private val protocols: Set<String> = HashSet(protocols)
 
     override fun sanitizeLinkUrl(url: String): String {
-        var url = url
-        url = stripHtmlSpaces(url)
+        // Only the spaces of HTML, not others such as non-breaking spaces
+        val url = url.trim { it == ' ' || it == '\t' || it == '\n' || it == '\u000c' || it == '\r' }
         var i = 0
         val n = url.length
         protocol_loop@ while (i < n) {
             when (url[i]) {
                 '/', '#', '?' -> break@protocol_loop
                 ':' -> {
-                    val protocol: String? = url.substring(0, i).lowercase()
+                    val protocol = url.substring(0, i).lowercase()
                     if (!protocols.contains(protocol)) {
                         return ""
                     }
@@ -39,36 +39,7 @@ class DefaultUrlSanitizer @JvmOverloads constructor(
         return url
     }
 
-
     override fun sanitizeImageUrl(url: String): String {
         return sanitizeLinkUrl(url)
-    }
-
-    private fun stripHtmlSpaces(s: String): String {
-        var i = 0
-        var n: Int = s.length
-        while (n > i) {
-            if (!isHtmlSpace(s[n - 1].code)) {
-                break
-            }
-            --n
-        }
-        while (i < n) {
-            if (!isHtmlSpace(s[i].code)) {
-                break
-            }
-            ++i
-        }
-        if (i == 0 && n == s.length) {
-            return s
-        }
-        return s.substring(i, n)
-    }
-
-    private fun isHtmlSpace(ch: Int): Boolean {
-        return when (ch) {
-            ' '.code, '\t'.code, '\n'.code, '\u000c'.code, '\r'.code -> true
-            else -> false
-        }
     }
 }

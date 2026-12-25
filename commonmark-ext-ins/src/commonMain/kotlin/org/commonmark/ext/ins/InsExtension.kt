@@ -7,14 +7,10 @@ import org.commonmark.ext.ins.internal.InsMarkdownNodeRenderer
 import org.commonmark.ext.ins.internal.InsTextContentNodeRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownNodeRendererFactory
 import org.commonmark.renderer.markdown.MarkdownRenderer
-import org.commonmark.renderer.text.TextContentNodeRendererContext
-import org.commonmark.renderer.text.TextContentNodeRendererFactory
 import org.commonmark.renderer.text.TextContentRenderer
 
 /**
@@ -38,19 +34,11 @@ class InsExtension private constructor() : Parser.ParserExtension,
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return InsHtmlNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { InsHtmlNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return InsTextContentNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { InsTextContentNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {

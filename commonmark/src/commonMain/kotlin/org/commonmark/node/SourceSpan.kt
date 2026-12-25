@@ -29,42 +29,33 @@ import kotlin.jvm.JvmOverloads
  * @since 0.16.0
  */
 class SourceSpan private constructor(
-    lineIndex: Int,
-    columnIndex: Int,
-    inputIndex: Int,
-    length: Int
-) {
     /**
      * @return 0-based line index, e.g. 0 for first line, 1 for the second line, etc
      */
-    val lineIndex: Int
+    val lineIndex: Int,
 
     /**
      * @return 0-based index of column (character on line) in source, e.g. 0 for the first character of a line, 1 for
      * the second character, etc
      */
-    val columnIndex: Int
+    val columnIndex: Int,
 
     /**
      * @return 0-based index in whole input
      * @since 0.24.0
      */
-    val inputIndex: Int
+    val inputIndex: Int,
 
     /**
      * @return length of the span in characters
      */
     val length: Int
-
+) {
     init {
         require(lineIndex >= 0) { "lineIndex $lineIndex must be >= 0" }
         require(columnIndex >= 0) { "columnIndex $columnIndex must be >= 0" }
         require(inputIndex >= 0) { "inputIndex $inputIndex must be >= 0" }
         require(length >= 0) { "length $length must be >= 0" }
-        this.lineIndex = lineIndex
-        this.columnIndex = columnIndex
-        this.inputIndex = inputIndex
-        this.length = length
     }
 
     @JvmOverloads

@@ -278,8 +278,7 @@ open class CoreHtmlNodeRenderer(protected val context: HtmlNodeRendererContext) 
         if (parent != null) {
             val gramps = parent.parent
             if (gramps is ListBlock) {
-                val list = gramps
-                return list.isTight
+                return gramps.isTight
             }
         }
         return false

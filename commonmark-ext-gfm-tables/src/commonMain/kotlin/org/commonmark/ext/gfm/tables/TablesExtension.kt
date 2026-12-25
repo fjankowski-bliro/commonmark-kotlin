@@ -7,14 +7,10 @@ import org.commonmark.ext.gfm.tables.internal.TableMarkdownNodeRenderer
 import org.commonmark.ext.gfm.tables.internal.TableTextContentNodeRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownNodeRendererFactory
 import org.commonmark.renderer.markdown.MarkdownRenderer
-import org.commonmark.renderer.text.TextContentNodeRendererContext
-import org.commonmark.renderer.text.TextContentNodeRendererFactory
 import org.commonmark.renderer.text.TextContentRenderer
 
 /**
@@ -42,19 +38,11 @@ class TablesExtension private constructor(builder: Builder) : Parser.ParserExten
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return TableHtmlNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { TableHtmlNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return TableTextContentNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { TableTextContentNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {

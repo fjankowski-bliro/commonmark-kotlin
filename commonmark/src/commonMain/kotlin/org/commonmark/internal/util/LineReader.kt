@@ -2,7 +2,6 @@ package org.commonmark.internal.util
 
 import okio.BufferedSource
 import okio.ByteString.Companion.encodeUtf8
-import okio.Closeable
 import okio.IOException
 
 
@@ -15,7 +14,7 @@ import okio.IOException
  * corresponding line terminator. If a stream has a line at the end without a terminator, [.getLineTerminator]
  * returns `null`.
  */
-internal class LineReader(private var source: BufferedSource?) : Closeable {
+internal class LineReader(private val source: BufferedSource) {
     var lineTerminator: String? = null
         private set
 
@@ -25,36 +24,30 @@ internal class LineReader(private var source: BufferedSource?) : Closeable {
      */
     @Throws(IOException::class)
     fun readLine(): String? {
-        val src = source ?: return null
-        if (!src.request(1)) {
+        if (!source.request(1)) {
             lineTerminator = null
             return null
         }
 
         // CR and LF bytes are never part of a multi-byte UTF-8 sequence, so lines can be split before decoding.
-        val end = src.indexOfElement(TERMINATOR_BYTES)
+        val end = source.indexOfElement(TERMINATOR_BYTES)
         if (end == -1L) {
             // The search has buffered everything up to the end of the stream.
             lineTerminator = null
-            return src.readText(src.buffer.size)
+            return source.readText(source.buffer.size)
         }
 
-        val line = src.readText(end)
+        val line = source.readText(end)
         lineTerminator = when {
-            src.readByte() == '\n'.code.toByte() -> "\n"
-            src.request(1) && src.buffer[0] == '\n'.code.toByte() -> {
-                src.skip(1)
+            source.readByte() == '\n'.code.toByte() -> "\n"
+            source.request(1) && source.buffer[0] == '\n'.code.toByte() -> {
+                source.skip(1)
                 "\r\n"
             }
 
             else -> "\r"
         }
         return line
-    }
-
-    override fun close() {
-        source?.close()
-        source = null
     }
 }
 

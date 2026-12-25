@@ -36,16 +36,7 @@ class SourceLines private constructor(private val mutableLines: MutableList<Sour
         }
 
     val sourceSpans: List<SourceSpan>
-        get() {
-            val sourceSpans = mutableListOf<SourceSpan>()
-            for (line in lines) {
-                val sourceSpan = line.sourceSpan
-                if (sourceSpan != null) {
-                    sourceSpans.add(sourceSpan)
-                }
-            }
-            return sourceSpans
-        }
+        get() = lines.mapNotNull { it.sourceSpan }
 
     companion object {
         fun empty(): SourceLines {

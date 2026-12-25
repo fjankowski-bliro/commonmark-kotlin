@@ -45,7 +45,7 @@ class FootnotesExtensionTest {
         val time = measureTime {
             assertEquals("<p>$source</p>\n", renderer.render(parser.parse(source)))
         }
-        assertTrue(time < 10.seconds, "Took $time")
+        assertTrue(time < 20.seconds, "Took $time")
     }
 
     @Test

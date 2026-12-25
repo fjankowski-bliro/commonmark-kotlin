@@ -30,6 +30,18 @@ final enum class org.commonmark.renderer.text/LineBreakRendering : kotlin/Enum<o
     final fun values(): kotlin/Array<org.commonmark.renderer.text/LineBreakRendering> // org.commonmark.renderer.text/LineBreakRendering.values|values#static(){}[0]
 }
 
+abstract fun interface org.commonmark.renderer.html/AttributeProviderFactory { // org.commonmark.renderer.html/AttributeProviderFactory|null[0]
+    abstract fun create(org.commonmark.renderer.html/AttributeProviderContext): org.commonmark.renderer.html/AttributeProvider // org.commonmark.renderer.html/AttributeProviderFactory.create|create(org.commonmark.renderer.html.AttributeProviderContext){}[0]
+}
+
+abstract fun interface org.commonmark.renderer.html/HtmlNodeRendererFactory { // org.commonmark.renderer.html/HtmlNodeRendererFactory|null[0]
+    abstract fun create(org.commonmark.renderer.html/HtmlNodeRendererContext): org.commonmark.renderer/NodeRenderer // org.commonmark.renderer.html/HtmlNodeRendererFactory.create|create(org.commonmark.renderer.html.HtmlNodeRendererContext){}[0]
+}
+
+abstract fun interface org.commonmark.renderer.text/TextContentNodeRendererFactory { // org.commonmark.renderer.text/TextContentNodeRendererFactory|null[0]
+    abstract fun create(org.commonmark.renderer.text/TextContentNodeRendererContext): org.commonmark.renderer/NodeRenderer // org.commonmark.renderer.text/TextContentNodeRendererFactory.create|create(org.commonmark.renderer.text.TextContentNodeRendererContext){}[0]
+}
+
 abstract interface org.commonmark.node/Delimited { // org.commonmark.node/Delimited|null[0]
     abstract val closingDelimiter // org.commonmark.node/Delimited.closingDelimiter|{}closingDelimiter[0]
         abstract fun <get-closingDelimiter>(): kotlin/String? // org.commonmark.node/Delimited.closingDelimiter.<get-closingDelimiter>|<get-closingDelimiter>(){}[0]
@@ -213,10 +225,6 @@ abstract interface org.commonmark.renderer.html/AttributeProvider { // org.commo
 
 abstract interface org.commonmark.renderer.html/AttributeProviderContext // org.commonmark.renderer.html/AttributeProviderContext|null[0]
 
-abstract interface org.commonmark.renderer.html/AttributeProviderFactory { // org.commonmark.renderer.html/AttributeProviderFactory|null[0]
-    abstract fun create(org.commonmark.renderer.html/AttributeProviderContext): org.commonmark.renderer.html/AttributeProvider // org.commonmark.renderer.html/AttributeProviderFactory.create|create(org.commonmark.renderer.html.AttributeProviderContext){}[0]
-}
-
 abstract interface org.commonmark.renderer.html/HtmlNodeRendererContext { // org.commonmark.renderer.html/HtmlNodeRendererContext|null[0]
     abstract val softbreak // org.commonmark.renderer.html/HtmlNodeRendererContext.softbreak|{}softbreak[0]
         abstract fun <get-softbreak>(): kotlin/String // org.commonmark.renderer.html/HtmlNodeRendererContext.softbreak.<get-softbreak>|<get-softbreak>(){}[0]
@@ -230,10 +238,6 @@ abstract interface org.commonmark.renderer.html/HtmlNodeRendererContext { // org
     abstract fun shouldOmitSingleParagraphP(): kotlin/Boolean // org.commonmark.renderer.html/HtmlNodeRendererContext.shouldOmitSingleParagraphP|shouldOmitSingleParagraphP(){}[0]
     abstract fun shouldSanitizeUrls(): kotlin/Boolean // org.commonmark.renderer.html/HtmlNodeRendererContext.shouldSanitizeUrls|shouldSanitizeUrls(){}[0]
     abstract fun urlSanitizer(): org.commonmark.renderer.html/UrlSanitizer // org.commonmark.renderer.html/HtmlNodeRendererContext.urlSanitizer|urlSanitizer(){}[0]
-}
-
-abstract interface org.commonmark.renderer.html/HtmlNodeRendererFactory { // org.commonmark.renderer.html/HtmlNodeRendererFactory|null[0]
-    abstract fun create(org.commonmark.renderer.html/HtmlNodeRendererContext): org.commonmark.renderer/NodeRenderer // org.commonmark.renderer.html/HtmlNodeRendererFactory.create|create(org.commonmark.renderer.html.HtmlNodeRendererContext){}[0]
 }
 
 abstract interface org.commonmark.renderer.html/UrlSanitizer { // org.commonmark.renderer.html/UrlSanitizer|null[0]
@@ -264,10 +268,6 @@ abstract interface org.commonmark.renderer.text/TextContentNodeRendererContext {
     abstract fun lineBreakRendering(): org.commonmark.renderer.text/LineBreakRendering // org.commonmark.renderer.text/TextContentNodeRendererContext.lineBreakRendering|lineBreakRendering(){}[0]
     abstract fun render(org.commonmark.node/Node) // org.commonmark.renderer.text/TextContentNodeRendererContext.render|render(org.commonmark.node.Node){}[0]
     abstract fun stripNewlines(): kotlin/Boolean // org.commonmark.renderer.text/TextContentNodeRendererContext.stripNewlines|stripNewlines(){}[0]
-}
-
-abstract interface org.commonmark.renderer.text/TextContentNodeRendererFactory { // org.commonmark.renderer.text/TextContentNodeRendererFactory|null[0]
-    abstract fun create(org.commonmark.renderer.text/TextContentNodeRendererContext): org.commonmark.renderer/NodeRenderer // org.commonmark.renderer.text/TextContentNodeRendererFactory.create|create(org.commonmark.renderer.text.TextContentNodeRendererContext){}[0]
 }
 
 abstract interface org.commonmark.renderer/NodeRenderer { // org.commonmark.renderer/NodeRenderer|null[0]

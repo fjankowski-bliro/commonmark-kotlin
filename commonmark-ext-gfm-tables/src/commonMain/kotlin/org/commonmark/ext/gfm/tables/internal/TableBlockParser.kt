@@ -132,7 +132,7 @@ internal class TableBlockParser private constructor(
 
         if (column < columns.size) {
             val cellInfo = columns[column]
-            tableCell.alignment = cellInfo.getAlignment()
+            tableCell.alignment = cellInfo.alignment
             tableCell.width = cellInfo.width
         }
 
@@ -173,14 +173,9 @@ internal class TableBlockParser private constructor(
     }
 
     private class TableCellInfo(
-        private val alignment: TableCell.Alignment?,
+        val alignment: TableCell.Alignment?,
         val width: Int
-    ) {
-
-        fun getAlignment(): TableCell.Alignment? {
-            return alignment
-        }
-    }
+    )
 
     companion object {
         private fun split(line: SourceLine): List<SourceLine> {

@@ -80,29 +80,6 @@ dependencyResolutionManagement {
 
 Then, add the dependencies in your `build.gradle.kts`:
 
-### Android
-
-```kotlin
-dependencies {
-    implementation("io.github.fjankowski-bliro:commonmark:0.33.0-1")
-    // Optional extensions
-    implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-alerts:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-github:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.33.0-1")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.33.0-1")
-}
-```
-
-### Kotlin Multiplatform:
-
 ```kotlin 
 kotlin {
     sourceSets {
@@ -125,6 +102,8 @@ kotlin {
     }
 }
 ```
+
+In an Android or JVM project, put the same `implementation` lines in the top-level `dependencies` block.
 
 ## Usage
 

@@ -1,7 +1,6 @@
 package org.commonmark.resource
 
-internal val ENTITIES by lazy {
-    """
+internal val ENTITIES = """
 Aacute=Á
 aacute=á
 Abreve=Ă
@@ -2130,4 +2129,3 @@ zwj=‍
 zwnj=‌
 
 """
-}

@@ -5,7 +5,7 @@ import org.commonmark.renderer.NodeRenderer
 /**
  * Factory for instantiating new node renderers when rendering is done.
  */
-interface TextContentNodeRendererFactory {
+fun interface TextContentNodeRendererFactory {
     /**
      * Create a new node renderer for the specified rendering context.
      *

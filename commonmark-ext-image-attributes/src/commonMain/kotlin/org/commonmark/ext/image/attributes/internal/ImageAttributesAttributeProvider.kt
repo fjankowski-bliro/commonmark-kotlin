@@ -7,7 +7,7 @@ import org.commonmark.node.Image
 import org.commonmark.node.Node
 import org.commonmark.renderer.html.AttributeProvider
 
-internal class ImageAttributesAttributeProvider private constructor() : AttributeProvider {
+internal class ImageAttributesAttributeProvider : AttributeProvider {
     override fun setAttributes(
         node: Node,
         tagName: String,
@@ -26,12 +26,6 @@ internal class ImageAttributesAttributeProvider private constructor() : Attribut
                     }
                 }
             })
-        }
-    }
-
-    companion object {
-        fun create(): ImageAttributesAttributeProvider {
-            return ImageAttributesAttributeProvider()
         }
     }
 }

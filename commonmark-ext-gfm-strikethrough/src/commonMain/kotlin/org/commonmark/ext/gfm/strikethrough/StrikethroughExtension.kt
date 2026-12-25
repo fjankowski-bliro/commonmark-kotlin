@@ -7,14 +7,10 @@ import org.commonmark.ext.gfm.strikethrough.internal.StrikethroughMarkdownNodeRe
 import org.commonmark.ext.gfm.strikethrough.internal.StrikethroughTextContentNodeRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownNodeRendererFactory
 import org.commonmark.renderer.markdown.MarkdownRenderer
-import org.commonmark.renderer.text.TextContentNodeRendererContext
-import org.commonmark.renderer.text.TextContentNodeRendererFactory
 import org.commonmark.renderer.text.TextContentRenderer
 
 /**
@@ -53,30 +49,18 @@ import org.commonmark.renderer.text.TextContentRenderer
 class StrikethroughExtension private constructor(builder: Builder) : Parser.ParserExtension,
     HtmlRenderer.HtmlRendererExtension, TextContentRenderer.TextContentRendererExtension,
     MarkdownRenderer.MarkdownRendererExtension {
-    private val requireTwoTildes: Boolean
-
-    init {
-        this.requireTwoTildes = builder.requireTwoTildes
-    }
+    private val requireTwoTildes: Boolean = builder.requireTwoTildes
 
     override fun extend(parserBuilder: Parser.Builder) {
         parserBuilder.customDelimiterProcessor(StrikethroughDelimiterProcessor(requireTwoTildes))
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return StrikethroughHtmlNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { StrikethroughHtmlNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return StrikethroughTextContentNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { StrikethroughTextContentNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {
