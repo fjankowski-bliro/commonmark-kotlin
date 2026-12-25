@@ -7,6 +7,7 @@ import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.CustomBlock
 import org.commonmark.node.CustomNode
 import org.commonmark.node.DefinitionMap
+import org.commonmark.node.Image
 import org.commonmark.node.Node
 import org.commonmark.node.Paragraph
 import org.commonmark.renderer.NodeRenderer
@@ -324,9 +325,9 @@ internal class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererCon
             if (customBlock is FootnoteDefinition) {
                 val def: FootnoteDefinition = customBlock
                 definitions.putIfAbsent(def.label, def)
-            } else {
-                super.visit(customBlock)
             }
+            // Definitions can contain other definitions
+            super.visit(customBlock)
         }
     }
 
@@ -338,6 +339,17 @@ internal class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererCon
         private val parent: Node?,
         private val consumer: (Node) -> Unit
     ) : AbstractVisitor() {
+
+        override fun visit(customBlock: CustomBlock) {
+            // A definition inside the parent is only rendered if it's referenced, and then on its own
+            if (customBlock !is FootnoteDefinition || customBlock === parent) {
+                super.visit(customBlock)
+            }
+        }
+
+        override fun visit(image: Image) {
+            // The description is rendered as plain text, without references
+        }
 
         override fun visit(customNode: CustomNode) {
             if (customNode is FootnoteReference) {

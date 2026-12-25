@@ -8,11 +8,9 @@ updates:
     commit-message:
       prefix: build
     groups:
-      # The Kotlin and Compose plugins have to stay compatible with each other
       kotlin:
         patterns:
           - "org.jetbrains.kotlin*"
-          - "org.jetbrains.compose*"
       gradle-minor-and-patch:
         update-types:
           - minor
@@ -28,19 +26,10 @@ updates:
         versions: [">=2.5.0"]
       - dependency-name: "com.android.tools.build:gradle"
         versions: [">9.3.1"]
-      - dependency-name: "com.android.application"
-        versions: [">9.3.1"]
       - dependency-name: "com.android.kotlin.multiplatform.library"
         versions: [">9.3.1"]
       - dependency-name: "gradle-wrapper"
         versions: [">9.7.0"]
-      # Newer versions drop iosX64, which the sample app needs for the simulator on Intel Macs
-      - dependency-name: "org.jetbrains.compose"
-        versions: [">=1.11.0"]
-      - dependency-name: "org.jetbrains.compose.*"
-        versions: [">=1.11.0"]
-      - dependency-name: "org.jetbrains.androidx.lifecycle:*"
-        versions: [">=2.11.0"]
 
   - package-ecosystem: github-actions
     directory: /

@@ -6,6 +6,8 @@ on:
     paths-ignore: ['**.md']
   pull_request:
     paths-ignore: ['**.md']
+  # Publishing runs these checks first
+  workflow_call:
 
 permissions:
   contents: read
@@ -33,8 +35,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       # Compiles every library module for these targets and runs the tests that exist
-      - name: Run JVM and JS tests
-        run: ./gradlew jvmTest jsNodeTest --parallel --continue
+      - name: Run JVM, Android, Linux and JS tests
+        run: ./gradlew jvmTest testAndroidHostTest linuxX64Test jsNodeTest --parallel --continue
 
       # Separate from JS: both run yarn install, and running them at once corrupts the shared yarn cache
       - name: Run Wasm tests
@@ -61,6 +63,4 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Compile every target and check the public API
-        run: >-
-          ./gradlew checkKotlinAbi :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64
-          --parallel --continue
+        run: ./gradlew checkKotlinAbi --parallel --continue

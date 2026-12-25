@@ -200,6 +200,8 @@ this library for the same commonmark-java version. The changes that can affect e
 
 - `AutolinkExtension` also links addresses without a scheme, such as `www.example.com`. To turn that off, use
   `AutolinkExtension.builder().linkTypes(AutolinkType.URL, AutolinkType.EMAIL).build()`.
+- The classes in `org.nibor.autolink` are gone. They were a copy of
+  [autolink-java](https://github.com/robinst/autolink-java) and clashed with it. If you used them, add that library.
 - To guard against malicious input, blocks and inline nodes that are nested more than 100 levels deep are parsed as text.
   Each level of a list counts twice, so nested lists are limited to 50 levels. Change it with `maxOpenBlockParsers` and
   `maxInlineNesting` on `Parser.builder()`.

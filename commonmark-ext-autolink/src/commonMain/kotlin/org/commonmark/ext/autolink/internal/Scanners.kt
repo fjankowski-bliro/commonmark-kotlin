@@ -1,4 +1,4 @@
-package org.nibor.autolink.internal
+package org.commonmark.ext.autolink.internal
 
 internal object Scanners {
     fun isAlpha(c: Char): Boolean {

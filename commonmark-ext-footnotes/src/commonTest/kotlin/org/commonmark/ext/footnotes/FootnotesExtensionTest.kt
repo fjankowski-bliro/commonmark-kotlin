@@ -1,5 +1,6 @@
 package org.commonmark.ext.footnotes
 
+import org.commonmark.renderer.markdown.MarkdownRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import kotlin.test.Test
@@ -144,5 +145,40 @@ class FootnotesExtensionTest {
         val parser = Parser.builder().extensions(extensions).build()
         val renderer = HtmlRenderer.builder().extensions(extensions).build()
         assertEquals(expected, renderer.render(parser.parse(markdown)))
+    }
+
+    @Test
+    fun definitionsInsideDefinitions() {
+        val html = renderer.render(parser.parse("x[^a] y[^b]\n\n[^a]: A\n\n    [^b]: B\n"))
+        assertTrue("[^b]" !in html, html)
+        assertEquals(listOf("fn-a", "fn-b"), Regex("<li id=\"([^\"]*)").findAll(html).map { it.groupValues[1] }.toList())
+        assertLinksWork(html)
+    }
+
+    @Test
+    fun referencesThatAreNotRenderedHaveNoBackLink() {
+        for (source in listOf(
+            // The nested definition is not used
+            "x[^a]\n\n[^a]: A[^c]\n\n    [^b]: B[^c]\n\n[^c]: C\n",
+            // The description of an image is plain text
+            "x[^a]\n\n[^a]: ![i[^c]](/u)[^c]\n[^c]: C\n",
+        )) {
+            assertLinksWork(renderer.render(parser.parse(source)))
+        }
+    }
+
+    @Test
+    fun emptyDefinitionDoesNotSwallowTheNextParagraph() {
+        val markdownRenderer = MarkdownRenderer.builder().extensions(extensions).build()
+        for (source in listOf("[^1]:\n\nfoo[^1]\n", "[^1]: [x]: /u\n\nfoo[^1]\n")) {
+            assertEquals("[^1]: \n\nfoo[^1]\n", markdownRenderer.render(parser.parse(source)))
+        }
+    }
+
+    private fun assertLinksWork(html: String) {
+        val ids = Regex(" id=\"([^\"]*)").findAll(html).map { it.groupValues[1] }.toList()
+        val targets = Regex("href=\"#([^\"]*)").findAll(html).map { it.groupValues[1] }.toSet()
+        assertEquals(ids.toSet(), targets, html)
+        assertEquals(ids.distinct(), ids, html)
     }
 }

@@ -55,6 +55,8 @@ internal class FootnoteMarkdownNodeRenderer(private val context: MarkdownNodeRen
 
         writer.pushPrefix("    ")
         renderChildren(def)
+        // Also ends the line if nothing was written
+        writer.block()
         writer.popPrefix()
     }
 

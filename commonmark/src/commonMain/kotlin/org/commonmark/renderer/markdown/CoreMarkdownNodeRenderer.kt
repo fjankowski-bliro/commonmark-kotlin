@@ -41,7 +41,7 @@ open class CoreMarkdownNodeRenderer(
     protected val context: MarkdownNodeRendererContext
 ) : AbstractVisitor(), NodeRenderer {
     private val textEscape: AsciiMatcher =
-        AsciiMatcher.builder().anyOf("[]<>`*_&\n\\").anyOf(context.specialCharacters).build()
+        AsciiMatcher.builder().anyOf("[]<>`*_&\n\r\\").anyOf(context.specialCharacters).build()
     private val textEscapeInHeading: CharMatcher =
         AsciiMatcher.builder(textEscape).anyOf("#").build()
 
@@ -259,12 +259,9 @@ open class CoreMarkdownNodeRenderer(
         writer.writePrefix(spaces)
         writer.pushPrefix(" ".repeat(marker.length + spaces.length))
 
-        if (listItem.firstChild == null) {
-            // Empty list item
-            writer.block()
-        } else {
-            visitChildren(listItem)
-        }
+        visitChildren(listItem)
+        // Also ends the line if nothing was written, e.g. for an item with only a link reference definition
+        writer.block()
 
         writer.popPrefix()
     }
@@ -491,11 +488,11 @@ open class CoreMarkdownNodeRenderer(
 
     companion object {
         private val linkDestinationNeedsAngleBrackets: CharMatcher =
-            AsciiMatcher.builder().c(' ').c('(').c(')').c('<').c('>').c('\n').c('\\').build()
+            AsciiMatcher.builder().c(' ').c('(').c(')').c('<').c('>').c('\n').c('\r').c('\\').build()
         private val linkDestinationEscape: CharMatcher =
-            AsciiMatcher.builder().c('<').c('>').c('\n').c('\\').c('&').build()
+            AsciiMatcher.builder().c('<').c('>').c('\n').c('\r').c('\\').c('&').build()
         private val linkTitleEscapeInQuotes: CharMatcher =
-            AsciiMatcher.builder().c('"').c('\n').c('\\').c('&').build()
+            AsciiMatcher.builder().c('"').c('\n').c('\r').c('\\').c('&').build()
         private val orderedListMarkerPattern = Regex("^([0-9]{1,9})([.)])")
 
         private fun findMaxRunLength(needle: String, s: String): Int {

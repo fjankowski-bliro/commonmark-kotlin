@@ -123,4 +123,63 @@ class YamlFrontMatterExtensionTest {
         parser.parse("text").accept(visitor)
         assertFalse(visitor.isFrontMatterPresent)
     }
+
+    @Test
+    fun quotedValuesStayStrings() {
+        val source = "---\na: \"1.10\"\nb: 'true'\nc: 1.10\nd:\n  - \"1\"\n  - 2\ne: |\n  3\nf: \"[g]\"\n---\n\ntext\n"
+        assertEquals(
+            "---\na: '1.10'\nb: 'true'\nc: 1.10\nd:\n  - '1'\n  - 2\ne: '3'\nf: '[g]'\n---\n\ntext\n",
+            renderer.render(parser.parse(source))
+        )
+    }
+
+    @Test
+    fun listsWithoutIndentation() {
+        val document = parser.parse("---\ntags:\n- a\n-   'b'\nc:\n- d\n-e\ne: f\n---\n\ntext\n")
+        assertEquals(
+            mapOf<String?, List<String>>("tags" to listOf("a", "b"), "c" to listOf("d"), "e" to listOf("f")),
+            YamlFrontMatterVisitor.readData(document)
+        )
+        // A list with one item stays a list
+        assertEquals("---\ntags:\n  - a\n  - 'b'\nc:\n  - d\ne: f\n---\n\ntext\n", renderer.render(document))
+    }
+
+    @Test
+    fun lineBreaksInValuesDoNotAddKeys() {
+        for (lineBreak in listOf("\n", "\r", "\r\n")) {
+            val document = parser.parse("---\na: b\nc: d\n---\n\ntext\n")
+            val a = document.firstChild!!.firstChild as YamlFrontMatterNode
+            a.values = listOf("x${lineBreak}admin: true")
+            (a.next as YamlFrontMatterNode).values = listOf("y${lineBreak}admin: true", "z")
+            val markdown = renderer.render(document)
+            assertEquals("---\na: |\n  x\n  admin: true\nc:\n  - 'y admin: true'\n  - z\n---\n\ntext\n", markdown)
+            assertEquals(setOf<String?>("a", "c"), YamlFrontMatterVisitor.readData(parser.parse(markdown)).keys)
+        }
+    }
+
+    @Test
+    fun listItemsDoNotBelongToMoreIndentedKeys() {
+        val data = YamlFrontMatterVisitor.readData(
+            parser.parse("---\nauthors:\n- name: A\n  title: Dr\n- name: B\ndate: x\n---\n")
+        )
+        assertEquals(
+            mapOf<String?, List<String>>("authors" to listOf("name: A"), "title" to listOf("Dr"), "date" to listOf("x")),
+            data
+        )
+    }
+
+    @Test
+    fun movedValuesKeepTheirQuotes() {
+        fun change(source: String, change: (List<String>) -> List<String>): String {
+            val document = parser.parse("---\n$source---\n\ntext\n")
+            val node = document.firstChild!!.firstChild as YamlFrontMatterNode
+            node.values = change(node.values)
+            return renderer.render(document).removePrefix("---\n").removeSuffix("---\n\ntext\n")
+        }
+        assertEquals("a:\n  - 2\n", change("a:\n- \"b\"\n- 2\n") { it.drop(1) })
+        assertEquals("a:\n  - '1.10'\n", change("a:\n- b\n- \"1.10\"\n") { it.drop(1) })
+        assertEquals("a:\n  - c\n  - '1.10'\n  - 2\n", change("a:\n- \"1.10\"\n- 2\n") { listOf("c") + it })
+        assertEquals("a: 2\n", change("a: \"b\"\n") { listOf("2") })
+        assertEquals("a: |\n  x\n  y\n", change("a:\n  - b\n") { listOf("x\ny") })
+    }
 }

@@ -78,14 +78,15 @@ class JavaComparisonTest {
         if (isUnclosed) {
             return listOf(java, kotlin).map { it - "tree" - MARKDOWN }
         }
-        // It also loses the attributes of images
-        if ("ImageAttributes" in tree) {
+        // It also loses the attributes of images, and the quotes and lists with one item in front matter
+        if ("ImageAttributes" in tree || "YamlFrontMatterNode" in tree) {
             return listOf(java, kotlin).map { it - MARKDOWN }
         }
-        // It doesn't escape `+` and `~~~` at the start of a line, and `{` after an image
+        // It doesn't escape `+` and `~~~` at the start of a line, and `{` after an image, and doesn't separate a backslash
+        // from the end of a table cell
         return listOf(java, kotlin).map { outputs ->
             outputs.mapValues { (name, output) ->
-                if (name == MARKDOWN) output.replace(Regex("\\\\([+~{])"), "$1") else output
+                if (name == MARKDOWN) output.replace(Regex("\\\\([+~{])"), "$1").replace("\\ |", "\\|") else output
             }
         }
     }

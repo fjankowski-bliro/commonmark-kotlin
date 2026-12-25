@@ -1,7 +1,6 @@
-package org.nibor.autolink.internal
+package org.commonmark.ext.autolink.internal
 
-import org.nibor.autolink.LinkSpan
-import org.nibor.autolink.LinkType
+import org.commonmark.ext.autolink.AutolinkType
 
 /**
  * Scan for URLs starting from the trigger character ":", requires "://".
@@ -27,7 +26,7 @@ internal class UrlScanner : Scanner {
             return null
         }
 
-        return LinkSpanImpl(LinkType.URL, first, last + 1)
+        return LinkSpan(AutolinkType.URL, first, last + 1)
     }
 
     // See "scheme" in RFC 3986

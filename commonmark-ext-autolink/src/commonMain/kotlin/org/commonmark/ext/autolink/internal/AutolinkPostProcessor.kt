@@ -6,21 +6,9 @@ import org.commonmark.node.Link
 import org.commonmark.node.Node
 import org.commonmark.node.Text
 import org.commonmark.parser.PostProcessor
-import org.nibor.autolink.LinkExtractor
-import org.nibor.autolink.LinkSpan
-import org.nibor.autolink.LinkType
-import org.nibor.autolink.Span
 
 internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcessor {
-    private val linkExtractor: LinkExtractor = LinkExtractor.builder()
-        .linkTypes(linkTypes.map {
-            when (it) {
-                AutolinkType.URL -> LinkType.URL
-                AutolinkType.EMAIL -> LinkType.EMAIL
-                AutolinkType.WWW -> LinkType.WWW
-            }
-        }.toSet())
-        .build()
+    private val linkExtractor = LinkExtractor(linkTypes)
 
     override fun process(node: Node): Node {
         val autolinkVisitor = AutolinkVisitor()
@@ -78,9 +66,9 @@ internal class AutolinkPostProcessor(linkTypes: Set<AutolinkType>) : PostProcess
     companion object {
         private fun getDestination(linkSpan: LinkSpan, linkText: String): String {
             return when (linkSpan.type) {
-                LinkType.EMAIL -> "mailto:$linkText"
-                LinkType.WWW -> "http://$linkText"
-                else -> linkText
+                AutolinkType.EMAIL -> "mailto:$linkText"
+                AutolinkType.WWW -> "http://$linkText"
+                AutolinkType.URL -> linkText
             }
         }
 
