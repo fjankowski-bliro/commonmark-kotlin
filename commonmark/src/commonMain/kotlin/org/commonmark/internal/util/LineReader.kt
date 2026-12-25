@@ -36,10 +36,10 @@ internal class LineReader(private var source: BufferedSource?) : Closeable {
         if (end == -1L) {
             // The search has buffered everything up to the end of the stream.
             lineTerminator = null
-            return src.readUtf8()
+            return src.readText(src.buffer.size)
         }
 
-        val line = src.readUtf8(end)
+        val line = src.readText(end)
         lineTerminator = when {
             src.readByte() == '\n'.code.toByte() -> "\n"
             src.request(1) && src.buffer[0] == '\n'.code.toByte() -> {
