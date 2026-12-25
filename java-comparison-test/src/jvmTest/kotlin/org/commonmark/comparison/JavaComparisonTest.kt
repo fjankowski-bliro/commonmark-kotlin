@@ -25,7 +25,7 @@ class JavaComparisonTest {
         val random = Random(SEED)
 
         val texts = List(TEXTS) { randomText(random) }.distinct()
-        val different = texts.parallelStream().filter { kotlin.process(it) != java.process(it) }.toList()
+        val different = texts.parallelStream().filter { differs(java.process(it), kotlin.process(it)) }.toList()
         if (different.isNotEmpty()) {
             // The shortest ones are the easiest to understand
             val examples = different.sortedBy { it.length }.take(10).joinToString("\n\n") { text ->
@@ -38,6 +38,14 @@ class JavaComparisonTest {
             }
             fail("${different.size} of ${texts.size} texts differ from commonmark-java, for example:\n\n$examples")
         }
+    }
+
+    private fun differs(java: Map<String, String>, kotlin: Map<String, String>): Boolean {
+        // commonmark-java can't parse front matter with a single quote character as the value, this library can
+        if (java["parser"] == "throws StringIndexOutOfBoundsException") {
+            return "parser" in kotlin
+        }
+        return kotlin != java
     }
 
     private fun randomText(random: Random) = buildString {

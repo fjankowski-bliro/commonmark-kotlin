@@ -28,6 +28,7 @@ class YamlFrontMatterExtensionTest {
     fun markdownRoundTrip() {
         val frontMatters = listOf(
             "", "a: b\nc: d\n", "a:\n", "a: ''\n", "a:\n  - b\n  - c\n", "a: |\n  b\n  c\n", "a: 'it''s: b'\n",
+            "a: |\n    b: c\n    d\n", "a: |\n    b\n    c:\n",
             "a: '- b'\n", "a: 'b # c'\n", "a: '[b'\n", "a: [b, c]\n", "a: {b: c}\n", "a: 12:30\n",
             "a: '# b'\n", "a: '|'\n", "a: '> b'\n", "a: '*b'\n", "a: '@b'\n", "a: 'b:'\n", "a: ' b'\n", "a: 'b '\n",
             "a:\n  - '# b'\n  - b#\n",
@@ -46,6 +47,15 @@ class YamlFrontMatterExtensionTest {
         val node = document.firstChild!!.firstChild!!.next as YamlFrontMatterNode
         node.values = listOf("# e")
         assertEquals("---\na: '# b'\nc: '# e'\n---\n\ntext\n", renderer.render(document))
+    }
+
+    @Test
+    fun singleQuoteCharacterIsKept() {
+        val data = YamlFrontMatterVisitor.readData(parser.parse("---\na: '\nb: \"\nc:\n  - '\nd: ''\n---\n"))
+        val expected = mapOf<String?, List<String>>(
+            "a" to listOf("'"), "b" to listOf("\""), "c" to listOf("'"), "d" to listOf("")
+        )
+        assertEquals(expected, data)
     }
 
     @Test

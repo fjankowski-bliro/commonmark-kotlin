@@ -85,7 +85,10 @@ class YamlSubsetParser : FrontMatterParser {
             // Limited parsing of https://yaml.org/spec/1.2.2/#73-flow-scalar-styles
             // We assume input is well-formed and otherwise treat it as a plain string. In a real
             // parser, e.g. `'foo` would be invalid because it's missing a trailing `'`.
-            if (s.startsWith("'") && s.endsWith("'")) {
+            if (s.length < 2) {
+                // A single quote character is not a quoted string
+                return s
+            } else if (s.startsWith("'") && s.endsWith("'")) {
                 val inner = s.substring(1, s.length - 1)
                 return inner.replace("''", "'")
             } else if (s.startsWith("\"") && s.endsWith("\"")) {

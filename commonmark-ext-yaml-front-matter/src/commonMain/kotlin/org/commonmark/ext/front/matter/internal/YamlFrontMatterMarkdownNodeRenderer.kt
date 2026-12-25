@@ -37,7 +37,10 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
             val value = values[0]
             if (value.contains('\n')) {
                 renderLine("$key: |")
-                value.split('\n').dropLastWhile { it.isEmpty() }.forEach { renderLine("  $it") }
+                val lines = value.split('\n').dropLastWhile { it.isEmpty() }
+                // The parser takes `b: c` for a new key if it's indented by less than 4 spaces
+                val indent = if (lines.any { ':' in it }) "    " else "  "
+                lines.forEach { renderLine(indent + it) }
             } else {
                 renderLine("$key: ${escapeValue(node, 0)}")
             }
