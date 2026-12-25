@@ -6,6 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class FootnotesExtensionTest {
     private val extensions = listOf(FootnotesExtension.create())
@@ -34,6 +36,16 @@ class FootnotesExtensionTest {
         assertTrue(reference("[^[^c]][d]"))
         assertFalse(reference("[^c\\]]"))
         assertFalse(reference("[^[c]]"))
+    }
+
+    @Test
+    fun deeplyNestedBracketsAreFast() {
+        val source = "[".repeat(150_000) + "a" + "][b]".repeat(150_000)
+        // Generous, because it takes much longer if the text of each pair of brackets is extracted
+        val time = measureTime {
+            assertEquals("<p>$source</p>\n", renderer.render(parser.parse(source)))
+        }
+        assertTrue(time < 10.seconds, "Took $time")
     }
 
     @Test
