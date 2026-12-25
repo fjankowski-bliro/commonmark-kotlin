@@ -84,20 +84,20 @@ Then, add the dependencies in your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.github.fjankowski-bliro:commonmark:0.33.0")
+    implementation("io.github.fjankowski-bliro:commonmark:0.33.0-1")
     // Optional extensions
-    implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-alerts:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-github:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.33.0")
-    implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.33.0")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-alerts:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-github:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.33.0-1")
+    implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.33.0-1")
 }
 ```
 
@@ -107,20 +107,20 @@ dependencies {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.fjankowski-bliro:commonmark:0.33.0")
+            implementation("io.github.fjankowski-bliro:commonmark:0.33.0-1")
             // Optional extensions
-            implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-alerts:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-github:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.33.0")
-            implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.33.0")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-autolink:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-footnotes:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-alerts:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-strikethrough:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-gfm-tables:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-github:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-heading-anchor:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-image-attributes:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-ins:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-task-list-items:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-latex:0.33.0-1")
+            implementation("io.github.fjankowski-bliro:commonmark-ext-yaml-front-matter:0.33.0-1")
         }
     }
 }
@@ -185,7 +185,8 @@ val extension = YamlFrontMatterExtension.create(RawContentParser.Factory())
 
 ### Upgrading from 0.26
 
-This version corresponds to commonmark-java 0.33.0. The changes that can affect existing code:
+This version corresponds to commonmark-java 0.33.0. A number after the dash, as in `0.33.0-1`, counts further releases of
+this library for the same commonmark-java version. The changes that can affect existing code:
 
 - `AutolinkExtension` also links addresses without a scheme, such as `www.example.com`. To turn that off, use
   `AutolinkExtension.builder().linkTypes(AutolinkType.URL, AutolinkType.EMAIL).build()`.
@@ -198,7 +199,7 @@ This version corresponds to commonmark-java 0.33.0. The changes that can affect 
   in `internal` packages are no longer public.
 - Custom link processors have to pass their scanner to `LinkInfo.text(scanner)`, which had no parameter before.
 - `literal` of `FencedCodeBlock` and `HtmlBlock`, and `destination` of `Link`, `Image` and `LinkReferenceDefinition`, can no
-  longer be `null`.
+  longer be `null` (since 0.33.0-1).
 - Nested lists are indented differently when rendered to text.
 
 See the [changelog of commonmark-java](https://github.com/commonmark/commonmark-java/blob/main/CHANGELOG.md) for the
