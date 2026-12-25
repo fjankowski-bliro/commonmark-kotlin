@@ -17,9 +17,10 @@ final class org.commonmark.ext.image.attributes/ImageAttributes : org.commonmark
         final fun <get-openingDelimiter>(): kotlin/String? // org.commonmark.ext.image.attributes/ImageAttributes.openingDelimiter.<get-openingDelimiter>|<get-openingDelimiter>(){}[0]
 }
 
-final class org.commonmark.ext.image.attributes/ImageAttributesExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension { // org.commonmark.ext.image.attributes/ImageAttributesExtension|null[0]
+final class org.commonmark.ext.image.attributes/ImageAttributesExtension : org.commonmark.parser/Parser.ParserExtension, org.commonmark.renderer.html/HtmlRenderer.HtmlRendererExtension, org.commonmark.renderer.markdown/MarkdownRenderer.MarkdownRendererExtension { // org.commonmark.ext.image.attributes/ImageAttributesExtension|null[0]
     final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.image.attributes/ImageAttributesExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
     final fun extend(org.commonmark.renderer.html/HtmlRenderer.Builder) // org.commonmark.ext.image.attributes/ImageAttributesExtension.extend|extend(org.commonmark.renderer.html.HtmlRenderer.Builder){}[0]
+    final fun extend(org.commonmark.renderer.markdown/MarkdownRenderer.Builder) // org.commonmark.ext.image.attributes/ImageAttributesExtension.extend|extend(org.commonmark.renderer.markdown.MarkdownRenderer.Builder){}[0]
 
     final object Companion { // org.commonmark.ext.image.attributes/ImageAttributesExtension.Companion|null[0]
         final fun create(): org.commonmark/Extension // org.commonmark.ext.image.attributes/ImageAttributesExtension.Companion.create|create(){}[0]

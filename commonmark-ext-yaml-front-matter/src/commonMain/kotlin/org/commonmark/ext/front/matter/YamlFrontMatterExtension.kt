@@ -32,6 +32,9 @@ import org.commonmark.renderer.markdown.MarkdownRenderer
  * [YamlFrontMatterRawContent] node, which stores the entire front matter as a string. You can access the content with
  * [YamlFrontMatterVisitor.readRawContent] to process it with other tools.
  *
+ * If the document starts with `---` but has no ending separator, everything after it is kept in a
+ * [YamlFrontMatterRawContent] node. It's written back to Markdown unchanged, but not rendered to HTML or text.
+ *
  * Implement the [FrontMatterParser] interface and the corresponding factory to parse the front matter with a custom
  * parser.
  */

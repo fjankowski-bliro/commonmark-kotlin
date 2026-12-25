@@ -15,6 +15,10 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
         get() = setOf(YamlFrontMatterBlock::class)
 
     override fun render(node: Node) {
+        if (!(node as YamlFrontMatterBlock).hasEndingSeparator) {
+            renderWithoutEndingSeparator(node)
+            return
+        }
         renderLine("---")
         var child = node.firstChild
         while (child != null) {
@@ -26,6 +30,15 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
         }
         renderLine("---")
         writer.line()
+    }
+
+    private fun renderWithoutEndingSeparator(node: YamlFrontMatterBlock) {
+        writer.raw("---")
+        (node.firstChild as? YamlFrontMatterRawContent)?.content?.removeSuffix("\n")?.split('\n')?.forEach {
+            writer.line()
+            writer.raw(it)
+        }
+        writer.block()
     }
 
     private fun renderNode(node: YamlFrontMatterNode) {

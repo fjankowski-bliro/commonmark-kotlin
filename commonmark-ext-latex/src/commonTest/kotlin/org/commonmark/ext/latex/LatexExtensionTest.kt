@@ -84,6 +84,18 @@ class LatexExtensionTest {
     }
 
     @Test
+    fun punctuationAfterTheEndMarkerBelongsToTheFormula() {
+        assertBlocks("${DD}a\nb$DD.\n\n# c", "latex[a\nb.] Heading")
+        assertBlocks("$DD\\begin{a}\nx\n\\end{a}$DD,\nafter", "latex[\\begin{a}\nx\n\\end{a},] p")
+        assertBlocks("\\[x = 1\n+ 2\\]. \n\nafter", "latex[x = 1\n+ 2.] p")
+        assertBlocks("> $DD\n> x $DD;\n> after", "quote(latex[x;] p)")
+        // Escaped, not at the end, or two markers
+        assertBlocks("$DD\nx\\$DD.\n$DD\nafter", "latex[x\\$DD.] p")
+        assertBlocks("$DD\nx$DD.y\n$DD\nafter", "latex[x$DD.y] p")
+        assertBlocks("$DD\nx $DD$DD.\n$DD\nafter", "latex[x $DD$DD.] p")
+    }
+
+    @Test
     fun unclosedBlockRunsToTheEnd() {
         assertBlocks("$DD\nx", "latex[x]")
     }
@@ -249,6 +261,17 @@ class LatexExtensionTest {
         )) {
             assertEquals(source, markdown(source))
         }
+    }
+
+    @Test
+    fun markdownOfTextInBracketsIsNotAFormula() {
+        val html = HtmlRenderer.builder().extensions(extensions).build()
+        for (source in listOf(
+            "[TODO]", "[note\n\n# Title\n\ntext", "a\n[b\n\nc", "- [draft", "> [a]\n> [b] c", "*[a]*", "[a](b)", "a [b]",
+        )) {
+            assertHtml(markdown(source), html.render(parse(source)))
+        }
+        assertEquals("&#91;a\\] \\[b\\]\n", markdown("[a] [b]"))
     }
 
     @Test

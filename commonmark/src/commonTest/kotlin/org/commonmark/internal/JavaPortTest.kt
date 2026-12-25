@@ -214,6 +214,17 @@ class JavaPortTest {
         )
     }
 
+    @Test
+    fun plusesAndTildesAtTheStartOfALineStayText() {
+        val markdownRenderer = MarkdownRenderer.builder().build()
+        val sources = listOf("5 apples\n\\+ 3 pears", "a\n    + b", "\\+", "\\~~~\n\nb *c*", "a\n    ~~~\nb\n\nc", "- \\+ a", "a + b ~~~")
+        for (source in sources) {
+            val document = parser.parse(source)
+            assertRendered(markdownRenderer.render(document), renderer.render(document))
+        }
+        assertEquals("\\+ a ~~~\n~~ b\n", markdownRenderer.render(parser.parse("\\+ a ~~~\n~~ b")))
+    }
+
     private fun assertRendered(markdown: String, expected: String) {
         assertEquals(expected, renderer.render(parser.parse(markdown)))
     }

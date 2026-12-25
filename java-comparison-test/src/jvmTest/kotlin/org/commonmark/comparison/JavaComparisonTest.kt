@@ -43,10 +43,11 @@ class JavaComparisonTest {
 
     private fun differs(
         text: String,
-        java: Map<String, String>,
-        kotlin: Map<String, String>,
+        javaOutputs: Map<String, String>,
+        kotlinOutputs: Map<String, String>,
         hasExtensions: Boolean
     ): Boolean {
+        val (java, kotlin) = withoutFixedMarkdown(text, javaOutputs, kotlinOutputs)
         // commonmark-java can't parse front matter with a single quote character as the value, this library can
         if (java["parser"] == "throws StringIndexOutOfBoundsException") {
             return "parser" in kotlin
@@ -64,6 +65,31 @@ class JavaComparisonTest {
         return kotlin != java
     }
 
+    /** Removes what this library writes to Markdown correctly and commonmark-java 0.33.0 doesn't. */
+    private fun withoutFixedMarkdown(
+        text: String,
+        java: Map<String, String>,
+        kotlin: Map<String, String>
+    ): List<Map<String, String>> {
+        val tree = java["tree"].orEmpty()
+        // commonmark-java loses the text if front matter has no ending separator
+        val isUnclosed = "YamlFrontMatterBlock" in tree &&
+                text.lines().dropWhile { it.isBlank() }.drop(1).none { it.matches(Regex("(---|\\.\\.\\.)(\\s.*)?")) }
+        if (isUnclosed) {
+            return listOf(java, kotlin).map { it - "tree" - MARKDOWN }
+        }
+        // It also loses the attributes of images
+        if ("ImageAttributes" in tree) {
+            return listOf(java, kotlin).map { it - MARKDOWN }
+        }
+        // It doesn't escape `+` and `~~~` at the start of a line, and `{` after an image
+        return listOf(java, kotlin).map { outputs ->
+            outputs.mapValues { (name, output) ->
+                if (name == MARKDOWN) output.replace(Regex("\\\\([+~{])"), "$1") else output
+            }
+        }
+    }
+
     private fun withoutSpans(outputs: Map<String, String>, nodes: String) =
         outputs + ("tree" to outputs["tree"].orEmpty().replace(Regex("(?m)^( *(?:$nodes)) \\[.*]$"), "$1"))
 
@@ -79,6 +105,7 @@ class JavaComparisonTest {
 
     private companion object {
         const val SEED = 1
+        const val MARKDOWN = "markdown.MarkdownRenderer"
         const val TEXTS = 30_000
 
         val EXTENSIONS = listOf(

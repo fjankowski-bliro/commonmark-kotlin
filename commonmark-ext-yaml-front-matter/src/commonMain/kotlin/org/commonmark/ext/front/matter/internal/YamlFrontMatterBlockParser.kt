@@ -1,25 +1,50 @@
 package org.commonmark.ext.front.matter.internal
 
 import org.commonmark.ext.front.matter.YamlFrontMatterBlock
+import org.commonmark.ext.front.matter.YamlFrontMatterRawContent
 import org.commonmark.ext.front.matter.parser.FrontMatterParser
 import org.commonmark.node.Document
 import org.commonmark.parser.block.*
 
 internal class YamlFrontMatterBlockParser(private val frontMatterParser: FrontMatterParser) : AbstractBlockParser() {
     override val block: YamlFrontMatterBlock = YamlFrontMatterBlock()
+    private val source = StringBuilder()
+    private var finished = false
 
     override fun tryContinue(parserState: ParserState): BlockContinue {
         val line = parserState.line
 
         if (REGEX_END.matches(line.content)) {
             return when (frontMatterParser.onEndingSeparator(block, line)) {
-                FrontMatterParser.SeparatorRole.BLOCK_END -> BlockContinue.finished()
-                FrontMatterParser.SeparatorRole.CONTENT -> BlockContinue.atIndex(parserState.index)
+                FrontMatterParser.SeparatorRole.BLOCK_END -> {
+                    finished = true
+                    BlockContinue.finished()
+                }
+
+                FrontMatterParser.SeparatorRole.CONTENT -> {
+                    source.append(line.content).append('\n')
+                    BlockContinue.atIndex(parserState.index)
+                }
             }
         }
 
+        source.append(line.content).append('\n')
         frontMatterParser.onNextLine(block, line)
         return BlockContinue.atIndex(parserState.index)
+    }
+
+    override fun closeBlock() {
+        if (finished) {
+            return
+        }
+        // Without an ending separator, this is probably not front matter but the whole document, so keep all of it
+        block.hasEndingSeparator = false
+        while (true) {
+            (block.firstChild ?: break).unlink()
+        }
+        if (source.isNotEmpty()) {
+            block.appendChild(YamlFrontMatterRawContent(source.toString()))
+        }
     }
 
     class Factory(private val frontMatterParserFactory: FrontMatterParser.Factory) : AbstractBlockParserFactory() {

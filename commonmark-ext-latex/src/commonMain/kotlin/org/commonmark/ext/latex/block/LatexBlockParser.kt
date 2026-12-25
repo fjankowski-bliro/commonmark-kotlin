@@ -55,8 +55,14 @@ class LatexBlockParser(
             content.append((if (hasEndMarker) afterStartMarker.dropLast(endMarker.length) else afterStartMarker).trim())
             finished = hasEndMarker
         } else {
-            val hasEndMarker = endsWithUnescaped(lineStr, endMarker)
-            val lineContent = if (hasEndMarker) lineStr.dropLast(endMarker.length).trimEnd() else lineStr
+            // Punctuation after the marker, as in `$$.`, becomes part of the formula
+            val punctuation = lineStr.takeLastWhile { it in ".,;:" }
+            val beforePunctuation = lineStr.dropLast(punctuation.length)
+            val formula = beforePunctuation.removeSuffix(endMarker).trimEnd()
+            val hasEndMarker = endsWithUnescaped(beforePunctuation, endMarker) &&
+                    // With two markers, as in `$$$$.`, the first one would close the block when it's written to Markdown
+                    (punctuation.isEmpty() || !formula.endsWith(endMarker))
+            val lineContent = if (hasEndMarker) formula + punctuation else lineStr
             // A line with only the end marker adds nothing
             if (!hasEndMarker || lineContent.isNotEmpty()) {
                 if (content.isNotEmpty()) {

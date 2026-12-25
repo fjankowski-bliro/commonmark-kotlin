@@ -42,9 +42,9 @@ class LatexExtension : Parser.ParserExtension, TextContentRenderer.TextContentRe
                 return LatexMarkdownNodeRenderer(context)
             }
 
-            // So that a literal $ in text is escaped and doesn't turn into a formula
+            // So that a literal $ or [ in text is escaped and doesn't turn into a formula
             override val specialCharacters: Set<Char>
-                get() = setOf('$')
+                get() = setOf('$', '[')
         })
     }
 
