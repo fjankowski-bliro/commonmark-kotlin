@@ -737,7 +737,19 @@ final class org.commonmark.parser.beta/Scanner { // org.commonmark.parser.beta/S
     }
 }
 
+final class org.commonmark.parser/MarkdownStream { // org.commonmark.parser/MarkdownStream|null[0]
+    final fun append(kotlin/String): org.commonmark.parser/MarkdownStream.Update // org.commonmark.parser/MarkdownStream.append|append(kotlin.String){}[0]
+
+    final class Update { // org.commonmark.parser/MarkdownStream.Update|null[0]
+        final val finished // org.commonmark.parser/MarkdownStream.Update.finished|{}finished[0]
+            final fun <get-finished>(): kotlin.collections/List<org.commonmark.node/Node> // org.commonmark.parser/MarkdownStream.Update.finished.<get-finished>|<get-finished>(){}[0]
+        final val tail // org.commonmark.parser/MarkdownStream.Update.tail|{}tail[0]
+            final fun <get-tail>(): kotlin.collections/List<org.commonmark.node/Node> // org.commonmark.parser/MarkdownStream.Update.tail.<get-tail>|<get-tail>(){}[0]
+    }
+}
+
 final class org.commonmark.parser/Parser { // org.commonmark.parser/Parser|null[0]
+    final fun openStream(): org.commonmark.parser/MarkdownStream // org.commonmark.parser/Parser.openStream|openStream(){}[0]
     final fun parse(kotlin/String): org.commonmark.node/Node // org.commonmark.parser/Parser.parse|parse(kotlin.String){}[0]
     final fun parseReader(okio/BufferedSource): org.commonmark.node/Node // org.commonmark.parser/Parser.parseReader|parseReader(okio.BufferedSource){}[0]
 

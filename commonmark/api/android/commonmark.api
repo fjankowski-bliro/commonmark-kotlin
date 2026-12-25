@@ -345,8 +345,18 @@ public abstract interface class org/commonmark/parser/InlineParserFactory {
 	public abstract fun create (Lorg/commonmark/parser/InlineParserContext;)Lorg/commonmark/parser/InlineParser;
 }
 
+public final class org/commonmark/parser/MarkdownStream {
+	public final fun append (Ljava/lang/String;)Lorg/commonmark/parser/MarkdownStream$Update;
+}
+
+public final class org/commonmark/parser/MarkdownStream$Update {
+	public final fun getFinished ()Ljava/util/List;
+	public final fun getTail ()Ljava/util/List;
+}
+
 public final class org/commonmark/parser/Parser {
 	public static final field Companion Lorg/commonmark/parser/Parser$Companion;
+	public final fun openStream ()Lorg/commonmark/parser/MarkdownStream;
 	public final fun parse (Ljava/lang/String;)Lorg/commonmark/node/Node;
 	public final fun parseReader (Lokio/BufferedSource;)Lorg/commonmark/node/Node;
 }

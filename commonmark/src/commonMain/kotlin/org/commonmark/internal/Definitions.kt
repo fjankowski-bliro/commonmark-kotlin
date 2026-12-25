@@ -3,7 +3,10 @@ package org.commonmark.internal
 import org.commonmark.node.DefinitionMap
 import kotlin.reflect.KClass
 
-internal class Definitions {
+/**
+ * @param finished definitions of the text before, which take precedence
+ */
+internal class Definitions(private val finished: Definitions? = null) {
     private val definitionsByType = hashMapOf<KClass<*>, DefinitionMap<*>>()
 
     fun <D : Any> addDefinitions(definitionMap: DefinitionMap<D>) {
@@ -16,11 +19,15 @@ internal class Definitions {
     }
 
     fun <V : Any> getDefinition(type: KClass<V>, label: String): V? {
-        val definitionMap = getMap(type)
-        if (definitionMap == null) {
-            return null
+        return finished?.getDefinition(type, label) ?: getMap(type)?.get(label)
+    }
+
+    /** Moves all definitions to the finished ones. */
+    fun finish() {
+        for (definitionMap in definitionsByType.values) {
+            finished?.addDefinitions(definitionMap)
         }
-        return definitionMap.get(label)
+        definitionsByType.clear()
     }
 
     @Suppress("UNCHECKED_CAST")

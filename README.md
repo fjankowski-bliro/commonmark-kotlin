@@ -162,6 +162,37 @@ val extension = YamlFrontMatterExtension.create(RawContentParser.Factory())
 
 `YamlFrontMatterVisitor.readRawContent(document)` returns it, for example to read it with a YAML library.
 
+### Streaming
+
+If a text arrives in chunks, e.g. from an LLM, use a stream instead of parsing the whole text again for every chunk:
+
+```kotlin
+val stream = parser.openStream()
+val finished = mutableListOf<Node>()
+
+chunks.collect { chunk ->
+    val update = stream.append(chunk)
+    finished += update.finished // top-level nodes that can't change any more, returned only once
+    show(finished + update.tail) // the tail is replaced with every chunk
+}
+```
+
+The finished nodes and the tail are the same as the top-level nodes of `parser.parse(textSoFar)`, with one exception:
+finished nodes don't know link reference and footnote definitions that come after them, so `[foo]` stays text there. If your
+texts can have definitions at the end, call `parser.parse(fullText)` once after the last chunk and show that result.
+
+To render HTML, put all nodes into one document. If you render them one by one, footnotes are lost and heading IDs can
+repeat:
+
+```kotlin
+val document = Document()
+(finished + update.tail).forEach { document.appendChild(it) }
+val html = renderer.render(document) // renders the whole text again, unlike the parsing
+```
+
+The time per chunk depends on the length of the tail. One very long list, table or code block is a single block, so it
+gets slower while it grows.
+
 ### Upgrading from 0.26
 
 This version corresponds to commonmark-java 0.33.0. A number after the dash, as in `0.33.0-1`, counts further releases of
