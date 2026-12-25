@@ -211,6 +211,8 @@ This version corresponds to commonmark-java 0.33.0. The changes that can affect 
 - Getters and setters such as `Node.parent()`, `setSourceSpans()` and `Scanner.position()` are properties now, and classes
   in `internal` packages are no longer public.
 - Custom link processors have to pass their scanner to `LinkInfo.text(scanner)`, which had no parameter before.
+- `literal` of `FencedCodeBlock` and `HtmlBlock`, and `destination` of `Link`, `Image` and `LinkReferenceDefinition`, can no
+  longer be `null`.
 - Nested lists are indented differently when rendered to text.
 
 See the [changelog of commonmark-java](https://github.com/commonmark/commonmark-java/blob/main/CHANGELOG.md) for the

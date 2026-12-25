@@ -93,7 +93,7 @@ open class CoreTextContentNodeRenderer(protected val context: TextContentNodeRen
     }
 
     override fun visit(fencedCodeBlock: FencedCodeBlock) {
-        val literal = stripTrailingNewline(fencedCodeBlock.literal.orEmpty())
+        val literal = stripTrailingNewline(fencedCodeBlock.literal)
         if (stripNewlines()) {
             textContent.writeStripped(literal)
         } else {
@@ -131,7 +131,7 @@ open class CoreTextContentNodeRenderer(protected val context: TextContentNodeRen
     }
 
     override fun visit(htmlBlock: HtmlBlock) {
-        writeText(htmlBlock.literal.orEmpty())
+        writeText(htmlBlock.literal)
     }
 
     override fun visit(image: Image) {
@@ -220,10 +220,10 @@ open class CoreTextContentNodeRenderer(protected val context: TextContentNodeRen
         }
     }
 
-    private fun writeLink(node: Node, title: String?, destination: String?) {
+    private fun writeLink(node: Node, title: String?, destination: String) {
         val hasChild = node.firstChild != null
         val hasTitle = title != null && title != destination
-        val hasDestination = destination != null && destination != ""
+        val hasDestination = destination != ""
 
         if (hasChild) {
             textContent.write('"')
