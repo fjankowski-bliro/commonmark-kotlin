@@ -259,7 +259,7 @@ open class CoreTextContentNodeRenderer(protected val context: TextContentNodeRen
     private abstract class ListHolder(val parent: ListHolder?)
 
     private class BulletListHolder(parent: ListHolder?, list: BulletList) : ListHolder(parent) {
-        val marker: String? = list.marker
+        val marker: String = list.marker ?: "-"
     }
 
     private class OrderedListHolder(parent: ListHolder?, list: OrderedList) : ListHolder(parent) {

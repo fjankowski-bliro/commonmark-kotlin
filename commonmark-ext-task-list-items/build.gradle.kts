@@ -12,7 +12,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(project(":commonmark"))
+                api(project(":commonmark"))
             }
         }
         commonTest {
