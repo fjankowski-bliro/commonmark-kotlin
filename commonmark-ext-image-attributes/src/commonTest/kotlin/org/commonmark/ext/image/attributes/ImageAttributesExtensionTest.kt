@@ -25,6 +25,14 @@ class ImageAttributesExtensionTest {
         assertRendered("![a](/b){}", "<p><img src=\"/b\" alt=\"a\" />{}</p>\n")
     }
 
+    @Test
+    fun renderingDoesNotChangeTheDocument() {
+        val document = parser.parse("![a](/b){width=6}")
+        val expected = "<p><img src=\"/b\" alt=\"a\" width=\"6\" /></p>\n"
+        assertEquals(expected, renderer.render(document))
+        assertEquals(expected, renderer.render(document))
+    }
+
     private fun assertRendered(markdown: String, expected: String) {
         assertEquals(expected, renderer.render(parser.parse(markdown)))
     }

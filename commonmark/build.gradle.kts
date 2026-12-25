@@ -11,7 +11,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.okio)
+                api(libs.okio)
             }
         }
 

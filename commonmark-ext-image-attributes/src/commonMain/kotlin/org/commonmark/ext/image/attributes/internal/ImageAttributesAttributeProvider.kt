@@ -21,8 +21,6 @@ internal class ImageAttributesAttributeProvider private constructor() : Attribut
                         for (entry in imageAttributes.attributes.entries) {
                             attributes.put(entry.key, entry.value)
                         }
-                        // Now that we have used the image attributes we remove the node.
-                        imageAttributes.unlink()
                     }
                 }
             })

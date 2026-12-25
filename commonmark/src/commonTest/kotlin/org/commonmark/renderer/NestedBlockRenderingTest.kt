@@ -1,5 +1,10 @@
 package org.commonmark.renderer
 
+import org.commonmark.node.BulletList
+import org.commonmark.node.Document
+import org.commonmark.node.ListItem
+import org.commonmark.node.Paragraph
+import org.commonmark.node.Text
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.markdown.MarkdownRenderer
 import org.commonmark.renderer.text.LineBreakRendering
@@ -9,6 +14,14 @@ import kotlin.test.assertEquals
 
 /** Rendering of nested blocks to Markdown and text. The expected results are from commonmark-java 0.33.0. */
 class NestedBlockRenderingTest {
+    @Test
+    fun bulletListWithoutAMarker() {
+        val paragraph = Paragraph().apply { appendChild(Text("a")) }
+        val item = ListItem().apply { appendChild(paragraph) }
+        val document = Document().apply { appendChild(BulletList().apply { appendChild(item) }) }
+        assertEquals("- a", TextContentRenderer.builder().build().render(document))
+    }
+
     @Test
     fun nestedTightLists() {
         assertRendered(

@@ -14,6 +14,7 @@ import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownRenderer
+import org.commonmark.renderer.text.LineBreakRendering
 import org.commonmark.renderer.text.TextContentRenderer
 import kotlin.reflect.KClass
 import kotlin.test.Test
@@ -211,6 +212,19 @@ class LatexExtensionTest {
         assertHtml("$DD\na_1 < b_2 & c\n$DD", "<p>${DD}a_1 &lt; b_2 &amp; c$DD</p>\n")
         assertHtml("\\[x\ny\\]", "<p>\\[x\ny\\]</p>\n")
         assertHtml("- \\[x\\]", "<ul>\n<li>\n<p>\\[x\\]</p>\n</li>\n</ul>\n")
+    }
+
+    @Test
+    fun textOfFormulasFollowsTheLineBreakRendering() {
+        val document = parse("a \$x\ny\$\n\n$DD\nx\ny\n$DD\n\n\\[z\\]\n\nb")
+        for ((lineBreakRendering, expected) in listOf(
+            LineBreakRendering.STRIP to "a \$x y\$ ${DD}x y$DD \\[z\\] b",
+            LineBreakRendering.COMPACT to "a \$x\ny\$\n${DD}x\ny$DD\n\\[z\\]\nb",
+            LineBreakRendering.SEPARATE_BLOCKS to "a \$x\ny\$\n\n${DD}x\ny$DD\n\n\\[z\\]\n\nb",
+        )) {
+            val renderer = TextContentRenderer.builder().lineBreakRendering(lineBreakRendering).extensions(extensions).build()
+            assertEquals(expected, renderer.render(document))
+        }
     }
 
     // Markdown
