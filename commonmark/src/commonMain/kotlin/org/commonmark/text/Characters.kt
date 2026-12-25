@@ -1,8 +1,6 @@
 package org.commonmark.text
 
 object Characters {
-    private val specialWords = listOf('$', '+', '<', '=', '>', '^', '`', '|', '~')
-
     fun find(c: Char, s: CharSequence, startIndex: Int): Int {
         val length = s.length
         for (i in startIndex..<length) {
@@ -220,7 +218,7 @@ object Characters {
             CharCategory.OTHER_SYMBOL,
                 -> true
 
-            else -> char in specialWords || isNewerPunctuation(char)
+            else -> isNewerPunctuation(char)
         }
     }
 

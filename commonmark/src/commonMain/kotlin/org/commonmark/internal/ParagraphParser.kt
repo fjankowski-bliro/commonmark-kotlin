@@ -40,8 +40,12 @@ internal class ParagraphParser : AbstractBlockParser() {
 
     override val definitions: List<DefinitionMap<*>>
         get() {
+            val definitions = linkReferenceDefinitionParser.getDefinitions()
+            if (definitions.isEmpty()) {
+                return emptyList()
+            }
             val map = DefinitionMap(LinkReferenceDefinition::class)
-            for (def in linkReferenceDefinitionParser.getDefinitions()) {
+            for (def in definitions) {
                 map.putIfAbsent(def.label, def)
             }
             return listOf(map)

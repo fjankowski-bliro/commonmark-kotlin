@@ -4,6 +4,9 @@ import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class HeadingAnchorExtensionTest {
     private val extensions = listOf(HeadingAnchorExtension.create())
@@ -37,6 +40,18 @@ class HeadingAnchorExtensionTest {
         // Not written as a literal, because Kotlin/JS replaces unpaired surrogates in those with question marks
         val high = 0xD835.toChar()
         assertRendered("# a${high}b", "<h1 id=\"ab\">a${high}b</h1>\n")
+    }
+
+    @Test
+    fun headingWithManyNodesIsFast() {
+        val count = 450_000
+        val id = "ab".repeat(count)
+        val content = "a<code>b</code>".repeat(count)
+        // Generous, because it takes much longer if the text so far is copied for each node
+        val time = measureTime {
+            assertRendered("# " + "a`b`".repeat(count), "<h1 id=\"$id\">$content</h1>\n")
+        }
+        assertTrue(time < 10.seconds, "Took $time")
     }
 
     private fun assertRendered(markdown: String, expected: String) {

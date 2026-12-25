@@ -57,13 +57,11 @@ kotlin {
             }
         }
         browser()
-        binaries.executable()
     }
 
     @Suppress("OPT_IN_USAGE")
     wasmJs {
         nodejs()
-        binaries.executable()
     }
 
     applyDefaultHierarchyTemplate()

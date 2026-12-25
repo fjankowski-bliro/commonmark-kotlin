@@ -8,6 +8,10 @@ import org.commonmark.node.Node
 import org.commonmark.node.Text
 import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
+import org.commonmark.parser.beta.InlineContentParser
+import org.commonmark.parser.beta.InlineContentParserFactory
+import org.commonmark.parser.beta.InlineParserState
+import org.commonmark.parser.beta.ParsedInline
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownRenderer
 import org.commonmark.renderer.text.TextContentRenderer
@@ -101,6 +105,27 @@ class TablesExtensionTest {
         assertFailsWith<IllegalArgumentException> { parse(6) }
         parse(9)
         parse(null)
+    }
+
+    @Test
+    fun emptyCellsDoNotCreateInlineParsers() {
+        // A short row of a wide table has many of them, so creating the parsers for each one adds up
+        var created = 0
+        val factory = object : InlineContentParserFactory {
+            override val triggerCharacters = setOf('$')
+
+            override fun create(): InlineContentParser {
+                created++
+                return object : InlineContentParser {
+                    override fun tryParse(inlineParserState: InlineParserState) = ParsedInline.none()
+                }
+            }
+        }
+        val parser = Parser.builder().extensions(extensions).customInlineContentParserFactory(factory).build()
+
+        parser.parse("|a|b|c|\n|---|---|---|\n|$|\n||||")
+
+        assertEquals(1, created)
     }
 
     private fun assertRendered(markdown: String, html: String, text: String, renderedMarkdown: String) {

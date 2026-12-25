@@ -19,7 +19,6 @@ kotlin {
                 api(project(":commonmark-ext-gfm-strikethrough"))
                 api(project(":commonmark-ext-gfm-tables"))
                 api(project(":commonmark-ext-task-list-items"))
-                implementation(libs.kotlin.stdlib)
             }
         }
         commonTest {
@@ -28,8 +27,4 @@ kotlin {
             }
         }
     }
-}
-
-mavenPublishing {
-    coordinates(group.toString(), "commonmark-ext-github", version.toString())
 }

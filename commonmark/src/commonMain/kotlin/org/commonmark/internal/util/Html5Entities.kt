@@ -1,6 +1,6 @@
 package org.commonmark.internal.util
 
-import org.commonmark.ext.toChars
+import org.commonmark.ext.codePointToString
 import org.commonmark.resource.ENTITIES
 
 internal object Html5Entities {
@@ -25,7 +25,7 @@ internal object Html5Entities {
                 if (codePoint == 0 || codePoint in Char.MIN_SURROGATE.code..Char.MAX_SURROGATE.code) {
                     return "\uFFFD"
                 }
-                return codePoint.toChars().concatToString()
+                return codePointToString(codePoint)
             } catch (_: IllegalArgumentException) {
                 return "\uFFFD"
             }

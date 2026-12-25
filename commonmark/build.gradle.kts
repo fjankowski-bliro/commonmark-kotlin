@@ -11,7 +11,6 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kotlin.stdlib)
                 implementation(libs.okio)
             }
         }
@@ -22,10 +21,6 @@ kotlin {
             }
         }
     }
-}
-
-mavenPublishing {
-    coordinates(group.toString(), "commonmark", version.toString())
 }
 
 dependencies {

@@ -23,23 +23,19 @@ internal class HeadingIdAttributeProvider private constructor(
         attributes: MutableMap<String, String?>
     ) {
         if (node is Heading) {
-            val wordList = ArrayList<String>()
+            val content = StringBuilder()
 
             node.accept(object : AbstractVisitor() {
                 override fun visit(text: org.commonmark.node.Text) {
-                    wordList.add(text.literal)
+                    content.append(text.literal)
                 }
 
                 override fun visit(code: org.commonmark.node.Code) {
-                    wordList.add(code.literal)
+                    content.append(code.literal)
                 }
             })
 
-            var finalString = ""
-            for (word in wordList) {
-                finalString += word
-            }
-            finalString = finalString.trim { it <= ' ' }.lowercase()
+            val finalString = content.toString().trim { it <= ' ' }.lowercase()
 
             attributes.put("id", idGenerator.generateId(finalString))
         }

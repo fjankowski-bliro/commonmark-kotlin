@@ -7,8 +7,8 @@ import org.commonmark.node.SourceSpan
  *
  * @since 0.16.0
  */
-class SourceLines {
-    private val mutableLines: MutableList<SourceLine> = ArrayList()
+class SourceLines private constructor(private val mutableLines: MutableList<SourceLine>) {
+    constructor() : this(ArrayList())
 
     val lines: List<SourceLine>
         get() = mutableLines
@@ -22,6 +22,9 @@ class SourceLines {
 
     val content: String
         get() {
+            if (lines.size == 1) {
+                return lines[0].content.toString()
+            }
             val sb = StringBuilder()
             for (i in 0..<lines.size) {
                 if (i != 0) {
@@ -50,9 +53,7 @@ class SourceLines {
         }
 
         fun of(sourceLine: SourceLine): SourceLines {
-            val sourceLines = SourceLines()
-            sourceLines.addLine(sourceLine)
-            return sourceLines
+            return SourceLines(ArrayList<SourceLine>(1).apply { add(sourceLine) })
         }
 
         fun of(sourceLines: List<SourceLine>): SourceLines {

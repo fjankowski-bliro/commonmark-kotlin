@@ -19,6 +19,9 @@ import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class LatexExtensionTest {
     private val extensions = listOf(LatexExtension.create())
@@ -244,6 +247,16 @@ class LatexExtensionTest {
         assertEquals("# a \$\\alpha b\$\n", markdown("a \$\\alpha% c\nb\$\n==="))
         assertEquals("# a \$5\\% y \\\\ z\$\n", markdown("a \$5\\%\ny \\\\% c\n z\$\n==="))
         assertEquals("# a \$x y\$\n", markdown("a \$x\n" + "% c\n".repeat(5_000) + "y\$\n==="))
+    }
+
+    @Test
+    fun manyPercentSignsInAHeadingAreFast() {
+        val percentSigns = "%".repeat(100_000)
+        // Generous, because it takes much longer if each percent sign is tried as the start of a comment
+        val time = measureTime {
+            assertEquals("# a\$x ${percentSigns}y\$\n", markdown("a\$x\n${percentSigns}y\$\n==="))
+        }
+        assertTrue(time < 10.seconds, "Took $time")
     }
 
     @Test

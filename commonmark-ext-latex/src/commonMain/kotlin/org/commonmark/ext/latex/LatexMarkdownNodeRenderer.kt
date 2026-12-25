@@ -14,8 +14,6 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
     // Lines starting with a letter never start a block
     private val blockStartLine = Regex("\n(?![A-Za-z])")
 
-    // Escapes are matched too, so that `\%` isn't taken for a comment
-    private val escapeOrComment = Regex("\\\\.| *%.*(?=\n)")
     private val lineBreaks = Regex("\n+")
 
     override val nodeTypes: Set<KClass<out Node>> = setOf(LatexNode::class, LatexBlock::class)
@@ -28,8 +26,10 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
             // Indented lines can't start a list, heading or other block. The parser removes the indentation again.
             writeLines(
                 if (inHeading) {
-                    formula.replace(escapeOrComment) { if (it.value.startsWith('\\')) it.value else "" }
-                        .replace(lineBreaks, " ")
+                    val lines = formula.split('\n')
+                    lines.withIndex().joinToString("\n") { (i, line) ->
+                        if (i < lines.lastIndex) withoutComment(line) else line
+                    }.replace(lineBreaks, " ")
                 } else {
                     formula.replace(blockStartLine, "\n    ")
                 }
@@ -47,6 +47,23 @@ class LatexMarkdownNodeRenderer(context: MarkdownNodeRendererContext) : NodeRend
             writer.raw(node.closingDelimiter)
             writer.block()
         }
+    }
+
+    /** Removes a comment and the spaces before it. An escape such as `\%` doesn't start a comment. */
+    private fun withoutComment(line: String): String {
+        var end = 0
+        var i = 0
+        while (i < line.length) {
+            when (line[i]) {
+                '%' -> return line.substring(0, end)
+                ' ' -> i++
+                else -> {
+                    i += if (line[i] == '\\' && i + 1 < line.length) 2 else 1
+                    end = i
+                }
+            }
+        }
+        return line
     }
 
     // Line by line, so that the prefixes of block quotes and list items are written

@@ -21,7 +21,6 @@ internal object Scanners {
         var round = 0
         var square = 0
         var curly = 0
-        val doubleQuote = false
         var singleQuote = false
         var last = -1
         loop@ for (i in beginIndex..<input.length) {

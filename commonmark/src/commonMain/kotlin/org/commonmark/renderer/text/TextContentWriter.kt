@@ -107,8 +107,8 @@ class TextContentWriter(
     }
 
     private fun writePrefixes() {
-        for (prefix in prefixes) {
-            append(prefix)
+        for (i in prefixes.indices) {
+            append(prefixes[i])
         }
     }
 

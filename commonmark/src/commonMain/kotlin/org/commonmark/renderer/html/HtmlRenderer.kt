@@ -257,6 +257,9 @@ class HtmlRenderer private constructor(builder: Builder) : Renderer {
             tagName: String,
             attributes: MutableMap<String, String?>
         ): Map<String, String?> {
+            if (attributeProviders.isEmpty() && attributes.isEmpty()) {
+                return emptyMap()
+            }
             val attrs = LinkedHashMap(attributes)
             setCustomAttributes(node, tagName, attrs)
             return attrs
