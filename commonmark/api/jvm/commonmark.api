@@ -388,6 +388,7 @@ public final class org/commonmark/parser/SourceLine {
 }
 
 public final class org/commonmark/parser/SourceLine$Companion {
+	public final fun join (Ljava/util/List;)Lorg/commonmark/parser/SourceLine;
 	public final fun of (Ljava/lang/CharSequence;Lorg/commonmark/node/SourceSpan;)Lorg/commonmark/parser/SourceLine;
 }
 

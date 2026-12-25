@@ -54,10 +54,15 @@ class Text(literal: String) : Node() {
         return text
     }
 
-    /** Remember that the source span is longer than the literal only because spaces at the end were dropped. */
-    internal fun setTrimmed() {
-        partsSourceSpans = sourceSpans.toList()
-        parts = listOf(Part(0, literal.length, partsSourceSpans, isTrimmed = true))
+    /** Drop spaces at the end of the literal, but keep them in the source spans. */
+    internal fun trimEnd(length: Int) {
+        val parts = getParts().takeWhile { it.beginIndex == 0 || it.beginIndex < length }
+        literal = literal.substring(0, length)
+        if (sourceSpans.isNotEmpty()) {
+            val last = parts.last()
+            this.parts = parts.dropLast(1) + Part(last.beginIndex, length, last.sourceSpans, isTrimmed = last.isExact)
+            partsSourceSpans = sourceSpans.toList()
+        }
     }
 
     /** Append the literals and source spans of the other nodes. */

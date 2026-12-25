@@ -137,6 +137,11 @@ internal class InlineParserImpl(
     }
 
     private fun text(sourceLines: SourceLines): Text {
+        val parts = sourceLines.lines.singleOrNull()?.joinedLines.orEmpty()
+        if (parts.size > 1) {
+            val texts = parts.map { text(SourceLines.of(it)) }
+            return texts[0].also { it.append(texts.drop(1), includeSourceSpans) }
+        }
         val text = Text(sourceLines.content)
         text.sourceSpans = sourceLines.sourceSpans
         return text
@@ -563,10 +568,9 @@ internal class InlineParserImpl(
             content = content.substring(0, end)
         }
 
-        val text = Text(content)
-        text.sourceSpans = source.sourceSpans
-        if (includeSourceSpans && content.length < source.content.length) {
-            text.setTrimmed()
+        val text = text(source)
+        if (content.length < source.content.length) {
+            text.trimEnd(content.length)
         }
         return text
     }

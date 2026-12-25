@@ -185,6 +185,18 @@ val renderer = HtmlRenderer.builder()
     .build()
 ```
 
+#### Writing YAML front matter back
+
+By default, `YamlFrontMatterExtension` only understands a small part of YAML. Nested keys, comments and text after `>` or
+`|-`, for example, are lost or changed when you render the document to Markdown. If you load and save documents, keep the
+front matter as it is:
+
+```kotlin
+val extension = YamlFrontMatterExtension.create(RawContentParser.Factory())
+```
+
+`YamlFrontMatterVisitor.readRawContent(document)` returns it, for example to read it with a YAML library.
+
 ### Upgrading from 0.26
 
 This version corresponds to commonmark-java 0.33.0. The changes that can affect existing code:

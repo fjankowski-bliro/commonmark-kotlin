@@ -54,14 +54,18 @@ class JavaComparisonTest {
         // With extensions, commonmark-java's source spans of links and texts are wrong after an entity, an escape or the
         // checkbox of a task
         val tree = java["tree"].orEmpty()
+        // The ones of everything inside a table cell are wrong after an escaped pipe
+        if (kotlin != java && "\\|" in text && "TableCell" in tree) {
+            return withoutSpans(kotlin, "(?!Table)\\w+") != withoutSpans(java, "(?!Table)\\w+")
+        }
         if (hasExtensions && kotlin != java && ("&amp;" in text || "\\" in text || "TaskListItemMarker" in tree)) {
-            return withoutSpansOfTexts(kotlin) != withoutSpansOfTexts(java)
+            return withoutSpans(kotlin, "Text|Link") != withoutSpans(java, "Text|Link")
         }
         return kotlin != java
     }
 
-    private fun withoutSpansOfTexts(outputs: Map<String, String>) =
-        outputs + ("tree" to outputs["tree"].orEmpty().replace(Regex("(Text|Link) \\[.*]"), "$1"))
+    private fun withoutSpans(outputs: Map<String, String>, nodes: String) =
+        outputs + ("tree" to outputs["tree"].orEmpty().replace(Regex("(?m)^( *(?:$nodes)) \\[.*]$"), "$1"))
 
     private fun randomText(random: Random) = buildString {
         if (random.nextInt(10) == 0) {

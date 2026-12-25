@@ -196,48 +196,32 @@ internal class TableBlockParser private constructor(
                 cellEnd = nonSpaceEnd + 1
             }
             val cells = mutableListOf<SourceLine>()
-            val sb = StringBuilder()
+            val parts = mutableListOf<SourceLine>()
+            var partStart = cellStart
             var i = cellStart
             while (i < cellEnd) {
-                val c: Char = row[i]
-                when (c) {
-                    '\\' -> if (i + 1 < cellEnd && row[i + 1] == '|') {
-                        // Pipe is special for table parsing. An escaped pipe doesn't result in a new cell, but is
-                        // passed down to inline parsing as an unescaped pipe. Note that that applies even for the `\|`
-                        // in an input like `\\|` - in other words, table parsing doesn't support escaping backslashes.
-                        sb.append('|')
-                        i++
-                    } else {
-                        // Preserve backslash before other characters or at end of line.
-                        sb.append('\\')
-                    }
-
-                    '|' -> {
-                        val content = sb.toString()
-
-                        cells.add(
-                            SourceLine.of(
-                                content,
-                                line.substring(cellStart, i).sourceSpan
-                            )
-                        )
-                        sb.setLength(0)
-                        // + 1 to skip the pipe itself for the next cell's span
-                        cellStart = i + 1
-                    }
-
-                    else -> sb.append(c)
+                if (row[i] == '\\' && i + 1 < cellEnd && row[i + 1] == '|') {
+                    // Pipe is special for table parsing. An escaped pipe doesn't result in a new cell, but is
+                    // passed down to inline parsing as an unescaped pipe. Note that that applies even for the `\|`
+                    // in an input like `\\|` - in other words, table parsing doesn't support escaping backslashes.
+                    parts.add(line.substring(partStart, i))
+                    parts.add(SourceLine.of("|", line.substring(i, i + 2).sourceSpan))
+                    i++
+                    partStart = i + 1
+                } else if (row[i] == '|') {
+                    parts.add(line.substring(partStart, i))
+                    cells.add(SourceLine.join(parts))
+                    parts.clear()
+                    // + 1 to skip the pipe itself for the next cell's span
+                    cellStart = i + 1
+                    partStart = cellStart
                 }
                 i++
             }
-            if (sb.isNotEmpty()) {
-                val content = sb.toString()
-                cells.add(
-                    SourceLine.of(
-                        content,
-                        line.substring(cellStart, line.content.length).sourceSpan
-                    )
-                )
+            if (cellStart < cellEnd) {
+                // The source span includes the whitespace at the end
+                parts.add(line.substring(partStart, row.length))
+                cells.add(SourceLine.join(parts))
             }
             return cells
         }

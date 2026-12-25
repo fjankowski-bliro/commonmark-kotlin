@@ -36,6 +36,16 @@ class GitHubExtensionsTest {
         }
     }
 
+    @Test
+    fun sourceSpansOfLinksInTablesAreExact() {
+        for (extensions in listOf(extensions, extensions.reversed())) {
+            assertEquals(
+                listOf("a", "x \\| &amp; ", "www.a.io", " y"),
+                sources("|a|\n|---|\n|x \\| &amp; www.a.io y|", extensions)
+            )
+        }
+    }
+
     /** The source of each link and of the texts around them, by their source spans. */
     private fun sources(markdown: String, extensions: List<Extension>): List<String> {
         val parser = Parser.builder().extensions(extensions).includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES).build()

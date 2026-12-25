@@ -777,6 +777,7 @@ final class org.commonmark.parser/SourceLine { // org.commonmark.parser/SourceLi
     final fun substring(kotlin/Int, kotlin/Int): org.commonmark.parser/SourceLine // org.commonmark.parser/SourceLine.substring|substring(kotlin.Int;kotlin.Int){}[0]
 
     final object Companion { // org.commonmark.parser/SourceLine.Companion|null[0]
+        final fun join(kotlin.collections/List<org.commonmark.parser/SourceLine>): org.commonmark.parser/SourceLine // org.commonmark.parser/SourceLine.Companion.join|join(kotlin.collections.List<org.commonmark.parser.SourceLine>){}[0]
         final fun of(kotlin/CharSequence, org.commonmark.node/SourceSpan?): org.commonmark.parser/SourceLine // org.commonmark.parser/SourceLine.Companion.of|of(kotlin.CharSequence;org.commonmark.node.SourceSpan?){}[0]
     }
 }

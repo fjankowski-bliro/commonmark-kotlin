@@ -31,9 +31,9 @@ class TextTest {
 
     @Test
     fun subTextOfAPartOfAnEntityHasTheSourceSpanOfTheEntity() {
-        // The literal is a surrogate pair
+        // The literal is a surrogate pair. Kotlin/JS can compile a constant with only half of it to "?".
         val text = parser.parse("&#x1F600;").firstChild!!.firstChild as Text
-        assertSubText(text, 0, 1, "\uD83D", 0, 9)
+        assertSubText(text, 0, 1, "\uD83D\uDE00".substring(0, 1), 0, 9)
     }
 
     @Test

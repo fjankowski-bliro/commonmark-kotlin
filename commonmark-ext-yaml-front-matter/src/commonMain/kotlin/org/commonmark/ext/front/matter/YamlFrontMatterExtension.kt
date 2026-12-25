@@ -25,6 +25,9 @@ import org.commonmark.renderer.markdown.MarkdownRenderer
  * By default, the extension parses a subset of YAML with the built-in [YamlSubsetParser]. The parsed metadata is turned
  * into [YamlFrontMatterNode]. You can access the metadata using [YamlFrontMatterVisitor.readData].
  *
+ * The subset doesn't include nested keys, comments, or text blocks other than `|`, among others. They are lost or changed
+ * when the document is rendered to Markdown. To write front matter back unchanged, use [RawContentParser.Factory].
+ *
  * Alternatively, you can create the extension with [RawContentParser.Factory]. It turns the YAML front matter into a
  * [YamlFrontMatterRawContent] node, which stores the entire front matter as a string. You can access the content with
  * [YamlFrontMatterVisitor.readRawContent] to process it with other tools.

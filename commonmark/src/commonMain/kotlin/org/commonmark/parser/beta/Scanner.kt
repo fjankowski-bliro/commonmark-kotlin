@@ -395,14 +395,7 @@ class Scanner internal constructor(
     fun getSource(begin: Position, end: Position): SourceLines {
         if (begin.lineIndex == end.lineIndex) {
             // Shortcut for the common case of the text from a single line
-            val line = lines[begin.lineIndex]
-            val newContent = line.content.subSequence(begin.index, end.index)
-            var newSourceSpan: SourceSpan? = null
-            val sourceSpan = line.sourceSpan
-            if (sourceSpan != null) {
-                newSourceSpan = sourceSpan.subSpan(begin.index, end.index)
-            }
-            return SourceLines.of(SourceLine.of(newContent, newSourceSpan))
+            return SourceLines.of(lines[begin.lineIndex].substring(begin.index, end.index))
         } else {
             val sourceLines: SourceLines = SourceLines.empty()
 
