@@ -94,9 +94,7 @@ internal class FootnoteHtmlNodeRenderer(private val context: HtmlNodeRendererCon
             // This is called for all references, even ones inside definitions that we render at the end.
             // Inside definitions, we have registered the reference already.
             val ref = node
-            // Use containsKey because if value is null, we don't need to try registering again.
-            val info =
-                if (references.containsKey(ref)) references[ref] else tryRegisterReference(ref)
+            val info = references[ref] ?: tryRegisterReference(ref)
             if (info != null) {
                 renderReference(ref, info)
             } else {

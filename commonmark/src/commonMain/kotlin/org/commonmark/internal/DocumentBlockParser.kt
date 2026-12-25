@@ -7,16 +7,13 @@ import org.commonmark.parser.block.BlockContinue
 import org.commonmark.parser.block.ParserState
 
 internal class DocumentBlockParser : AbstractBlockParser() {
-    private val document = Document()
-
     override val isContainer: Boolean = true
 
     override fun canContain(childBlock: Block): Boolean {
         return true
     }
 
-    override val block: Document
-        get() = document
+    override val block: Document = Document()
 
     override fun tryContinue(parserState: ParserState): BlockContinue {
         return BlockContinue.atIndex(parserState.index)

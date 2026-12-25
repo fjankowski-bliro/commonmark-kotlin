@@ -99,8 +99,7 @@ class MarkdownRenderer private constructor(builder: Builder) : Renderer {
         fun extensions(extensions: Iterable<Extension>): Builder {
             for (extension in extensions) {
                 if (extension is MarkdownRendererExtension) {
-                    val markdownRendererExtension = extension
-                    markdownRendererExtension.extend(this)
+                    extension.extend(this)
                 }
             }
             return this
@@ -122,15 +121,10 @@ class MarkdownRenderer private constructor(builder: Builder) : Renderer {
     private inner class RendererContext(override val writer: MarkdownWriter) :
         MarkdownNodeRendererContext {
         private val nodeRendererMap: NodeRendererMap = NodeRendererMap()
-        private val additionalTextEscapes: Set<Char>
+        override val specialCharacters: Set<Char> =
+            nodeRendererFactories.flatMapTo(hashSetOf()) { it.specialCharacters }
 
         init {
-            val escapes = hashSetOf<Char>()
-            for (factory in nodeRendererFactories) {
-                escapes.addAll(factory.specialCharacters)
-            }
-            additionalTextEscapes = escapes.toSet()
-
             for (factory in nodeRendererFactories) {
                 // Pass in this as context here, which uses the fields set above
                 val renderer = factory.create(this)
@@ -141,9 +135,6 @@ class MarkdownRenderer private constructor(builder: Builder) : Renderer {
         override fun render(node: Node) {
             nodeRendererMap.render(node)
         }
-
-        override val specialCharacters: Set<Char>
-            get() = additionalTextEscapes
     }
 
     companion object {

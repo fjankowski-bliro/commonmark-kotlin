@@ -356,14 +356,10 @@ class Scanner internal constructor(
             if (cur != END && matches(cur)) {
                 return count
             }
-            val before = position
-            if (before == bound) {
+            if (lineIndex == bound.lineIndex && index == bound.index) {
                 return -1
             }
             prev()
-            if (position == before) {
-                return -1
-            }
             count++
         }
     }

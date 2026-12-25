@@ -8,8 +8,6 @@ import org.commonmark.ext.footnotes.internal.FootnoteMarkdownNodeRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.parser.Parser.ParserExtension
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.html.HtmlRenderer.HtmlRendererExtension
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
@@ -55,11 +53,7 @@ class FootnotesExtension private constructor(private val inlineFootnotes: Boolea
 
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return FootnoteHtmlNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { FootnoteHtmlNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {

@@ -7,17 +7,10 @@ package org.commonmark.ext.heading.anchor
  * Use [.builder] to create an instance.
  */
 class IdGenerator private constructor(builder: Builder) {
-    private val identityMap: HashMap<String, Int>
-    private val prefix: String
-    private val suffix: String
-    private val defaultIdentifier: String
-
-    init {
-        this.defaultIdentifier = builder.defaultIdentifier
-        this.prefix = builder.prefix
-        this.suffix = builder.suffix
-        this.identityMap = HashMap()
-    }
+    private val identityMap = HashMap<String, Int>()
+    private val prefix: String = builder.prefix
+    private val suffix: String = builder.suffix
+    private val defaultIdentifier: String = builder.defaultIdentifier
 
     /**
      *

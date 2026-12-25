@@ -201,10 +201,6 @@ class LinkExtractor private constructor(
                 return span
             }
         }
-
-        fun remove() {
-            throw UnsupportedOperationException("remove")
-        }
     }
 
     companion object {

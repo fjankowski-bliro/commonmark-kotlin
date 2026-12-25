@@ -44,14 +44,6 @@ open class CoreMarkdownNodeRenderer(
         AsciiMatcher.builder().anyOf("[]<>`*_&\n\\").anyOf(context.specialCharacters).build()
     private val textEscapeInHeading: CharMatcher =
         AsciiMatcher.builder(textEscape).anyOf("#").build()
-    private val linkDestinationNeedsAngleBrackets: CharMatcher =
-        AsciiMatcher.builder().c(' ').c('(').c(')').c('<').c('>').c('\n').c('\\').build()
-    private val linkDestinationEscape: CharMatcher =
-        AsciiMatcher.builder().c('<').c('>').c('\n').c('\\').c('&').build()
-    private val linkTitleEscapeInQuotes: CharMatcher? =
-        AsciiMatcher.builder().c('"').c('\n').c('\\').c('&').build()
-
-    private val orderedListMarkerPattern = Regex("^([0-9]{1,9})([.)])")
 
     private val writer: MarkdownWriter = context.writer
 
@@ -476,6 +468,14 @@ open class CoreMarkdownNodeRenderer(
     }
 
     companion object {
+        private val linkDestinationNeedsAngleBrackets: CharMatcher =
+            AsciiMatcher.builder().c(' ').c('(').c(')').c('<').c('>').c('\n').c('\\').build()
+        private val linkDestinationEscape: CharMatcher =
+            AsciiMatcher.builder().c('<').c('>').c('\n').c('\\').c('&').build()
+        private val linkTitleEscapeInQuotes: CharMatcher =
+            AsciiMatcher.builder().c('"').c('\n').c('\\').c('&').build()
+        private val orderedListMarkerPattern = Regex("^([0-9]{1,9})([.)])")
+
         private fun findMaxRunLength(needle: String, s: String): Int {
             var maxRunLength = 0
             var pos = 0

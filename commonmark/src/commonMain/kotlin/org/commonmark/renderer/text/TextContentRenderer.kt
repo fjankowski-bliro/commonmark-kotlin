@@ -3,29 +3,17 @@ package org.commonmark.renderer.text
 import org.commonmark.Extension
 import org.commonmark.internal.renderer.NodeRendererMap
 import org.commonmark.node.Node
-import org.commonmark.renderer.NodeRenderer
 import org.commonmark.renderer.Renderer
 
 /**
  * Renders nodes to plain text content with minimal markup-like additions.
  */
 class TextContentRenderer private constructor(builder: Builder) : Renderer {
-    private val lineBreakRendering: LineBreakRendering
+    private val lineBreakRendering: LineBreakRendering = builder.lineBreakRendering
 
-    private val nodeRendererFactories: List<TextContentNodeRendererFactory>
-
-    init {
-        this.lineBreakRendering = builder.lineBreakRendering
-
-        this.nodeRendererFactories = ArrayList(builder.nodeRendererFactories.size + 1)
-        this.nodeRendererFactories.addAll(builder.nodeRendererFactories)
-        // Add as last. This means clients can override the rendering of core nodes if they want.
-        this.nodeRendererFactories.add(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return CoreTextContentNodeRenderer(context)
-            }
-        })
-    }
+    // The core renderer is last. This means clients can override the rendering of core nodes if they want.
+    private val nodeRendererFactories: List<TextContentNodeRendererFactory> =
+        builder.nodeRendererFactories + TextContentNodeRendererFactory { CoreTextContentNodeRenderer(it) }
 
     override fun render(node: Node, output: Appendable) {
         val context = RendererContext(TextContentWriter(output, lineBreakRendering))
@@ -102,9 +90,7 @@ class TextContentRenderer private constructor(builder: Builder) : Renderer {
         fun extensions(extensions: Iterable<Extension>): Builder {
             for (extension in extensions) {
                 if (extension is TextContentRendererExtension) {
-                    val textContentRendererExtension =
-                        extension
-                    textContentRendererExtension.extend(this)
+                    extension.extend(this)
                 }
             }
             return this
@@ -118,7 +104,7 @@ class TextContentRenderer private constructor(builder: Builder) : Renderer {
         fun extend(rendererBuilder: Builder)
     }
 
-    private inner class RendererContext(private val textContentWriter: TextContentWriter) :
+    private inner class RendererContext(override val writer: TextContentWriter) :
         TextContentNodeRendererContext {
         private val nodeRendererMap: NodeRendererMap = NodeRendererMap()
 
@@ -137,9 +123,6 @@ class TextContentRenderer private constructor(builder: Builder) : Renderer {
         override fun stripNewlines(): Boolean {
             return lineBreakRendering === LineBreakRendering.STRIP
         }
-
-        override val writer: TextContentWriter
-            get() = textContentWriter
 
         override fun render(node: Node) {
             nodeRendererMap.render(node)

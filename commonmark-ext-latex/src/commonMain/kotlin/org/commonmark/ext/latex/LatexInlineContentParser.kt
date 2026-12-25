@@ -18,13 +18,11 @@ class LatexInlineContentParser : InlineContentParser {
 
     override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
         val scanner = inlineParserState.scanner()
-        val start = scanner.position
         val currentChar = scanner.peek()
-
 
         return when (currentChar) {
             DOLLAR_CHAR -> parseDollarDelimitedLatex(scanner)
-            BACKSLASH_CHAR -> parseBackslashDelimitedLatex(scanner, start)
+            BACKSLASH_CHAR -> parseBackslashDelimitedLatex(scanner)
             else -> ParsedInline.none()
         }
     }
@@ -96,76 +94,27 @@ class LatexInlineContentParser : InlineContentParser {
         }
     }
 
-    private fun parseBackslashDelimitedLatex(scanner: Scanner, start: Position): ParsedInline? {
-        val originalPosition = scanner.position
+    // Only \(...\), because \[...\] is a block, see LatexBlockParser
+    private fun parseBackslashDelimitedLatex(scanner: Scanner): ParsedInline? {
         scanner.next() // Consume the backslash
-        when (scanner.peek()) {
-            '(' -> {
-                if (noClosingParen) {
-                    return ParsedInline.none()
-                }
-                scanner.next() // Consume (
-                return parseUntilClosing(scanner, originalPosition)
-            }
-
-            '[' -> {
-                // Back off for the \[...\] format, let LatexBlock handle it
-                scanner.position = originalPosition
-                return ParsedInline.none()
-            }
-
-            else -> {
-                // Not a LaTeX delimiter, back off
-                scanner.position = start
-                return ParsedInline.none()
-            }
+        if (noClosingParen || !scanner.next('(')) {
+            return ParsedInline.none()
         }
-    }
 
-    private fun parseUntilClosing(
-        scanner: Scanner,
-        originalPosition: Position,
-    ): ParsedInline? {
-        val closingChar = ')'
         val latexContent = StringBuilder()
-
         while (scanner.hasNext()) {
-            val c = scanner.peek()
-            if (c == BACKSLASH_CHAR) {
-                // Check whether this is the closing delimiter \)
-                val currentPos = scanner.position
-
-                scanner.next() // Consume the backslash
-                if (scanner.hasNext() && scanner.peek() == closingChar) {
-                    // Found the closing delimiter \)
-                    scanner.next() // Consume the closing delimiter
-                    return ParsedInline.of(
-                        LatexNode(
-                            latexContent.toString().trim(),
-                            OPENING_PAREN_DELIMITER,
-                            CLOSING_PAREN_DELIMITER
-                        ),
-                        scanner.position
-                    )
-                } else {
-                    // Not the closing delimiter, this is the start of a LaTeX command
-                    // Go back to the backslash position, then process normally
-                    scanner.position = currentPos
-                    latexContent.append(c)
-                    scanner.next()
-                }
-            } else {
-                latexContent.append(c)
-                scanner.next()
+            if (scanner.next(CLOSING_PAREN_DELIMITER)) {
+                return ParsedInline.of(
+                    LatexNode(latexContent.toString().trim(), OPENING_PAREN_DELIMITER, CLOSING_PAREN_DELIMITER),
+                    scanner.position
+                )
             }
+            latexContent.append(scanner.peek())
+            scanner.next()
         }
-
-        // No matching closing delimiter found, reset the position and report no match
         noClosingParen = true
-        scanner.position = originalPosition
         return ParsedInline.none()
     }
-
 
     class Factory : InlineContentParserFactory {
         override val triggerCharacters: Set<Char>

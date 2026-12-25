@@ -6,8 +6,6 @@ import org.commonmark.ext.task.list.items.internal.TaskListItemMarkdownNodeRende
 import org.commonmark.ext.task.list.items.internal.TaskListItemPostProcessor
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownNodeRendererFactory
@@ -32,11 +30,7 @@ class TaskListItemsExtension private constructor() : Parser.ParserExtension,
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return TaskListItemHtmlNodeRenderer(context)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { TaskListItemHtmlNodeRenderer(it) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {

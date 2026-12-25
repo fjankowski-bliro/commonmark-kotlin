@@ -207,7 +207,6 @@ class JavaPortTest {
 
     @Test
     fun ampersandsInAddressesAndTitlesAreKept() {
-        val parser = Parser.builder().build()
         val markdown = MarkdownRenderer.builder().build().render(parser.parse("[a](</?a&amp;lt;b> \"c&amp;lt;d\")"))
         assertEquals(
             "<p><a href=\"/?a&amp;lt;b\" title=\"c&amp;lt;d\">a</a></p>\n",

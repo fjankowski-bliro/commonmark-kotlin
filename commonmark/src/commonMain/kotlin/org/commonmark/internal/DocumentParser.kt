@@ -226,7 +226,7 @@ internal class DocumentParser(
                 }
             }
 
-            for (newBlockParser in blockStart.getBlockParsers()) {
+            for (newBlockParser in blockStart.blockParsers) {
                 addChild(OpenBlockParser(newBlockParser, sourceIndex))
                 if (replacedSourceSpans != null) {
                     newBlockParser.block.sourceSpans = replacedSourceSpans
@@ -421,7 +421,7 @@ internal class DocumentParser(
             val result = blockParserFactory.tryStart(this, matchedBlockParser)
             if (result is BlockStartImpl) {
                 // A start without block parsers only moves the index (e.g. past the end marker of a LaTeX block)
-                return if (limitReached && result.getBlockParsers().isNotEmpty()) null else result
+                return if (limitReached && result.blockParsers.isNotEmpty()) null else result
             }
         }
         return null
@@ -538,17 +538,8 @@ internal class DocumentParser(
     )
 
     companion object {
-        private val CORE_FACTORY_TYPES = linkedSetOf<KClass<out Block>>(
-            BlockQuote::class,
-            Heading::class,
-            FencedCodeBlock::class,
-            HtmlBlock::class,
-            ThematicBreak::class,
-            ListBlock::class,
-            IndentedCodeBlock::class
-        )
-
-        private val NODES_TO_CORE_FACTORIES: Map<KClass<out Block>, BlockParserFactory> = hashMapOf(
+        // The order matters, it is the order in which the factories are tried.
+        private val NODES_TO_CORE_FACTORIES: Map<KClass<out Block>, BlockParserFactory> = mapOf(
             BlockQuote::class to BlockQuoteParser.Factory(),
             Heading::class to HeadingParser.Factory(),
             FencedCodeBlock::class to FencedCodeBlockParser.Factory(),
@@ -559,7 +550,7 @@ internal class DocumentParser(
         )
 
         val defaultBlockParserTypes: Set<KClass<out Block>>
-            get() = CORE_FACTORY_TYPES
+            get() = NODES_TO_CORE_FACTORIES.keys
 
         fun calculateBlockParserFactories(
             customBlockParserFactories: List<BlockParserFactory>,

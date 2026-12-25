@@ -7,14 +7,10 @@ import org.commonmark.ext.gfm.alerts.internal.AlertMarkdownNodeRenderer
 import org.commonmark.ext.gfm.alerts.internal.AlertTextContentNodeRenderer
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.NodeRenderer
-import org.commonmark.renderer.html.HtmlNodeRendererContext
-import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownNodeRendererContext
 import org.commonmark.renderer.markdown.MarkdownNodeRendererFactory
 import org.commonmark.renderer.markdown.MarkdownRenderer
-import org.commonmark.renderer.text.TextContentNodeRendererContext
-import org.commonmark.renderer.text.TextContentNodeRendererFactory
 import org.commonmark.renderer.text.TextContentRenderer
 
 /**
@@ -49,19 +45,11 @@ class AlertsExtension private constructor(builder: Builder) : Parser.ParserExten
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return AlertHtmlNodeRenderer(context, allowedTypes)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { AlertHtmlNodeRenderer(it, allowedTypes) }
     }
 
     override fun extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(object : TextContentNodeRendererFactory {
-            override fun create(context: TextContentNodeRendererContext): NodeRenderer {
-                return AlertTextContentNodeRenderer(context, allowedTypes)
-            }
-        })
+        rendererBuilder.nodeRendererFactory { AlertTextContentNodeRenderer(it, allowedTypes) }
     }
 
     override fun extend(rendererBuilder: MarkdownRenderer.Builder) {

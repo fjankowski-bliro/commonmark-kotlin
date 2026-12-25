@@ -4,7 +4,6 @@ import org.commonmark.Extension
 import org.commonmark.internal.renderer.NodeRendererMap
 import org.commonmark.internal.util.Escaping
 import org.commonmark.node.Node
-import org.commonmark.renderer.NodeRenderer
 import org.commonmark.renderer.Renderer
 
 /**
@@ -26,18 +25,10 @@ class HtmlRenderer private constructor(builder: Builder) : Renderer {
     private val urlSanitizer: UrlSanitizer = builder.urlSanitizer
     private val attributeProviderFactories: MutableList<AttributeProviderFactory> =
         ArrayList(builder.attributeProviderFactories)
-    private val nodeRendererFactories: MutableList<HtmlNodeRendererFactory> =
-        ArrayList(builder.nodeRendererFactories.size + 1)
 
-    init {
-        this.nodeRendererFactories.addAll(builder.nodeRendererFactories)
-        // Add as last. This means clients can override the rendering of core nodes if they want.
-        this.nodeRendererFactories.add(object : HtmlNodeRendererFactory {
-            override fun create(context: HtmlNodeRendererContext): NodeRenderer {
-                return CoreHtmlNodeRenderer(context)
-            }
-        })
-    }
+    // The core renderer is last. This means clients can override the rendering of core nodes if they want.
+    private val nodeRendererFactories: List<HtmlNodeRendererFactory> =
+        builder.nodeRendererFactories + HtmlNodeRendererFactory { CoreHtmlNodeRenderer(it) }
 
     override fun render(node: Node, output: Appendable) {
         val context = RendererContext(HtmlWriter(output))
@@ -195,8 +186,7 @@ class HtmlRenderer private constructor(builder: Builder) : Renderer {
         fun extensions(extensions: Iterable<Extension>): Builder {
             for (extension in extensions) {
                 if (extension is HtmlRendererExtension) {
-                    val htmlRendererExtension = extension
-                    htmlRendererExtension.extend(this)
+                    extension.extend(this)
                 }
             }
             return this
@@ -210,7 +200,7 @@ class HtmlRenderer private constructor(builder: Builder) : Renderer {
         fun extend(rendererBuilder: Builder)
     }
 
-    private inner class RendererContext(private val htmlWriter: HtmlWriter) :
+    private inner class RendererContext(override val writer: HtmlWriter) :
         HtmlNodeRendererContext,
         AttributeProviderContext {
         private val attributeProviders: MutableList<AttributeProvider> =
@@ -264,9 +254,6 @@ class HtmlRenderer private constructor(builder: Builder) : Renderer {
             setCustomAttributes(node, tagName, attrs)
             return attrs
         }
-
-        override val writer: HtmlWriter
-            get() = htmlWriter
 
         override val softbreak: String
             get() = this@HtmlRenderer.softbreak

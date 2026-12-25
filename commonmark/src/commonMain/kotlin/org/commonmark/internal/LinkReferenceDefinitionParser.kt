@@ -7,7 +7,6 @@ import org.commonmark.node.SourceSpan
 import org.commonmark.parser.SourceLine
 import org.commonmark.parser.SourceLines
 import org.commonmark.parser.beta.Scanner
-import kotlin.math.max
 
 /**
  * Parser for link reference definitions at the beginning of a paragraph.
@@ -100,12 +99,9 @@ internal class LinkReferenceDefinitionParser {
     }
 
     fun removeLines(lines: Int): List<SourceSpan> {
-        val removedSpans = buildList {
-            addAll(sourceSpans.subList(max(sourceSpans.size - lines, 0), sourceSpans.size))
-        }
-        val remaining = paragraphLines.lines
-        paragraphLines = SourceLines.of(remaining.subList(0, max(remaining.size - lines, 0)))
-        removeLast(lines, sourceSpans)
+        val removedSpans = sourceSpans.takeLast(lines)
+        paragraphLines = SourceLines.of(paragraphLines.lines.dropLast(lines))
+        repeat(removedSpans.size) { sourceSpans.removeAt(sourceSpans.lastIndex) }
         return removedSpans
     }
 
@@ -295,15 +291,5 @@ internal class LinkReferenceDefinitionParser {
 
         // End state, no matter what kind of lines we add, they won't be references
         PARAGRAPH,
-    }
-
-    companion object {
-        private fun <T> removeLast(n: Int, list: MutableList<T>) {
-            if (n >= list.size) {
-                list.clear()
-            } else {
-                repeat(n) { list.removeAt(list.size - 1) }
-            }
-        }
     }
 }

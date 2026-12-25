@@ -14,12 +14,6 @@ kotlin {
                 api(libs.okio)
             }
         }
-
-        commonTest {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
-        }
     }
 }
 

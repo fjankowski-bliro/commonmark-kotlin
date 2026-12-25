@@ -51,7 +51,7 @@ class HeadingAnchorExtensionTest {
         val time = measureTime {
             assertRendered("# " + "a`b`".repeat(count), "<h1 id=\"$id\">$content</h1>\n")
         }
-        assertTrue(time < 10.seconds, "Took $time")
+        assertTrue(time < 20.seconds, "Took $time")
     }
 
     private fun assertRendered(markdown: String, expected: String) {

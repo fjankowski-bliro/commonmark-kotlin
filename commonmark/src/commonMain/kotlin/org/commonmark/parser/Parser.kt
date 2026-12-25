@@ -144,8 +144,7 @@ class Parser private constructor(builder: Builder) {
         fun extensions(extensions: Iterable<Extension>): Builder {
             for (extension in extensions) {
                 if (extension is ParserExtension) {
-                    val parserExtension = extension
-                    parserExtension.extend(this)
+                    extension.extend(this)
                 }
             }
             return this

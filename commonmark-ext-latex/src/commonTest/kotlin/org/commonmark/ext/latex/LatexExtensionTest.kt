@@ -19,7 +19,6 @@ import org.commonmark.renderer.text.TextContentRenderer
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
@@ -301,7 +300,7 @@ class LatexExtensionTest {
         assertEquals(expected, HtmlRenderer.builder().extensions(extensions).build().render(parse(source)))
     }
 
-    private fun parse(source: String): Node = assertNotNull(parser.parse(source))
+    private fun parse(source: String): Node = parser.parse(source)
 
     private fun assertRendered(source: String, expected: String) {
         assertEquals(expected, renderer.render(parse(source)))

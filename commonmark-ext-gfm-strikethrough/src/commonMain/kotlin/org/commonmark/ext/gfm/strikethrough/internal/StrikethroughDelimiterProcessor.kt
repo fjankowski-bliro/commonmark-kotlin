@@ -6,10 +6,8 @@ import org.commonmark.node.Nodes
 import org.commonmark.node.SourceSpans
 import org.commonmark.parser.delimiter.DelimiterProcessor
 import org.commonmark.parser.delimiter.DelimiterRun
-import kotlin.jvm.JvmOverloads
 
-internal class StrikethroughDelimiterProcessor @JvmOverloads constructor(private val requireTwoTildes: Boolean = false) :
-    DelimiterProcessor {
+internal class StrikethroughDelimiterProcessor(private val requireTwoTildes: Boolean) : DelimiterProcessor {
     override val openingCharacter: Char
         get() = '~'
 

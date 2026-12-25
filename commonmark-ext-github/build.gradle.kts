@@ -21,10 +21,5 @@ kotlin {
                 api(project(":commonmark-ext-task-list-items"))
             }
         }
-        commonTest {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
-        }
     }
 }

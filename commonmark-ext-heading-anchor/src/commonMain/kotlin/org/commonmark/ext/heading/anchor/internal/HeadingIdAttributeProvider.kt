@@ -6,7 +6,7 @@ import org.commonmark.node.Heading
 import org.commonmark.node.Node
 import org.commonmark.renderer.html.AttributeProvider
 
-internal class HeadingIdAttributeProvider private constructor(
+internal class HeadingIdAttributeProvider(
     defaultId: String,
     prefix: String,
     suffix: String
@@ -38,20 +38,6 @@ internal class HeadingIdAttributeProvider private constructor(
             val finalString = content.toString().trim { it <= ' ' }.lowercase()
 
             attributes.put("id", idGenerator.generateId(finalString))
-        }
-    }
-
-    companion object {
-        fun create(
-            defaultId: String,
-            prefix: String,
-            suffix: String
-        ): HeadingIdAttributeProvider {
-            return HeadingIdAttributeProvider(
-                defaultId,
-                prefix,
-                suffix
-            )
         }
     }
 }

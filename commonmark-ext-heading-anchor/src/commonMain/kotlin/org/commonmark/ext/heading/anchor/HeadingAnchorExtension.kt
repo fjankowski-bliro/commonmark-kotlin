@@ -2,9 +2,6 @@ package org.commonmark.ext.heading.anchor
 
 import org.commonmark.Extension
 import org.commonmark.ext.heading.anchor.internal.HeadingIdAttributeProvider
-import org.commonmark.renderer.html.AttributeProvider
-import org.commonmark.renderer.html.AttributeProviderContext
-import org.commonmark.renderer.html.AttributeProviderFactory
 import org.commonmark.renderer.html.HtmlRenderer
 
 /**
@@ -31,22 +28,12 @@ import org.commonmark.renderer.html.HtmlRenderer
  */
 class HeadingAnchorExtension private constructor(builder: Builder) :
     HtmlRenderer.HtmlRendererExtension {
-    private val defaultId: String
-    private val idPrefix: String
-    private val idSuffix: String
-
-    init {
-        this.defaultId = builder.defaultId
-        this.idPrefix = builder.idPrefix
-        this.idSuffix = builder.idSuffix
-    }
+    private val defaultId: String = builder.defaultId
+    private val idPrefix: String = builder.idPrefix
+    private val idSuffix: String = builder.idSuffix
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.attributeProviderFactory(object : AttributeProviderFactory {
-            override fun create(context: AttributeProviderContext): AttributeProvider {
-                return HeadingIdAttributeProvider.create(defaultId, idPrefix, idSuffix)
-            }
-        })
+        rendererBuilder.attributeProviderFactory { HeadingIdAttributeProvider(defaultId, idPrefix, idSuffix) }
     }
 
     class Builder {

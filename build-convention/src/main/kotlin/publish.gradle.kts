@@ -3,7 +3,6 @@ plugins {
 }
 
 group = "io.github.fjankowski-bliro"
-version = findProperty("version")?.toString().orEmpty()
 
 val commonPom = Action<MavenPom> {
     name.set("Commonmark-Kotlin")

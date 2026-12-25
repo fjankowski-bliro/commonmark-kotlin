@@ -65,4 +65,8 @@ kotlin {
     }
 
     applyDefaultHierarchyTemplate()
+
+    sourceSets.commonTest.dependencies {
+        implementation(kotlin("test"))
+    }
 }
