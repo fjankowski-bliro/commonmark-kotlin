@@ -13,7 +13,7 @@ import kotlin.reflect.KClass
 internal class ImageAttributesMarkdownNodeRenderer(private val context: MarkdownNodeRendererContext) : NodeRenderer {
     private val imageRenderer = CoreMarkdownNodeRenderer(context)
     private val escape =
-        AsciiMatcher.builder().anyOf("[]<>`*_&\n\\").anyOf(context.specialCharacters).build()
+        AsciiMatcher.builder().anyOf("[]<>`*_&\n\r\\").anyOf(context.specialCharacters).build()
 
     override val nodeTypes: Set<KClass<out Node>> = setOf(Image::class)
 

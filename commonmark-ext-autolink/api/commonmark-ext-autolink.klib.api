@@ -18,34 +18,6 @@ final enum class org.commonmark.ext.autolink/AutolinkType : kotlin/Enum<org.comm
     final fun values(): kotlin/Array<org.commonmark.ext.autolink/AutolinkType> // org.commonmark.ext.autolink/AutolinkType.values|values#static(){}[0]
 }
 
-final enum class org.nibor.autolink/LinkType : kotlin/Enum<org.nibor.autolink/LinkType> { // org.nibor.autolink/LinkType|null[0]
-    enum entry EMAIL // org.nibor.autolink/LinkType.EMAIL|null[0]
-    enum entry URL // org.nibor.autolink/LinkType.URL|null[0]
-    enum entry WWW // org.nibor.autolink/LinkType.WWW|null[0]
-
-    final val entries // org.nibor.autolink/LinkType.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<org.nibor.autolink/LinkType> // org.nibor.autolink/LinkType.entries.<get-entries>|<get-entries>#static(){}[0]
-
-    final fun valueOf(kotlin/String): org.nibor.autolink/LinkType // org.nibor.autolink/LinkType.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<org.nibor.autolink/LinkType> // org.nibor.autolink/LinkType.values|values#static(){}[0]
-}
-
-abstract interface org.nibor.autolink/LinkRenderer { // org.nibor.autolink/LinkRenderer|null[0]
-    abstract fun render(org.nibor.autolink/LinkSpan?, kotlin/CharSequence?, kotlin.text/StringBuilder?) // org.nibor.autolink/LinkRenderer.render|render(org.nibor.autolink.LinkSpan?;kotlin.CharSequence?;kotlin.text.StringBuilder?){}[0]
-}
-
-abstract interface org.nibor.autolink/LinkSpan : org.nibor.autolink/Span { // org.nibor.autolink/LinkSpan|null[0]
-    abstract val type // org.nibor.autolink/LinkSpan.type|{}type[0]
-        abstract fun <get-type>(): org.nibor.autolink/LinkType // org.nibor.autolink/LinkSpan.type.<get-type>|<get-type>(){}[0]
-}
-
-abstract interface org.nibor.autolink/Span { // org.nibor.autolink/Span|null[0]
-    abstract val beginIndex // org.nibor.autolink/Span.beginIndex|{}beginIndex[0]
-        abstract fun <get-beginIndex>(): kotlin/Int // org.nibor.autolink/Span.beginIndex.<get-beginIndex>|<get-beginIndex>(){}[0]
-    abstract val endIndex // org.nibor.autolink/Span.endIndex|{}endIndex[0]
-        abstract fun <get-endIndex>(): kotlin/Int // org.nibor.autolink/Span.endIndex.<get-endIndex>|<get-endIndex>(){}[0]
-}
-
 final class org.commonmark.ext.autolink/AutolinkExtension : org.commonmark.parser/Parser.ParserExtension { // org.commonmark.ext.autolink/AutolinkExtension|null[0]
     final fun extend(org.commonmark.parser/Parser.Builder) // org.commonmark.ext.autolink/AutolinkExtension.extend|extend(org.commonmark.parser.Parser.Builder){}[0]
 
@@ -61,32 +33,4 @@ final class org.commonmark.ext.autolink/AutolinkExtension : org.commonmark.parse
         final fun builder(): org.commonmark.ext.autolink/AutolinkExtension.Builder // org.commonmark.ext.autolink/AutolinkExtension.Companion.builder|builder(){}[0]
         final fun create(): org.commonmark/Extension // org.commonmark.ext.autolink/AutolinkExtension.Companion.create|create(){}[0]
     }
-}
-
-final class org.nibor.autolink/LinkExtractor { // org.nibor.autolink/LinkExtractor|null[0]
-    final fun extractLinks(kotlin/CharSequence?): kotlin.collections/Iterable<org.nibor.autolink/LinkSpan> // org.nibor.autolink/LinkExtractor.extractLinks|extractLinks(kotlin.CharSequence?){}[0]
-    final fun extractSpans(kotlin/CharSequence?): kotlin.collections/Iterable<org.nibor.autolink/Span> // org.nibor.autolink/LinkExtractor.extractSpans|extractSpans(kotlin.CharSequence?){}[0]
-
-    final class Builder { // org.nibor.autolink/LinkExtractor.Builder|null[0]
-        final fun build(): org.nibor.autolink/LinkExtractor // org.nibor.autolink/LinkExtractor.Builder.build|build(){}[0]
-        final fun emailDomainMustHaveDot(kotlin/Boolean): org.nibor.autolink/LinkExtractor.Builder // org.nibor.autolink/LinkExtractor.Builder.emailDomainMustHaveDot|emailDomainMustHaveDot(kotlin.Boolean){}[0]
-        final fun linkTypes(kotlin.collections/Set<org.nibor.autolink/LinkType>?): org.nibor.autolink/LinkExtractor.Builder // org.nibor.autolink/LinkExtractor.Builder.linkTypes|linkTypes(kotlin.collections.Set<org.nibor.autolink.LinkType>?){}[0]
-    }
-
-    final inner class LinkIterator : kotlin.collections/Iterator<org.nibor.autolink/LinkSpan> { // org.nibor.autolink/LinkExtractor.LinkIterator|null[0]
-        constructor <init>(kotlin/CharSequence) // org.nibor.autolink/LinkExtractor.LinkIterator.<init>|<init>(kotlin.CharSequence){}[0]
-
-        final fun hasNext(): kotlin/Boolean // org.nibor.autolink/LinkExtractor.LinkIterator.hasNext|hasNext(){}[0]
-        final fun next(): org.nibor.autolink/LinkSpan // org.nibor.autolink/LinkExtractor.LinkIterator.next|next(){}[0]
-        final fun remove() // org.nibor.autolink/LinkExtractor.LinkIterator.remove|remove(){}[0]
-        final fun setNext() // org.nibor.autolink/LinkExtractor.LinkIterator.setNext|setNext(){}[0]
-    }
-
-    final object Companion { // org.nibor.autolink/LinkExtractor.Companion|null[0]
-        final fun builder(): org.nibor.autolink/LinkExtractor.Builder // org.nibor.autolink/LinkExtractor.Companion.builder|builder(){}[0]
-    }
-}
-
-final object org.nibor.autolink/Autolink { // org.nibor.autolink/Autolink|null[0]
-    final fun renderLinks(kotlin/CharSequence?, kotlin.collections/Iterable<org.nibor.autolink/LinkSpan>?, org.nibor.autolink/LinkRenderer?): kotlin/String // org.nibor.autolink/Autolink.renderLinks|renderLinks(kotlin.CharSequence?;kotlin.collections.Iterable<org.nibor.autolink.LinkSpan>?;org.nibor.autolink.LinkRenderer?){}[0]
 }

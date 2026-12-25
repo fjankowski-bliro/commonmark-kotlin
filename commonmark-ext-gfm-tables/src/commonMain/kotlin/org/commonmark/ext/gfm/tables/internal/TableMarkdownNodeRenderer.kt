@@ -62,6 +62,10 @@ internal class TableMarkdownNodeRenderer(private val context: MarkdownNodeRender
         writer.raw("|")
         writer.pushRawEscape(pipe)
         renderChildren(node)
+        // Even a doubled backslash escapes the next pipe when the row is split into cells
+        if (writer.lastChar == '\\') {
+            writer.raw(' ')
+        }
         writer.popRawEscape()
     }
 

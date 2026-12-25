@@ -1,7 +1,6 @@
-package org.nibor.autolink.internal
+package org.commonmark.ext.autolink.internal
 
-import org.nibor.autolink.LinkSpan
-import org.nibor.autolink.LinkType
+import org.commonmark.ext.autolink.AutolinkType
 
 /**
  * Scan for email address starting from the trigger character "@".
@@ -9,7 +8,7 @@ import org.nibor.autolink.LinkType
  *
  * Based on RFC 6531, but also scans invalid IDN. Doesn't match IP address in domain part or quoting in local part.
  */
-internal class EmailScanner(private val domainMustHaveDot: Boolean) : Scanner {
+internal class EmailScanner : Scanner {
     override fun scan(input: CharSequence, triggerIndex: Int, rewindIndex: Int): LinkSpan? {
         val beforeAt = triggerIndex - 1
         val first = findFirst(input, beforeAt, rewindIndex)
@@ -23,7 +22,7 @@ internal class EmailScanner(private val domainMustHaveDot: Boolean) : Scanner {
             return null
         }
 
-        return LinkSpanImpl(LinkType.EMAIL, first, last + 1)
+        return LinkSpan(AutolinkType.EMAIL, first, last + 1)
     }
 
     // See "Local-part" in RFC 5321, plus extensions in RFC 6531
@@ -82,7 +81,7 @@ internal class EmailScanner(private val domainMustHaveDot: Boolean) : Scanner {
                 }
             }
         }
-        return if (domainMustHaveDot && (firstDot == -1 || firstDot > last)) {
+        return if (firstDot == -1 || firstDot > last) {
             -1
         } else {
             last

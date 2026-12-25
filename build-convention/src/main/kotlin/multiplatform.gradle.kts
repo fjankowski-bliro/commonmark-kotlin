@@ -15,6 +15,9 @@ kotlin {
         compileSdk = 36
         minSdk = 23
 
+        // Runs the common tests with the Android code, on the JVM
+        withHostTest {}
+
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }

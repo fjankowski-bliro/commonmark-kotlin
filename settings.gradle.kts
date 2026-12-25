@@ -30,8 +30,6 @@ dependencyResolutionManagement {
     }
 }
 
-include(":composeApp")
-
 include(":commonmark")
 include(":commonmark-ext-autolink")
 include(":commonmark-ext-footnotes")

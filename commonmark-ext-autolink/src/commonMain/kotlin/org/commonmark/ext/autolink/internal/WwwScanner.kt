@@ -1,7 +1,6 @@
-package org.nibor.autolink.internal
+package org.commonmark.ext.autolink.internal
 
-import org.nibor.autolink.LinkSpan
-import org.nibor.autolink.LinkType
+import org.commonmark.ext.autolink.AutolinkType
 
 /**
  * Scan for WWW addresses such as "www.example.org" starting from the trigger character "w".
@@ -31,7 +30,7 @@ internal class WwwScanner : Scanner {
             return null
         }
 
-        return LinkSpanImpl(LinkType.WWW, first, last + 1)
+        return LinkSpan(AutolinkType.WWW, first, last + 1)
     }
 
     companion object {

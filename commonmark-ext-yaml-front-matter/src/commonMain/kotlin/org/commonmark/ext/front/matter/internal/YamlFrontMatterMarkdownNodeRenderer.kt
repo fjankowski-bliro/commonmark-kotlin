@@ -46,14 +46,11 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
         val values = node.values
         if (values.isEmpty()) {
             renderLine("$key:")
-        } else if (values.size == 1) {
-            val value = values[0]
-            if (value.contains('\n')) {
-                renderLine("$key: |")
-                value.split('\n').dropLastWhile { it.isEmpty() }.forEach { renderLine("  $it") }
-            } else {
-                renderLine("$key: ${escapeValue(node, 0)}")
-            }
+        } else if (values.size == 1 && values[0].lines().size > 1) {
+            renderLine("$key: |")
+            values[0].lines().dropLastWhile { it.isEmpty() }.forEach { renderLine("  $it") }
+        } else if (values.size == 1 && !node.isList) {
+            renderLine("$key: ${escapeValue(node, 0)}")
         } else {
             renderLine("$key:")
             values.indices.forEach { renderLine("  - ${escapeValue(node, it)}") }
@@ -70,10 +67,16 @@ internal class YamlFrontMatterMarkdownNodeRenderer(context: MarkdownNodeRenderer
     }
 
     private fun escapeValue(node: YamlFrontMatterNode, index: Int): String {
-        val value = node.values[index]
+        // A line break would end the value, and what follows could become a key
+        val value = node.values[index].lines().joinToString(" ")
         // Without quotes in the source, `# a` is a comment, `*a` an alias etc., and quotes would turn them into strings
-        val isPlain = node.plainValues.getOrNull(index) == value
-        return if (needsQuoting(value) || (!isPlain && hasSpecialMeaning(value))) {
+        // The same value can be in the source with and without quotes, and code can have moved it
+        val source = node.sourceValues.getOrNull(index)?.takeIf { it.value == value }
+            ?: node.sourceValues.find { it.value == value }
+        val isPlain = source != null && source.isPlain
+        // Without its quotes, `"1.10"` would become a number
+        val wasString = source != null && !source.isPlain
+        return if (wasString || needsQuoting(value) || (!isPlain && hasSpecialMeaning(value))) {
             "'" + value.replace("'", "''") + "'"
         } else {
             value

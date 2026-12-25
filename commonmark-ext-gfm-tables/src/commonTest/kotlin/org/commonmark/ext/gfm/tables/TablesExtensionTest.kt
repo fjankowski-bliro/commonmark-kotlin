@@ -134,4 +134,11 @@ class TablesExtensionTest {
         assertEquals(text, textRenderer.render(document))
         assertEquals(renderedMarkdown, markdownRenderer.render(document))
     }
+
+    @Test
+    fun backslashAtTheEndOfACell() {
+        // Even a doubled backslash escapes the pipe after it
+        val source = "|A\\\\ |B|\n|---|---|\n|C:\\\\ |12|\n|1|2\\\\ |\n"
+        assertEquals(source, markdownRenderer.render(parser.parse(source)))
+    }
 }
