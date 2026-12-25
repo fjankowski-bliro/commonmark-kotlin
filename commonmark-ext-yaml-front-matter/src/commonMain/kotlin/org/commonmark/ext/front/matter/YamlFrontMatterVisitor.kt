@@ -14,8 +14,8 @@ class YamlFrontMatterVisitor : AbstractVisitor() {
     val data = LinkedHashMap<String?, List<String>>()
 
     /**
-     * The raw content of the front matter, if the document has front matter and the extension uses [RawContentParser],
-     * otherwise empty.
+     * The raw content of the front matter, if the document has front matter and the extension uses [RawContentParser]
+     * or the ending separator is missing, otherwise empty.
      */
     var rawContent: String = ""
         private set

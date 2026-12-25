@@ -1,8 +1,6 @@
 package org.commonmark.ext.image.attributes.internal
 
 import org.commonmark.ext.image.attributes.ImageAttributes
-import org.commonmark.node.AbstractVisitor
-import org.commonmark.node.CustomNode
 import org.commonmark.node.Image
 import org.commonmark.node.Node
 import org.commonmark.renderer.html.AttributeProvider
@@ -14,16 +12,10 @@ internal class ImageAttributesAttributeProvider : AttributeProvider {
         attributes: MutableMap<String, String?>
     ) {
         if (node is Image) {
-            node.accept(object : AbstractVisitor() {
-                override fun visit(customNode: CustomNode) {
-                    if (customNode is ImageAttributes) {
-                        val imageAttributes: ImageAttributes = customNode
-                        for (entry in imageAttributes.attributes.entries) {
-                            attributes.put(entry.key, entry.value)
-                        }
-                    }
-                }
-            })
+            // Only the children: an image inside the description has its own attributes
+            generateSequence(node.firstChild) { it.next }
+                .filterIsInstance<ImageAttributes>()
+                .forEach { attributes.putAll(it.attributes) }
         }
     }
 }

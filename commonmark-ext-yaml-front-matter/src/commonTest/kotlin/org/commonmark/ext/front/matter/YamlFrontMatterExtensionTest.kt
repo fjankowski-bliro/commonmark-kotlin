@@ -88,6 +88,19 @@ class YamlFrontMatterExtensionTest {
     }
 
     @Test
+    fun textWithoutAnEndingSeparatorIsKept() {
+        val raw = listOf(YamlFrontMatterExtension.create(RawContentParser.Factory()))
+        for (parser in listOf(parser, Parser.builder().extensions(raw).build())) {
+            for (content in listOf("\n# Title\n\nAll *my* text\n", "a: b\nc: d\n\ntext\n", "a: |\n  b\n", "")) {
+                val document = parser.parse("---\n$content")
+                assertEquals(content, YamlFrontMatterVisitor.readRawContent(document))
+                assertTrue(YamlFrontMatterVisitor.readData(document).isEmpty())
+                assertEquals("---\n$content", renderer.render(document))
+            }
+        }
+    }
+
+    @Test
     fun customParserCanContinueAfterASeparator() {
         class CustomParser : FrontMatterParser {
             private var separators = 0

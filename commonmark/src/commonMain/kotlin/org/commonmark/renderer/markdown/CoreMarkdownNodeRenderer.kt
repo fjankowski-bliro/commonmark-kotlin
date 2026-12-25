@@ -352,6 +352,28 @@ open class CoreMarkdownNodeRenderer(
                     literal = literal.substring(1)
                 }
 
+                '+' -> {
+                    // Would be ambiguous with a bullet list marker, escape
+                    writer.raw("\\+")
+                    literal = literal.substring(1)
+                }
+
+                '~' -> {
+                    // Three or more would be ambiguous with a fenced code block, escape
+                    if (literal.startsWith("~~~")) {
+                        writer.raw("\\~")
+                        literal = literal.substring(1)
+                    }
+                }
+
+                '[' -> {
+                    // With an extension that gives `\[` a meaning, such as LaTeX, a backslash can't escape it
+                    if ('[' in context.specialCharacters) {
+                        writer.raw("&#91;")
+                        literal = literal.substring(1)
+                    }
+                }
+
                 '#' -> {
                     // Would be ambiguous with an ATX heading, escape
                     writer.raw("\\#")
