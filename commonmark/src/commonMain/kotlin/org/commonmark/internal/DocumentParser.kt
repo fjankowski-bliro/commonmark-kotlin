@@ -272,7 +272,10 @@ internal class DocumentParser(
 
             val blockStart = findBlockStart(blockParser)
             if (canFinishBeforeLine) {
-                canFinishBeforeLine = isIndependentOfOpenBlocks(blockStart)
+                // E.g. the next item of a list. Nothing is finished then, so skip the slower check.
+                val staysInOpenBlock = blockParser !== documentBlockParser &&
+                    blockStart?.blockParsers?.firstOrNull()?.let { blockParser.canContain(it.block) } == true
+                canFinishBeforeLine = !staysInOpenBlock && isIndependentOfOpenBlocks(blockStart)
             }
             if (blockStart == null) {
                 setNewIndex(this.nextNonSpaceIndex)
