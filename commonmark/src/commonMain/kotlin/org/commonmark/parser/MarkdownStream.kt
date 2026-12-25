@@ -23,6 +23,9 @@ import org.commonmark.node.Node
  *    [org.commonmark.parser.beta.LinkProcessor], which is also called for references without a definition. Or call
  *    [Parser.parse] with the whole text at the end, and replace all nodes with the result.
  *
+ * To render HTML, add all nodes to one [org.commonmark.node.Document] and render that. If the nodes are rendered one by
+ * one, footnotes are lost and heading IDs can repeat, because both need the whole document.
+ *
  * The time for a chunk depends on the length of the tail, not on the length of the text before it. A top-level block is
  * part of the tail until it ends, so a very long list, table or code block gets slower while it grows.
  *

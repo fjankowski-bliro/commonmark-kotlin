@@ -181,6 +181,15 @@ The finished nodes and the tail are the same as the top-level nodes of `parser.p
 finished nodes don't know link reference and footnote definitions that come after them, so `[foo]` stays text there. If your
 texts can have definitions at the end, call `parser.parse(fullText)` once after the last chunk and show that result.
 
+To render HTML, put all nodes into one document. If you render them one by one, footnotes are lost and heading IDs can
+repeat:
+
+```kotlin
+val document = Document()
+(finished + update.tail).forEach { document.appendChild(it) }
+val html = renderer.render(document) // renders the whole text again, unlike the parsing
+```
+
 The time per chunk depends on the length of the tail. One very long list, table or code block is a single block, so it
 gets slower while it grows.
 
