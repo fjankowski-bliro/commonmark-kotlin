@@ -122,10 +122,10 @@ class MaliciousInputTest {
         assertFast(source) { assertEquals(expected, renderer.render(parser.parse(source))) }
     }
 
-    /** The limit is generous, because without the guards it takes minutes. */
+    /** The limit is generous, because iOS runs the tests unoptimized, and without the guards it takes minutes. */
     private fun assertFast(source: String, block: () -> Unit) {
         val time = measureTime(block)
-        assertTrue(time < 10.seconds, "Took $time: ${source.take(20)}")
+        assertTrue(time < 60.seconds, "Took $time: ${source.take(20)}")
     }
 
     /** The depth of the deepest node, determined without recursion. */
