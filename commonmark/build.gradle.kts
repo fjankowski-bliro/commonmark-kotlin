@@ -6,8 +6,6 @@ plugins {
 kotlin {
     androidLibrary {
         namespace = "org.commonmark"
-
-        enableCoreLibraryDesugaring = true
     }
 
     sourceSets {
@@ -31,7 +29,6 @@ mavenPublishing {
 }
 
 dependencies {
-    coreLibraryDesugaring(libs.desugar)
     "jvmTestImplementation"(libs.commonmark.testUtil) {
         isTransitive = false
     }

@@ -7,7 +7,6 @@ plugins {
 kotlin {
     androidLibrary {
         namespace = "org.commonmark.ext.heading.anchor"
-        enableCoreLibraryDesugaring = true
     }
 
     sourceSets {
@@ -23,10 +22,6 @@ kotlin {
             }
         }
     }
-}
-
-dependencies {
-    coreLibraryDesugaring(libs.desugar)
 }
 
 mavenPublishing {
