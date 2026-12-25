@@ -25,7 +25,8 @@ class JavaComparisonTest {
         val random = Random(SEED)
 
         val texts = List(TEXTS) { randomText(random) }.distinct()
-        val different = texts.parallelStream().filter { differs(it, java.process(it), kotlin.process(it)) }.toList()
+        val different = texts.parallelStream()
+            .filter { differs(it, java.process(it), kotlin.process(it), extensions.isNotEmpty()) }.toList()
         if (different.isNotEmpty()) {
             // The shortest ones are the easiest to understand
             val examples = different.sortedBy { it.length }.take(10).joinToString("\n\n") { text ->
@@ -40,7 +41,12 @@ class JavaComparisonTest {
         }
     }
 
-    private fun differs(text: String, java: Map<String, String>, kotlin: Map<String, String>): Boolean {
+    private fun differs(
+        text: String,
+        java: Map<String, String>,
+        kotlin: Map<String, String>,
+        hasExtensions: Boolean
+    ): Boolean {
         // commonmark-java can't parse front matter with a single quote character as the value, this library can
         if (java["parser"] == "throws StringIndexOutOfBoundsException") {
             return "parser" in kotlin
@@ -48,7 +54,7 @@ class JavaComparisonTest {
         // With extensions, commonmark-java's source spans of links and texts are wrong after an entity, an escape or the
         // checkbox of a task
         val tree = java["tree"].orEmpty()
-        if (kotlin != java && ("&amp;" in text || "\\" in text || "TaskListItemMarker" in tree)) {
+        if (hasExtensions && kotlin != java && ("&amp;" in text || "\\" in text || "TaskListItemMarker" in tree)) {
             return withoutSpansOfTexts(kotlin) != withoutSpansOfTexts(java)
         }
         return kotlin != java

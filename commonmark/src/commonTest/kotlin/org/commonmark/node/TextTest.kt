@@ -2,6 +2,10 @@ package org.commonmark.node
 
 import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
+import org.commonmark.parser.beta.InlineContentParser
+import org.commonmark.parser.beta.InlineContentParserFactory
+import org.commonmark.parser.beta.InlineParserState
+import org.commonmark.parser.beta.ParsedInline
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -37,6 +41,36 @@ class TextTest {
         val text = parser.parse("a &amp; b").firstChild!!.firstChild as Text
         text.literal = "c & d"
         assertSubText(text, 4, 5, "d", 0, 9)
+    }
+
+    @Test
+    fun subTextUsesChangedSourceSpans() {
+        for (source in listOf("a &amp; b", "a b  ")) {
+            val text = parser.parse(source).firstChild!!.firstChild as Text
+            text.sourceSpans = listOf(SourceSpan.of(0, 100, 100, 9))
+            assertSubText(text, 0, 1, "a", 100, 9)
+        }
+    }
+
+    @Test
+    fun subTextIsExactIfLongerAndShorterPartsCancelOut() {
+        // `$` becomes 4 characters longer and `&amp;` 4 characters shorter
+        val factory = object : InlineContentParserFactory {
+            override val triggerCharacters = setOf('$')
+            override fun create() = object : InlineContentParser {
+                override fun tryParse(inlineParserState: InlineParserState): ParsedInline? {
+                    val scanner = inlineParserState.scanner()
+                    scanner.next()
+                    return ParsedInline.of(Text("euros"), scanner.position)
+                }
+            }
+        }
+        val parser = Parser.builder().customInlineContentParserFactory(factory)
+            .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES).build()
+        val text = parser.parse("$ a &amp; b").firstChild!!.firstChild as Text
+        assertSubText(text, 0, 11, "euros a & b", 0, 11)
+        assertSubText(text, 6, 7, "a", 2, 1)
+        assertSubText(text, 10, 11, "b", 10, 1)
     }
 
     @Test

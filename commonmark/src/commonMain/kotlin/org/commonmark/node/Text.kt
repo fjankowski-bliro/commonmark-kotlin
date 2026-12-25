@@ -24,10 +24,13 @@ class Text(literal: String) : Node() {
      */
     private var parts: List<Part>? = null
 
+    /** The source spans that belong to the [parts], to notice if they were changed since. */
+    private var partsSourceSpans: List<SourceSpan> = emptyList()
+
     /**
      * Create a text node with a part of this node's literal, and with the source spans of that part. If only a part of
-     * an entity such as `&#x1F600;` is included, the source span is the one of the whole entity. If the literal was
-     * changed after parsing, the source spans can be the ones of this whole node.
+     * an entity such as `&#x1F600;` is included, the source span is the one of the whole entity. If the literal or
+     * the source spans were changed after parsing, the source spans can be the ones of this whole node.
      */
     fun subText(beginIndex: Int, endIndex: Int): Text {
         // Kotlin/JS doesn't check them in `substring`
@@ -53,7 +56,8 @@ class Text(literal: String) : Node() {
 
     /** Remember that the source span is longer than the literal only because spaces at the end were dropped. */
     internal fun setTrimmed() {
-        parts = listOf(Part(0, literal.length, sourceSpans, isTrimmed = true))
+        partsSourceSpans = sourceSpans.toList()
+        parts = listOf(Part(0, literal.length, partsSourceSpans, isTrimmed = true))
     }
 
     /** Append the literals and source spans of the other nodes. */
@@ -71,14 +75,17 @@ class Text(literal: String) : Node() {
         }
     }
 
-    private fun getParts(): List<Part> = parts ?: listOf(Part(0, literal.length, sourceSpans))
+    private fun getParts(): List<Part> =
+        parts?.takeIf { partsSourceSpans == sourceSpans } ?: listOf(Part(0, literal.length, sourceSpans))
 
     private fun setParts(parts: List<Part>) {
         val spans = SourceSpans()
         parts.forEach { spans.addAll(it.sourceSpans) }
         sourceSpans = spans.sourceSpans
-        // Usually, each character of the literal is one in the source, and then the source spans are enough
-        this.parts = if (Part(0, literal.length, sourceSpans).isAligned) null else parts
+        partsSourceSpans = spans.sourceSpans
+        // Usually, each character of the literal is one in the source, and then the source spans are enough. The length of
+        // the whole literal doesn't tell, because parts that are longer and shorter than their source can cancel out.
+        this.parts = if (sourceSpans.size == 1 && parts.all { it.isExact }) null else parts
     }
 
     private class Part(
@@ -87,9 +94,13 @@ class Text(literal: String) : Node() {
         val sourceSpans: List<SourceSpan>,
         private val isTrimmed: Boolean = false,
     ) {
+        /** Whether each character of the literal is one in the source. */
+        val isExact: Boolean
+            get() = sourceSpans.size == 1 && sourceSpans[0].length == endIndex - beginIndex
+
         /** Whether each character of the literal is the one at the same position in the source span. */
-        val isAligned: Boolean
-            get() = sourceSpans.size == 1 && (isTrimmed || sourceSpans[0].length == endIndex - beginIndex)
+        private val isAligned: Boolean
+            get() = isExact || (isTrimmed && sourceSpans.size == 1)
 
         fun shift(offset: Int) = Part(beginIndex + offset, endIndex + offset, sourceSpans, isTrimmed)
 
