@@ -39,7 +39,8 @@ internal class DocumentParser(
     private val linkMarkers: Set<Char>,
     private val includeSourceSpans: IncludeSourceSpans,
     private val maxOpenBlockParsers: Int,
-    private val maxInlineNesting: Int
+    private val maxInlineNesting: Int,
+    private val definitions: Definitions = Definitions()
 ) : ParserState {
     private var innerLine: SourceLine? = null
     override val line: SourceLine
@@ -49,6 +50,11 @@ internal class DocumentParser(
      * Line index (0-based)
      */
     private var lineIndex = -1
+
+    /**
+     * Index of the current line in the whole input (0-based)
+     */
+    private var lineInputIndex = 0
 
     /**
      * current index (offset) in input line (0-based)
@@ -78,10 +84,47 @@ internal class DocumentParser(
         private set
 
     private val documentBlockParser: DocumentBlockParser = DocumentBlockParser()
-    private val definitions: Definitions = Definitions()
 
     private val openBlockParsers: MutableList<OpenBlockParser> = mutableListOf()
     private val allBlockParsers: MutableList<BlockParser> = mutableListOf()
+
+    private val inlineParser by lazy(LazyThreadSafetyMode.NONE) {
+        inlineParserFactory.create(
+            InlineParserContextImpl(
+                inlineContentParserFactories,
+                delimiterProcessors,
+                linkProcessors,
+                linkMarkers,
+                maxInlineNesting,
+                definitions
+            )
+        )
+    }
+
+    private var onFinished: (Document) -> Unit = {}
+
+    /**
+     * Only for [parseRest]: whether the blocks before the current line are finished if the line starts a top-level block.
+     * That needs a complete line that would be parsed in the same way without the blocks before it.
+     */
+    private var canFinishBeforeLine = false
+
+    /**
+     * Stands for the finished blocks, because block parsers may check if the document is still empty (front matter).
+     */
+    private val finishedPlaceholder = ThematicBreak()
+
+    /**
+     * Line index of the text after the finished blocks
+     */
+    var restLineIndex = 0
+        private set
+
+    /**
+     * Input index of the text after the finished blocks
+     */
+    var restInputIndex = 0
+        private set
 
     init {
         activateBlockParser(OpenBlockParser(documentBlockParser, 0))
@@ -91,24 +134,59 @@ internal class DocumentParser(
      * The main parsing function. Returns a parsed document AST.
      */
     fun parse(input: String): Document {
-        var lineStart = 0
-        var lineBreak: Int
-        while ((Characters.findLineBreak(input, lineStart).also { lineBreak = it }) != -1) {
-            val line = input.substring(lineStart, lineBreak)
-            parseLine(line, lineStart)
-            lineStart =
-                if (lineBreak + 1 < input.length && input[lineBreak] == '\r' && input[lineBreak + 1] == '\n') {
-                    lineBreak + 2
-                } else {
-                    lineBreak + 1
-                }
-        }
-        if (!input.isEmpty() && (lineStart == 0 || lineStart < input.length)) {
-            val line = input.substring(lineStart)
-            parseLine(line, lineStart)
+        forEachLine(input) { line, lineStart, _ -> parseLine(line, lineStart) }
+        return finalizeAndProcess()
+    }
+
+    /**
+     * Parse the rest of a document whose first blocks are already finished.
+     *
+     * @param input the text from [lineIndex] and [inputIndex] on
+     * @param hasFinishedBlocks whether there are nodes before the input
+     * @param onFinished called for each group of top-level nodes that text after the input can't change any more
+     * @return the other nodes. Their text starts at [restLineIndex] and [restInputIndex].
+     */
+    fun parseRest(
+        input: String,
+        lineIndex: Int,
+        inputIndex: Int,
+        hasFinishedBlocks: Boolean,
+        onFinished: (Document) -> Unit
+    ): Document {
+        this.lineIndex = lineIndex - 1
+        restLineIndex = lineIndex
+        restInputIndex = inputIndex
+        this.onFinished = onFinished
+        if (hasFinishedBlocks) {
+            documentBlockParser.block.appendChild(finishedPlaceholder)
         }
 
+        forEachLine(input) { line, lineStart, nextLineStart ->
+            // A \r at the end may be half of a \r\n
+            val isComplete = input[nextLineStart - 1] == '\n' ||
+                (input[nextLineStart - 1] == '\r' && nextLineStart < input.length)
+            canFinishBeforeLine = isComplete
+            parseLine(line, inputIndex + lineStart)
+            if (isComplete && openBlockParsers.size == 1) {
+                finishClosedBlocks(this.lineIndex + 1, inputIndex + nextLineStart)
+            }
+        }
         return finalizeAndProcess()
+    }
+
+    private inline fun forEachLine(input: String, action: (line: String, start: Int, nextStart: Int) -> Unit) {
+        var lineStart = 0
+        while (lineStart < input.length) {
+            val lineBreak = Characters.findLineBreak(input, lineStart)
+            val lineEnd = if (lineBreak == -1) input.length else lineBreak
+            val nextLineStart = when {
+                lineBreak == -1 -> lineEnd
+                input.startsWith("\r\n", lineBreak) -> lineBreak + 2
+                else -> lineBreak + 1
+            }
+            action(input.substring(lineStart, lineEnd), lineStart, nextLineStart)
+            lineStart = nextLineStart
+        }
     }
 
     @Throws(IOException::class)
@@ -193,6 +271,12 @@ internal class DocumentParser(
             }
 
             val blockStart = findBlockStart(blockParser)
+            if (canFinishBeforeLine && blockParser !== documentBlockParser &&
+                !startsSameBlock(blockStart, findBlockStart(documentBlockParser))
+            ) {
+                // E.g. an alert, which can't start directly after a list
+                canFinishBeforeLine = false
+            }
             if (blockStart == null) {
                 setNewIndex(this.nextNonSpaceIndex)
                 break
@@ -224,6 +308,11 @@ internal class DocumentParser(
                 } else if (blockStart.isReplaceActiveBlockParser) {
                     replacedSourceSpans = prepareActiveBlockParserForReplacement(activeBlockParser)
                 }
+            }
+
+            if (replacedSourceSpans != null || blockStart.blockParsers.isEmpty()) {
+                // The new block uses lines of the previous one, or shares this line with it
+                canFinishBeforeLine = false
             }
 
             for (newBlockParser in blockStart.blockParsers) {
@@ -274,6 +363,7 @@ internal class DocumentParser(
 
     private fun setLine(ln: String, inputIndex: Int) {
         lineIndex++
+        lineInputIndex = inputIndex
         index = 0
         column = 0
         columnIsInTab = false
@@ -421,26 +511,28 @@ internal class DocumentParser(
             val result = blockParserFactory.tryStart(this, matchedBlockParser)
             if (result is BlockStartImpl) {
                 // A start without block parsers only moves the index (e.g. past the end marker of a LaTeX block)
-                return if (limitReached && result.blockParsers.isNotEmpty()) null else result
+                if (limitReached && result.blockParsers.isNotEmpty()) {
+                    if (openBlockParsers.size > 1) {
+                        // Without the open blocks, the limit might not be reached
+                        canFinishBeforeLine = false
+                    }
+                    return null
+                }
+                return result
             }
         }
         return null
+    }
+
+    private fun startsSameBlock(a: BlockStartImpl?, b: BlockStartImpl?): Boolean {
+        return a?.blockParsers?.firstOrNull()?.block?.let { it::class } ==
+            b?.blockParsers?.firstOrNull()?.block?.let { it::class }
     }
 
     /**
      * Walk through a block & children recursively, parsing string content into inline content where appropriate.
      */
     private fun processInlines() {
-        val context = InlineParserContextImpl(
-            inlineContentParserFactories,
-            delimiterProcessors,
-            linkProcessors,
-            linkMarkers,
-            maxInlineNesting,
-            definitions
-        )
-        val inlineParser = inlineParserFactory.create(context)
-
         for (blockParser in allBlockParsers) {
             blockParser.parseInlines(inlineParser)
         }
@@ -454,6 +546,12 @@ internal class DocumentParser(
         while (!this.activeBlockParser.canContain(openBlockParser.blockParser.block)) {
             closeBlockParsers(1)
         }
+
+        if (canFinishBeforeLine && openBlockParsers.size == 1) {
+            finishClosedBlocks(lineIndex, lineInputIndex)
+        }
+        // Other blocks on the same line belong together
+        canFinishBeforeLine = false
 
         this.activeBlockParser.block.appendChild(openBlockParser.blockParser.block)
         activateBlockParser(openBlockParser)
@@ -489,8 +587,36 @@ internal class DocumentParser(
         return blockParser.block.sourceSpans
     }
 
+    /**
+     * Hand over all top-level blocks. None of them may be open.
+     *
+     * @param nextLineIndex line index of the text after them
+     * @param nextInputIndex input index of the text after them
+     */
+    private fun finishClosedBlocks(nextLineIndex: Int, nextInputIndex: Int) {
+        restLineIndex = nextLineIndex
+        restInputIndex = nextInputIndex
+
+        val document = documentBlockParser.block
+        if (document.lastChild == null || document.lastChild === finishedPlaceholder) {
+            return
+        }
+        processInlines()
+        allBlockParsers.clear()
+        definitions.finish()
+
+        finishedPlaceholder.unlink()
+        val finished = Document()
+        while (true) {
+            finished.appendChild(document.firstChild ?: break)
+        }
+        document.appendChild(finishedPlaceholder)
+        onFinished(finished)
+    }
+
     private fun finalizeAndProcess(): Document {
         closeBlockParsers(openBlockParsers.size)
+        finishedPlaceholder.unlink()
         processInlines()
         return documentBlockParser.block
     }

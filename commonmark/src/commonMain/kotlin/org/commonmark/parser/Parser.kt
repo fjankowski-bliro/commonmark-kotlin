@@ -97,14 +97,23 @@ class Parser private constructor(builder: Builder) {
         return postProcess(document)
     }
 
-    private fun createDocumentParser(): DocumentParser {
+    /**
+     * Start parsing a text that arrives in chunks, with the configuration of this parser. See [MarkdownStream].
+     *
+     * This method is thread-safe, and the streams of a parser are independent of each other.
+     */
+    fun openStream(): MarkdownStream {
+        return MarkdownStream(this)
+    }
+
+    internal fun createDocumentParser(definitions: Definitions = Definitions()): DocumentParser {
         return DocumentParser(
-            blockParserFactories, inlineParserFactory, inlineContentParserFactories,
-            delimiterProcessors, linkProcessors, linkMarkers, includeSourceSpans, maxOpenBlockParsers, maxInlineNesting
+            blockParserFactories, inlineParserFactory, inlineContentParserFactories, delimiterProcessors,
+            linkProcessors, linkMarkers, includeSourceSpans, maxOpenBlockParsers, maxInlineNesting, definitions
         )
     }
 
-    private fun postProcess(document: Node): Node {
+    internal fun postProcess(document: Node): Node {
         var document = document
         for (postProcessor in postProcessors) {
             document = postProcessor.process(document)
